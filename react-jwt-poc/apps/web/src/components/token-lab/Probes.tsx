@@ -1,14 +1,17 @@
 // Rol: botones que llaman a endpoints protegidos y muestran la respuesta (incluida la comparación token vs DB).
 // Capa: componente de React.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api, type MeResponse } from '../../api/endpoints'
 import { ApiError } from '../../api/client'
 
 type ProbeResult = { title: string; ok: boolean; body: unknown }
 
+const AUTO_PROBE_MS = 15_000
+
 export function Probes() {
   const [result, setResult] = useState<ProbeResult | null>(null)
   const [me, setMe] = useState<MeResponse | null>(null)
+  const [autoProbe, setAutoProbe] = useState(false)
 
   async function run(title: string, fn: () => Promise<unknown>) {
     try {
@@ -22,6 +25,18 @@ export function Probes() {
     }
   }
 
+  // Tres requests a la vez: si el token está vencido, las tres reciben 401 pero solo hay UN refresh.
+  function runParallel() {
+    void run('3 requests en paralelo', () => Promise.all([api.ping(), api.ping(), api.me()]))
+  }
+
+  useEffect(() => {
+    if (!autoProbe) return
+    // Llamar a /lab/ping periódicamente permite ver el ciclo 200 → 401 → REFRESH → RETRY sin hacer clic.
+    const id = setInterval(() => void api.ping().catch(() => undefined), AUTO_PROBE_MS)
+    return () => clearInterval(id)
+  }, [autoProbe])
+
   return (
     <section className="card">
       <h2>Sondas</h2>
@@ -32,7 +47,14 @@ export function Probes() {
         <button onClick={async () => setMe((await run('GET /auth/me', api.me)) as MeResponse | null)}>
           GET /auth/me (token vs DB)
         </button>
+        <button className="ghost" onClick={runParallel}>
+          3 en paralelo
+        </button>
       </div>
+      <label className="toggle">
+        <input type="checkbox" checked={autoProbe} onChange={(e) => setAutoProbe(e.target.checked)} />
+        Sonda automática: <code>GET /lab/ping</code> cada {AUTO_PROBE_MS / 1000}s
+      </label>
 
       {me && (
         <div className={`sync ${me.inSync ? 'in-sync' : 'out-of-sync'}`}>
@@ -47,7 +69,7 @@ export function Probes() {
           <p>
             {me.inSync
               ? 'Sincronizados.'
-              : 'DESINCRONIZADOS: el servidor autoriza con el rol del token, no con el de la DB.'}
+              : 'DESINCRONIZADOS: el servidor autoriza con el rol del token hasta que este expire y se refresque.'}
           </p>
         </div>
       )}

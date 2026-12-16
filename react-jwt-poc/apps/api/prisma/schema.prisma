@@ -18,4 +18,23 @@ model User {
   role         String   @default("OPERATOR")
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+
+  refreshTokens RefreshToken[]
+}
+
+// 01-refresh-basico: una fila = una sesión (un dispositivo/navegador logueado).
+model RefreshToken {
+  id         Int       @id @default(autoincrement())
+  userId     Int
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Guardamos SHA-256 del token, nunca el token: si roban la DB, los hashes no sirven para refrescar.
+  tokenHash  String    @unique
+  createdAt  DateTime  @default(now())
+  expiresAt  DateTime
+  lastUsedAt DateTime?
+  // null = activo. Revocar es poner una fecha: así queda rastro de auditoría.
+  revokedAt  DateTime?
+  userAgent  String?
+
+  @@index([userId])
 }

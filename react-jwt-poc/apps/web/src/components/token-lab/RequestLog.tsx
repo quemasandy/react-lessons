@@ -21,6 +21,7 @@ export function RequestLog() {
             <span className="log-time">{formatTime(e.at)}</span>
             <span className="log-label">{e.label}</span>
             <span className="log-body">
+              {e.tag && <span className={`log-tag tag-${e.tag.toLowerCase()}`}>{e.tag}</span>}
               {e.method && (
                 <code>
                   {e.method} {e.path}

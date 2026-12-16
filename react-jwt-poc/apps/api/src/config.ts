@@ -10,6 +10,9 @@ export const config = {
   // En producción va en un secret manager (AWS Secrets Manager / SSM), nunca en el repo.
   jwtSecret: process.env.JWT_SECRET ?? 'solo-para-el-laboratorio-cambiame',
 
-  // 00-base: un único token de vida larga. Este número ES el problema de la rama.
-  accessTokenTtlSeconds: 24 * 60 * 60,
+  // 01: el access token vive poco. Es la ventana máxima en que un permiso viejo sigue valiendo.
+  accessTokenTtlSeconds: Number(process.env.ACCESS_TOKEN_TTL_SECONDS ?? 60),
+
+  // El refresh token vive mucho: es lo que evita pedir la contraseña cada minuto.
+  refreshTokenTtlSeconds: Number(process.env.REFRESH_TOKEN_TTL_SECONDS ?? 7 * 24 * 60 * 60),
 } as const;

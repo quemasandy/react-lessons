@@ -7,6 +7,7 @@ import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { AccessTokenGuard } from './access-token.guard.js';
 import { RolesGuard } from './roles.guard.js';
+import { RefreshTokenService } from './refresh-token.service.js';
 
 @Module({
   imports: [
@@ -19,8 +20,8 @@ import { RolesGuard } from './roles.guard.js';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, AccessTokenGuard, RolesGuard],
-  // Exportamos JwtModule y los guards para que otros módulos puedan usar @UseGuards(...).
-  exports: [JwtModule, AccessTokenGuard, RolesGuard],
+  providers: [AuthService, RefreshTokenService, AccessTokenGuard, RolesGuard],
+  // Exportamos los guards (para @UseGuards en otros módulos) y RefreshTokenService (para el panel de admin).
+  exports: [JwtModule, AccessTokenGuard, RolesGuard, RefreshTokenService],
 })
 export class AuthModule {}

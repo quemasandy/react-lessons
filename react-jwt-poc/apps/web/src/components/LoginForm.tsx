@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react'
 import { api } from '../api/endpoints'
 import { ApiError } from '../api/client'
 import { addLog } from '../api/requestLog'
-import { setAccessToken } from '../auth/session'
+import { startSession } from '../auth/session'
 
 const SEED_USERS = [
   { label: 'admin', email: 'admin@lab.dev', password: 'admin123' },
@@ -22,8 +22,12 @@ export function LoginForm() {
     setError(null)
     try {
       const res = await api.login(e, p)
-      setAccessToken(res.accessToken)
-      addLog({ tone: 'info', label: 'LOGIN', note: `Token emitido para ${e} (expira en ${res.expiresIn}s)` })
+      startSession(res)
+      addLog({
+        tone: 'info',
+        label: 'LOGIN',
+        note: `${e}: access token de ${res.expiresIn}s + refresh token hasta ${new Date(res.refreshExpiresAt).toLocaleString()}`,
+      })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Error inesperado')
     } finally {

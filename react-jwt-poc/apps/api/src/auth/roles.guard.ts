@@ -18,8 +18,8 @@ export class RolesGuard implements CanActivate {
     const user = context.switchToHttp().getRequest<Request>().user;
     if (!user) throw unauthorized('NO_TOKEN', 'RolesGuard necesita que AccessTokenGuard corra antes');
 
-    // EL PROBLEMA DE 00-base: `user.role` salió del token firmado hace hasta 24h.
-    // Si en la DB ya no es ADMIN, este guard no lo sabe.
+    // `user.role` salió del token. Desde 01 ese token tiene como mucho 1 minuto,
+    // así que un cambio de rol en la DB se aplica en el siguiente refresh.
     if (!required.includes(user.role)) {
       throw forbidden('INSUFFICIENT_ROLE', `Se requiere rol ${required.join(' o ')}; tu token dice ${user.role}`);
     }

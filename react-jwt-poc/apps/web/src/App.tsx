@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useSession } from './hooks/useSession'
 import { clearSession } from './auth/session'
+import { api } from './api/endpoints'
 import { addLog } from './api/requestLog'
 import { BranchBanner } from './components/BranchBanner'
 import { LoginForm } from './components/LoginForm'
@@ -13,13 +14,15 @@ import { RequestLog } from './components/token-lab/RequestLog'
 type Tab = 'lab' | 'admin'
 
 export default function App() {
-  const { accessToken, decoded } = useSession()
+  const { accessToken, refreshToken, decoded } = useSession()
   const [tab, setTab] = useState<Tab>('lab')
 
-  function logout() {
-    // 00-base: "cerrar sesión" solo borra el token del navegador. Si alguien lo copió, sigue valiendo 24h.
+  async function logout() {
+    // Logout real: revocamos el refresh token en el servidor ANTES de borrar los tokens locales.
+    // El access token vigente seguirá valiendo hasta su exp (≤ 1 min); es el costo de no consultar la DB.
+    if (refreshToken) await api.logout(refreshToken).catch(() => undefined)
     clearSession()
-    addLog({ tone: 'info', label: 'LOGOUT', note: 'Token borrado del navegador (el servidor no se entera)' })
+    addLog({ tone: 'info', label: 'LOGOUT', note: 'Refresh token revocado en el servidor y tokens borrados del navegador' })
   }
 
   return (
@@ -32,7 +35,7 @@ export default function App() {
           <div className="whoami">
             <span>{decoded?.payload.email}</span>
             <span className={`role role-${String(decoded?.payload.role).toLowerCase()}`}>{decoded?.payload.role}</span>
-            <button className="ghost small" onClick={logout}>
+            <button className="ghost small" onClick={() => void logout()}>
               salir
             </button>
           </div>

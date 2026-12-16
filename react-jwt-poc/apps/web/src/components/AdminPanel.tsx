@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { api, type PublicUser, type Role } from '../api/endpoints'
 import { ApiError } from '../api/client'
+import { SessionsTable } from './SessionsTable'
 
 const ROLES: Role[] = ['ADMIN', 'OPERATOR']
 
@@ -37,7 +38,9 @@ export function AdminPanel() {
   async function changeRole(user: PublicUser, role: Role) {
     try {
       await api.changeRole(user.id, role)
-      setNotice(`${user.email} ahora es ${role} en la DB. Sus tokens ya emitidos NO cambian: compruébalo en el Token Lab.`)
+      setNotice(
+        `${user.email} ahora es ${role} en la DB. Su access token vigente no cambia, pero el próximo refresh (≤ 1 min) traerá el rol nuevo.`,
+      )
       reload()
     } catch (err) {
       setError(err instanceof ApiError ? err.message : String(err))
@@ -45,42 +48,45 @@ export function AdminPanel() {
   }
 
   return (
-    <section className="card">
-      <h2>Panel de admin</h2>
-      <p className="hint">Estos endpoints exigen rol ADMIN… según el token que envíes.</p>
-      {error && <p className="error">{error}</p>}
-      {notice && <p className="notice">{notice}</p>}
-      <table className="users">
-        <thead>
-          <tr>
-            <th>id</th>
-            <th>email</th>
-            <th>rol (DB)</th>
-            <th>cambiar rol</th>
-          </tr>
-        </thead>
-        <tbody>
-          {users.map((u) => (
-            <tr key={u.id}>
-              <td>{u.id}</td>
-              <td>{u.email}</td>
-              <td>
-                <span className={`role role-${u.role.toLowerCase()}`}>{u.role}</span>
-              </td>
-              <td className="buttons">
-                {ROLES.filter((r) => r !== u.role).map((r) => (
-                  <button key={r} className="small" onClick={() => void changeRole(u, r)}>
-                    → {r}
-                  </button>
-                ))}
-              </td>
+    <div className="stack">
+      <section className="card">
+        <h2>Usuarios</h2>
+        <p className="hint">Estos endpoints exigen rol ADMIN… según el token que envíes.</p>
+        {error && <p className="error">{error}</p>}
+        {notice && <p className="notice">{notice}</p>}
+        <table className="users">
+          <thead>
+            <tr>
+              <th>id</th>
+              <th>email</th>
+              <th>rol (DB)</th>
+              <th>cambiar rol</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-      <button className="ghost small" onClick={reload}>
-        recargar
-      </button>
-    </section>
+          </thead>
+          <tbody>
+            {users.map((u) => (
+              <tr key={u.id}>
+                <td>{u.id}</td>
+                <td>{u.email}</td>
+                <td>
+                  <span className={`role role-${u.role.toLowerCase()}`}>{u.role}</span>
+                </td>
+                <td className="buttons">
+                  {ROLES.filter((r) => r !== u.role).map((r) => (
+                    <button key={r} className="small" onClick={() => void changeRole(u, r)}>
+                      → {r}
+                    </button>
+                  ))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <button className="ghost small" onClick={reload}>
+          recargar
+        </button>
+      </section>
+      <SessionsTable />
+    </div>
   )
 }

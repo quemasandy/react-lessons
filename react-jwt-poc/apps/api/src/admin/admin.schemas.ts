@@ -7,4 +7,4 @@ export const ChangeRoleSchema = z.object({ role: z.enum(ROLES) });
 export type ChangeRoleDto = z.infer<typeof ChangeRoleSchema>;
 
 // z.coerce convierte el ":id" de la URL (siempre string) a número.
-export const UserIdParamSchema = z.coerce.number().int().positive();
+export const IdParamSchema = z.coerce.number().int().positive();

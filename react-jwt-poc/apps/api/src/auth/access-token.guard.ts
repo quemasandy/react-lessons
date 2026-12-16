@@ -29,7 +29,7 @@ export class AccessTokenGuard implements CanActivate {
       throw unauthorized('TOKEN_INVALID', 'Firma inválida o token mal formado');
     }
 
-    // 00-base: confiamos 100% en los claims. El rol viene del token, no de la DB.
+    // Seguimos confiando en los claims sin ir a la DB: es seguro porque el token vive solo 1 minuto.
     request.user = { id: Number(payload.sub), email: payload.email, role: payload.role, claims: payload };
     return true;
   }

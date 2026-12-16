@@ -1,15 +1,18 @@
-// Rol: test e2e que DEMUESTRA el problema de 00-base (y verifica lo básico del login).
+// Rol: test e2e del problema de 00-base. Desde 01 sigue siendo cierto, pero solo DENTRO del TTL del access token.
 // Capa: tests e2e (HTTP real con supertest contra la app Nest completa).
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { createTestApp, login } from './helpers.js';
+import { createTestApp, login, resetDb } from './helpers.js';
 
-describe('00-base: un solo access token de larga vida', () => {
+describe('00-base: el access token es stateless', () => {
   let app: INestApplication;
   const http = () => request(app.getHttpServer());
 
   beforeAll(async () => {
     app = await createTestApp();
+  });
+  beforeEach(async () => {
+    await resetDb(app);
   });
   afterAll(async () => {
     await app.close();
@@ -35,7 +38,7 @@ describe('00-base: un solo access token de larga vida', () => {
     expect(res.body.code).toBe('INSUFFICIENT_ROLE');
   });
 
-  it('EL PROBLEMA: tras degradar al admin en la DB, su token viejo sigue siendo ADMIN', async () => {
+  it('EL PROBLEMA: tras degradar al admin en la DB, su access token vigente sigue siendo ADMIN', async () => {
     const adminToken = await login(app, 'admin@lab.dev', 'admin123');
     const auth = { Authorization: `Bearer ${adminToken}` };
 

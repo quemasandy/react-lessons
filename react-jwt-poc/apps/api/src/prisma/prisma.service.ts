@@ -13,6 +13,10 @@ export class PrismaService implements OnModuleDestroy {
     return this.client.user;
   }
 
+  get refreshToken() {
+    return this.client.refreshToken;
+  }
+
   async onModuleDestroy() {
     await this.client.$disconnect();
   }

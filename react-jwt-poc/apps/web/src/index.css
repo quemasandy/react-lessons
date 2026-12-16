@@ -127,3 +127,17 @@ th { color: var(--muted); font-weight: 500; }
 .tone-warn .log-label, .tone-warn .log-code { color: var(--warn); }
 .tone-error .log-label, .tone-error .log-code { color: var(--error); }
 .tone-info .log-label { color: var(--info); }
+
+/* 01-refresh-basico */
+.two-cols.tight { margin-top: 0; }
+.toggle { display: flex; align-items: center; gap: .5rem; margin-top: .75rem; font-size: .85rem; color: var(--muted); }
+.toggle input { width: auto; }
+.log-tag { font-family: var(--mono); font-size: .7rem; font-weight: 700; padding: 0 .35rem; margin-right: .4rem; border-radius: 4px; }
+.tag-refresh { background: #3b2a5c; color: var(--info); }
+.tag-retry { background: #173a3f; color: var(--jwt-s); }
+.state { font-family: var(--mono); font-size: .75rem; }
+.state-active { color: var(--ok); }
+.state-revoked { color: var(--error); }
+.state-expired { color: var(--muted); }
+.sessions td, .sessions th { white-space: nowrap; }
+.sessions { display: block; overflow-x: auto; margin-bottom: .75rem; }

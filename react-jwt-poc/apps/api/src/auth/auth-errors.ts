@@ -1,6 +1,6 @@
 // Rol: errores 401/403 con un `code` legible por máquina.
 // Capa: utilidad de la capa HTTP; la usan los guards.
-// El front decide qué hacer según `code` (p. ej. en ramas siguientes: refrescar solo si TOKEN_EXPIRED).
+// El front decide qué hacer según `code`: refresca solo si es TOKEN_EXPIRED; con REFRESH_* vuelve al login.
 import { ForbiddenException, UnauthorizedException } from '@nestjs/common';
 
 export type AuthErrorCode =
@@ -8,7 +8,10 @@ export type AuthErrorCode =
   | 'NO_TOKEN'
   | 'TOKEN_EXPIRED'
   | 'TOKEN_INVALID'
-  | 'INSUFFICIENT_ROLE';
+  | 'INSUFFICIENT_ROLE'
+  | 'REFRESH_INVALID'
+  | 'REFRESH_EXPIRED'
+  | 'REFRESH_REVOKED';
 
 export function unauthorized(code: AuthErrorCode, message: string) {
   return new UnauthorizedException({ statusCode: 401, error: 'Unauthorized', code, message });

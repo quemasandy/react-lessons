@@ -1,7 +1,8 @@
-// Rol: cliente HTTP único de la app. Adjunta el access token, registra cada request y normaliza errores.
+// Rol: cliente HTTP único de la app. Adjunta el access token, intercepta el 401 por expiración,
+// refresca UNA vez y reintenta la request original. Registra todo en el log.
 // Capa: infraestructura del frontend (fuera de React; los componentes lo usan vía api/endpoints.ts).
-import { clearSession, sessionStore } from '../auth/session'
-import { addLog, type LogTone } from './requestLog'
+import { clearSession, sessionStore, setAccessToken } from '../auth/session'
+import { addLog, type LogTag, type LogTone } from './requestLog'
 
 export class ApiError extends Error {
   readonly status: number
@@ -15,18 +16,71 @@ export class ApiError extends Error {
 
 interface ApiOptions extends Omit<RequestInit, 'body'> {
   body?: unknown
-  // false para endpoints públicos (login): no tiene sentido mandar un token.
+  // false para endpoints que no usan access token (login, refresh, logout).
   auth?: boolean
 }
 
+// Solo estos 401 se arreglan refrescando. Un TOKEN_INVALID (firma rota) o un 403 no mejoran con un token nuevo.
+const REFRESHABLE_CODES = new Set(['TOKEN_EXPIRED'])
+
 export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promise<T> {
+  const first = await send(path, options)
+  if (first.ok) return first.data as T
+
+  const canRefresh = options.auth !== false && first.status === 401 && REFRESHABLE_CODES.has(first.code ?? '')
+  if (canRefresh) {
+    addLog({ tone: 'info', label: 'INFO', note: `${path}: access token expirado → refresco y reintento` })
+    if (await refreshAccessToken()) {
+      // Reintento ÚNICO: si vuelve a fallar no hay bucle, el error sube tal cual.
+      const retry = await send(path, options, 'RETRY')
+      if (retry.ok) return retry.data as T
+      throw toError(retry)
+    }
+  }
+  throw toError(first)
+}
+
+// --- Refresh "single-flight" -------------------------------------------------------------
+// Si 3 requests reciben 401 a la vez, las 3 esperan la MISMA promesa: un solo POST /auth/refresh.
+let refreshInFlight: Promise<boolean> | null = null
+
+export function refreshAccessToken(): Promise<boolean> {
+  refreshInFlight ??= doRefresh().finally(() => {
+    refreshInFlight = null
+  })
+  return refreshInFlight
+}
+
+async function doRefresh(): Promise<boolean> {
+  const { refreshToken } = sessionStore.get()
+  if (!refreshToken) return false
+  const res = await send('/auth/refresh', { method: 'POST', body: { refreshToken }, auth: false }, 'REFRESH')
+  if (res.ok) {
+    setAccessToken((res.data as { accessToken: string }).accessToken)
+    return true
+  }
+  // Refresh rechazado (revocado/expirado): la sesión terminó de verdad, hay que volver al login.
+  addLog({ tone: 'error', label: 'FIN', note: `Refresh rechazado (${res.code}) → sesión cerrada` })
+  clearSession()
+  return false
+}
+
+// --- Envío de bajo nivel -------------------------------------------------------------------
+interface RawResult {
+  ok: boolean
+  status: number
+  code?: string
+  data: unknown
+}
+
+async function send(path: string, options: ApiOptions, tag?: LogTag): Promise<RawResult> {
   const { body, auth = true, ...init } = options
   const method = (init.method ?? 'GET').toUpperCase()
   const headers = new Headers(init.headers)
   if (body !== undefined) headers.set('Content-Type', 'application/json')
 
+  // Se lee el token en CADA envío: el reintento usa el token recién refrescado, no el viejo.
   const token = sessionStore.get().accessToken
-  // El token viaja en CADA request: el servidor no guarda sesión, la reconstruye desde el JWT.
   if (auth && token) headers.set('Authorization', `Bearer ${token}`)
 
   const started = performance.now()
@@ -39,33 +93,29 @@ export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promi
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
-    addLog({ tone: 'error', label: 'RED', method, path, note: '¿Está corriendo la API en :3000?' })
-    throw new ApiError(0, 'No se pudo conectar con la API')
+    addLog({ tone: 'error', label: 'RED', tag, method, path, note: '¿Está corriendo la API en :3000?' })
+    return { ok: false, status: 0, data: { message: 'No se pudo conectar con la API' } }
   }
 
-  const durationMs = Math.round(performance.now() - started)
-  const data = await response.json().catch(() => null)
+  const data = response.status === 204 ? null : await response.json().catch(() => null)
   const code: string | undefined = data?.code
   addLog({
     tone: toneFor(response.status),
     label: String(response.status),
+    tag,
     method,
     path,
     status: response.status,
     code,
-    durationMs,
+    durationMs: Math.round(performance.now() - started),
   })
+  return { ok: response.ok, status: response.status, code, data }
+}
 
-  if (!response.ok) {
-    // 00-base: no hay refresh token. Si el access token expira, la única salida es volver a hacer login.
-    if (response.status === 401 && code === 'TOKEN_EXPIRED') {
-      addLog({ tone: 'info', label: 'INFO', note: 'Token expirado y sin refresh token → hay que hacer login de nuevo' })
-      clearSession()
-    }
-    const message = Array.isArray(data?.message) ? data.message.join(', ') : (data?.message ?? response.statusText)
-    throw new ApiError(response.status, message, code)
-  }
-  return data as T
+function toError(res: RawResult): ApiError {
+  const data = res.data as { message?: string | string[] } | null
+  const message = Array.isArray(data?.message) ? data.message.join(', ') : (data?.message ?? `HTTP ${res.status}`)
+  return new ApiError(res.status, message, res.code)
 }
 
 function toneFor(status: number): LogTone {

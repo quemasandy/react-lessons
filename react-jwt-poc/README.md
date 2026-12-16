@@ -4,7 +4,9 @@ Proyecto **educativo**. Cada rama de git agrega una técnica sobre la anterior y
 `docs/<rama>/README.md`, con diagrama de secuencia, trade-offs, un escenario para el **Token Lab** y preguntas
 de entrevista.
 
-> 📍 **Estás en la rama `00-base`.** Lección: [`docs/00-base/README.md`](docs/00-base/README.md)
+> 📍 **Estás en la rama `01-refresh-basico`.** Lección: [`docs/01-refresh-basico/README.md`](docs/01-refresh-basico/README.md)
+>
+> Lecciones anteriores: [`00-base`](docs/00-base/README.md)
 
 ---
 
@@ -24,6 +26,8 @@ npm run db:reset
 npm run dev
 ```
 
+> Al cambiar de rama, vuelve a correr `npm run db:reset`: cada rama puede traer migraciones nuevas.
+
 - Frontend (Token Lab): http://localhost:5173
 - API: http://localhost:3000/api (el front la usa vía el proxy de Vite)
 
@@ -42,6 +46,7 @@ Otros comandos útiles:
 | `npm run db:studio` | Abre Prisma Studio para editar la DB a mano. |
 | `npm run db:seed -w api` | Restaura los 2 usuarios y sus roles originales sin borrar nada más. |
 | `npm run build` | Compila API y front. |
+| `ACCESS_TOKEN_TTL_SECONDS=10 npm run dev` | Arranca con un access token de 10 s para no esperar en los experimentos (desde la rama 01). |
 
 ---
 
@@ -55,8 +60,8 @@ apps/
       main.ts               bootstrap
       app.module.ts         módulo raíz
       config.ts             secretos y duraciones (TTL)
-      auth/                 login, guards hechos a mano, decoradores
-      admin/                panel de admin (cambiar roles…)
+      auth/                 login, refresh, guards hechos a mano, decoradores
+      admin/                panel de admin (cambiar roles, sesiones…)
       lab/                  endpoints "sonda" para el Token Lab
       prisma/               PrismaService
     test/                   tests e2e (Vitest + supertest)
@@ -93,7 +98,7 @@ Glosario rápido para quien viene de Express/Node:
 | Rama | Técnica | Qué resuelve | Tiempo hasta que un cambio/revocación aplica | Estado en servidor | Costo por request | Complejidad | Estado |
 |---|---|---|---|---|---|---|---|
 | `00-base` | 1 access token de 24 h | Nada: **muestra el problema** | Hasta 24 h | Ninguno | Verificar firma (0 DB) | Mínima | ✅ |
-| `01-refresh-basico` | Access 1 min + refresh token hasheado en DB | Permisos frescos al renovar; logout real del refresh | ≤ 1 min (TTL del access) | 1 fila por sesión | 0 DB (1 consulta solo en `/refresh`) | Baja | ⏳ |
+| `01-refresh-basico` | Access 1 min + refresh token hasheado en DB | Permisos frescos al renovar; logout real del refresh | ≤ 1 min (TTL del access) | 1 fila por sesión | 0 DB (1 consulta solo en `/refresh`) | Baja | ✅ |
 | `02-rotacion` | Refresh rotativo + detección de reutilización | Robo de refresh token | ≤ 1 min | Familia de tokens por sesión | 0 DB (`/refresh` hace 2–3 queries) | Media | ⏳ |
 | `03-token-version` | `tokenVersion` en el usuario y en el JWT | "Cerrar sesión en todos lados" para **un** usuario | Inmediato | 1 entero por usuario | 1 lectura por request (cacheable) | Media | ⏳ |
 | `04-corte-global` | Rechazar todo token con `iat` < fecha de corte | Invalidar a **todos** (incidente, deploy) | Inmediato | 1 valor global | Comparar un número (0 DB si va en memoria) | Baja | ⏳ |
