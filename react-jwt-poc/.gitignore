@@ -1,0 +1,13 @@
+node_modules
+dist
+*.log
+.DS_Store
+.env
+
+# SQLite: cada quien genera la suya con `npm run db:reset`
+*.db
+*.db-journal
+
+# Cliente de Prisma generado (se regenera en postinstall)
+apps/api/src/generated
+*.tsbuildinfo

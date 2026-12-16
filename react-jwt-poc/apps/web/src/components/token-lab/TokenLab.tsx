@@ -1,0 +1,22 @@
+// Rol: pantalla principal del laboratorio: compone inspector, claims, expiración y sondas.
+// Capa: componente de React (contenedor).
+import { useSession } from '../../hooks/useSession'
+import { JwtInspector } from './JwtInspector'
+import { ClaimsTable } from './ClaimsTable'
+import { ExpiryCountdown } from './ExpiryCountdown'
+import { Probes } from './Probes'
+
+export function TokenLab() {
+  const { accessToken, decoded } = useSession()
+  if (!accessToken || !decoded) return <p className="muted">Sin token.</p>
+  const { iat, exp } = decoded.payload
+
+  return (
+    <div className="stack">
+      {typeof iat === 'number' && typeof exp === 'number' && <ExpiryCountdown iat={iat} exp={exp} />}
+      <Probes />
+      <JwtInspector token={accessToken} decoded={decoded} />
+      <ClaimsTable payload={decoded.payload} />
+    </div>
+  )
+}

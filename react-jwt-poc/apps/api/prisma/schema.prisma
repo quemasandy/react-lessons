@@ -1,0 +1,21 @@
+// Rol: esquema de datos (fuente de verdad de la DB) para Prisma.
+// Capa: persistencia. `prisma generate` crea el cliente tipado en src/generated/prisma.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  // "ADMIN" | "OPERATOR". String y no enum para que se pueda editar a mano en Prisma Studio.
+  role         String   @default("OPERATOR")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
