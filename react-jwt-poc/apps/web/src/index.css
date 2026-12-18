@@ -141,3 +141,17 @@ th { color: var(--muted); font-weight: 500; }
 .state-expired { color: var(--muted); }
 .sessions td, .sessions th { white-space: nowrap; }
 .sessions { display: block; overflow-x: auto; margin-bottom: .75rem; }
+
+/* 02-rotacion */
+button.danger { background: transparent; color: var(--error); border-color: var(--error); }
+.tag-atacante { background: #4a1d1d; color: var(--error); }
+.families td { vertical-align: middle; }
+.mono-small { font-family: var(--mono); font-size: .7rem; }
+.chain { display: flex; flex-wrap: wrap; gap: .25rem; align-items: center; }
+.chip { font-family: var(--mono); font-size: .72rem; padding: .05rem .4rem; border-radius: 4px; border: 1px solid; }
+.chip-active { color: var(--ok); border-color: var(--ok); }
+.chip-rotated { color: var(--muted); border-color: var(--border); text-decoration: line-through; }
+.chip-logout, .chip-admin { color: var(--warn); border-color: var(--warn); }
+.chip-reuse_detected { color: var(--error); border-color: var(--error); background: #2a1515; }
+.state-rotated, .state-logout, .state-admin { color: var(--warn); }
+.state-reuse_detected { color: var(--error); font-weight: 700; }

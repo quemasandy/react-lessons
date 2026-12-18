@@ -38,13 +38,17 @@ export class AuthService {
     };
   }
 
-  async refresh(refreshToken: string) {
-    const session = await this.refreshTokens.validate(refreshToken);
-    // EL CORAZÓN DE LA RAMA: los permisos se leen de la DB AHORA, nunca del access token viejo.
-    const user = await this.prisma.user.findUnique({ where: { id: session.userId } });
+  async refresh(refreshToken: string, userAgent?: string) {
+    // 02: cada refresh consume el token recibido y entrega uno nuevo (rotación).
+    const rotated = await this.refreshTokens.rotate(refreshToken, userAgent);
+    // Los permisos se leen de la DB AHORA, nunca del access token viejo (lo aprendido en 01).
+    const user = await this.prisma.user.findUnique({ where: { id: rotated.userId } });
     if (!user) throw unauthorized('REFRESH_INVALID', 'El usuario de esta sesión ya no existe');
-    // 01: el mismo refresh token sirve para muchos refresh. La rama 02 lo rota en cada uso.
-    return this.issueAccessToken(user);
+    return {
+      ...(await this.issueAccessToken(user)),
+      refreshToken: rotated.token,
+      refreshExpiresAt: rotated.expiresAt.toISOString(),
+    };
   }
 
   async logout(refreshToken: string) {

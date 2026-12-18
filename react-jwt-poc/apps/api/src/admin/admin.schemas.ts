@@ -8,3 +8,5 @@ export type ChangeRoleDto = z.infer<typeof ChangeRoleSchema>;
 
 // z.coerce convierte el ":id" de la URL (siempre string) a número.
 export const IdParamSchema = z.coerce.number().int().positive();
+
+export const FamilyIdParamSchema = z.string().min(1).max(100);

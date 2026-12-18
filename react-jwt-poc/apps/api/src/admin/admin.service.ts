@@ -25,22 +25,37 @@ export class AdminService {
     return this.prisma.user.update({ where: { id: userId }, data: { role }, select: publicUserFields });
   }
 
+  // Agrupa los tokens por familia: cada familia es una sesión con su cadena de rotaciones.
   async listSessions() {
-    const rows = await this.refreshTokens.listSessions();
-    return rows.map((r) => ({
-      id: r.id,
-      userEmail: r.user.email,
-      // Mostramos solo un prefijo del hash: suficiente para ver que en la DB NO está el token.
-      tokenHashPreview: `${r.tokenHash.slice(0, 12)}…`,
-      createdAt: r.createdAt,
-      lastUsedAt: r.lastUsedAt,
-      expiresAt: r.expiresAt,
-      revokedAt: r.revokedAt,
-      userAgent: r.userAgent,
-    }));
+    const rows = await this.refreshTokens.listRecentTokens();
+    const families = new Map<string, typeof rows>();
+    for (const row of rows) families.set(row.familyId, [...(families.get(row.familyId) ?? []), row]);
+
+    return [...families.entries()].map(([familyId, tokens]) => {
+      const chain = [...tokens].sort((a, b) => a.id - b.id);
+      const active = chain.find((t) => !t.revokedAt && t.expiresAt > new Date());
+      const last = chain[chain.length - 1];
+      return {
+        familyId,
+        userEmail: last.user.email,
+        createdAt: chain[0].createdAt,
+        expiresAt: last.expiresAt,
+        status: active ? 'ACTIVE' : (last.revokedReason ?? 'EXPIRED'),
+        tokens: chain.map((t) => ({
+          id: t.id,
+          // Mostramos solo un prefijo del hash: suficiente para ver que en la DB NO está el token.
+          tokenHashPreview: `${t.tokenHash.slice(0, 10)}…`,
+          createdAt: t.createdAt,
+          lastUsedAt: t.lastUsedAt,
+          revokedAt: t.revokedAt,
+          revokedReason: t.revokedReason,
+          replacedById: t.replacedById,
+        })),
+      };
+    });
   }
 
-  revokeSession(id: number) {
-    return this.refreshTokens.revokeById(id);
+  revokeSession(familyId: string) {
+    return this.refreshTokens.revokeFamilyAsAdmin(familyId);
   }
 }

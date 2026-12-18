@@ -4,7 +4,13 @@ import { useState } from 'react'
 import { refreshAccessToken } from '../../api/client'
 import { addLog } from '../../api/requestLog'
 
-export function RefreshTokenCard({ refreshToken, refreshExpiresAt }: { refreshToken: string; refreshExpiresAt: string | null }) {
+interface Props {
+  refreshToken: string
+  refreshExpiresAt: string | null
+  rotations: number
+}
+
+export function RefreshTokenCard({ refreshToken, refreshExpiresAt, rotations }: Props) {
   const [busy, setBusy] = useState(false)
 
   async function refreshNow() {
@@ -24,7 +30,11 @@ export function RefreshTokenCard({ refreshToken, refreshExpiresAt }: { refreshTo
       <pre className="jwt-raw">
         <span className="jwt-s">{refreshToken}</span>
       </pre>
-      <p className="hint">Expira: {refreshExpiresAt ? new Date(refreshExpiresAt).toLocaleString() : '—'}</p>
+      <p className="hint">
+        Rotado <strong>{rotations}</strong> {rotations === 1 ? 'vez' : 'veces'} en esta sesión: cada refresh lo cambia por uno nuevo y
+        el anterior queda inservible. Expira: {refreshExpiresAt ? new Date(refreshExpiresAt).toLocaleString() : '—'} (rotar no
+        alarga la sesión).
+      </p>
       <button onClick={() => void refreshNow()} disabled={busy}>
         {busy ? 'Refrescando…' : 'Refrescar ahora'}
       </button>

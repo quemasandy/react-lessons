@@ -5,7 +5,7 @@ import { AccessTokenGuard } from '../auth/access-token.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { AdminService } from './admin.service.js';
-import { ChangeRoleSchema, IdParamSchema, type ChangeRoleDto } from './admin.schemas.js';
+import { ChangeRoleSchema, FamilyIdParamSchema, IdParamSchema, type ChangeRoleDto } from './admin.schemas.js';
 
 // El orden importa: primero autenticar (¿quién eres?), luego autorizar (¿puedes?).
 @Controller('admin')
@@ -29,10 +29,10 @@ export class AdminController {
     return this.admin.listSessions();
   }
 
-  // Revocar la sesión no corta al usuario al instante: su access token vale hasta `exp` (≤ 1 min).
-  @Post('sessions/:id/revoke')
+  // Revoca la familia completa. No corta al usuario al instante: su access token vale hasta `exp` (≤ 1 min).
+  @Post('sessions/:familyId/revoke')
   @HttpCode(204)
-  async revokeSession(@Param('id', { schema: IdParamSchema }) id: number) {
-    await this.admin.revokeSession(id);
+  async revokeSession(@Param('familyId', { schema: FamilyIdParamSchema }) familyId: string) {
+    await this.admin.revokeSession(familyId);
   }
 }

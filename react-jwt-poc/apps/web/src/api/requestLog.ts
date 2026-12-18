@@ -5,7 +5,7 @@ import { createStore } from '../lib/store'
 export type LogTone = 'ok' | 'warn' | 'error' | 'info'
 
 // Etiqueta extra para distinguir las requests que el cliente hace "por su cuenta".
-export type LogTag = 'REFRESH' | 'RETRY'
+export type LogTag = 'REFRESH' | 'RETRY' | 'ATACANTE'
 
 export interface LogEntry {
   id: number

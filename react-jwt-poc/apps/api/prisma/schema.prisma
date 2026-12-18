@@ -22,19 +22,28 @@ model User {
   refreshTokens RefreshToken[]
 }
 
-// 01-refresh-basico: una fila = una sesión (un dispositivo/navegador logueado).
+// Una fila = un refresh token. Desde 02, una SESIÓN es una "familia" de tokens:
+// el del login y todos los que nacieron de rotarlo.
 model RefreshToken {
-  id         Int       @id @default(autoincrement())
-  userId     Int
-  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id            Int       @id @default(autoincrement())
+  userId        Int
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   // Guardamos SHA-256 del token, nunca el token: si roban la DB, los hashes no sirven para refrescar.
-  tokenHash  String    @unique
-  createdAt  DateTime  @default(now())
-  expiresAt  DateTime
-  lastUsedAt DateTime?
+  tokenHash     String    @unique
+  // Todos los tokens de una misma sesión comparten familyId: así se puede revocar la cadena entera.
+  familyId      String
+  // Id del token que reemplazó a este al rotar. Permite reconstruir la cadena en el panel de admin.
+  replacedById  Int?
+  createdAt     DateTime  @default(now())
+  // Se hereda del token padre: rotar no alarga la sesión (vencimiento absoluto desde el login).
+  expiresAt     DateTime
+  lastUsedAt    DateTime?
   // null = activo. Revocar es poner una fecha: así queda rastro de auditoría.
-  revokedAt  DateTime?
-  userAgent  String?
+  revokedAt     DateTime?
+  // ROTATED | LOGOUT | REUSE_DETECTED | ADMIN. Un token ROTATED que vuelve a aparecer = robo.
+  revokedReason String?
+  userAgent     String?
 
   @@index([userId])
+  @@index([familyId])
 }

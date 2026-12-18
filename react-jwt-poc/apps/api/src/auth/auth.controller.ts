@@ -21,11 +21,11 @@ export class AuthController {
   // La credencial aquí es el refresh token del body.
   @Post('refresh')
   @HttpCode(200)
-  refresh(@Body({ schema: RefreshSchema }) body: RefreshDto) {
-    return this.auth.refresh(body.refreshToken);
+  refresh(@Body({ schema: RefreshSchema }) body: RefreshDto, @Headers('user-agent') userAgent?: string) {
+    return this.auth.refresh(body.refreshToken, userAgent);
   }
 
-  // Logout real: revoca la sesión en el servidor. El access token vigente sigue valiendo hasta su `exp` (≤ 1 min).
+  // Logout real: revoca la familia entera (la sesión) en el servidor. El access token vigente sigue valiendo hasta su `exp` (≤ 1 min).
   @Post('logout')
   @HttpCode(204)
   async logout(@Body({ schema: RefreshSchema }) body: RefreshDto) {

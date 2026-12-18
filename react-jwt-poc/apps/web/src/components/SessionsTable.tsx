@@ -1,19 +1,27 @@
-// Rol: tabla de sesiones (refresh tokens) con opción de revocarlas desde el panel de admin.
+// Rol: lista de sesiones (familias de refresh tokens) con su cadena de rotaciones y opción de revocarlas.
 // Capa: componente de React.
 import { useEffect, useState } from 'react'
-import { api, type SessionRow } from '../api/endpoints'
+import { api, type FamilyToken, type SessionFamily } from '../api/endpoints'
 import { ApiError } from '../api/client'
 
-function sessionState(s: SessionRow): { label: string; className: string } {
-  if (s.revokedAt) return { label: 'revocada', className: 'state-revoked' }
-  if (new Date(s.expiresAt) <= new Date()) return { label: 'expirada', className: 'state-expired' }
-  return { label: 'activa', className: 'state-active' }
+const STATUS_LABEL: Record<SessionFamily['status'], string> = {
+  ACTIVE: 'activa',
+  EXPIRED: 'expirada',
+  ROTATED: 'rotada',
+  LOGOUT: 'logout',
+  REUSE_DETECTED: 'ROBO DETECTADO',
+  ADMIN: 'revocada por admin',
 }
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString() : '—')
 
+function tokenClass(t: FamilyToken) {
+  if (!t.revokedReason) return 'chip chip-active'
+  return `chip chip-${t.revokedReason.toLowerCase()}`
+}
+
 export function SessionsTable() {
-  const [sessions, setSessions] = useState<SessionRow[]>([])
+  const [families, setFamilies] = useState<SessionFamily[]>([])
   const [error, setError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
   const reload = () => setReloadKey((k) => k + 1)
@@ -24,7 +32,7 @@ export function SessionsTable() {
       .listSessions()
       .then((rows) => {
         if (cancelled) return
-        setSessions(rows)
+        setFamilies(rows)
         setError(null)
       })
       .catch((err) => {
@@ -36,56 +44,63 @@ export function SessionsTable() {
     }
   }, [reloadKey])
 
-  async function revoke(id: number) {
-    await api.revokeSession(id).catch((err) => setError(String(err)))
+  async function revoke(familyId: string) {
+    await api.revokeSession(familyId).catch((err) => setError(String(err)))
     reload()
   }
 
   return (
     <section className="card">
-      <h2>Sesiones (refresh tokens)</h2>
+      <h2>Sesiones (familias de refresh tokens)</h2>
       <p className="hint">
-        Una fila por login. La columna <em>hash</em> es todo lo que guarda la DB. Revocar corta la sesión en el próximo refresh, no
-        al instante: el access token vigente dura hasta su <code>exp</code>.
+        Cada login crea una familia; cada refresh agrega un eslabón y retira el anterior (<span className="chip chip-rotated">rotado</span>
+        ). Si un eslabón retirado vuelve a usarse, toda la familia se revoca (<span className="chip chip-reuse_detected">reuse</span>). En la
+        DB solo hay hashes.
       </p>
       {error && <p className="error">{error}</p>}
-      <table className="sessions">
+      <table className="families">
         <thead>
           <tr>
-            <th>id</th>
             <th>usuario</th>
-            <th>hash (SHA-256)</th>
-            <th>creada</th>
-            <th>último uso</th>
+            <th>inicio</th>
             <th>estado</th>
+            <th>cadena de tokens (más viejo → más nuevo)</th>
             <th></th>
           </tr>
         </thead>
         <tbody>
-          {sessions.map((s) => {
-            const state = sessionState(s)
-            return (
-              <tr key={s.id}>
-                <td>{s.id}</td>
-                <td>{s.userEmail}</td>
-                <td>
-                  <code>{s.tokenHashPreview}</code>
-                </td>
-                <td>{fmt(s.createdAt)}</td>
-                <td>{fmt(s.lastUsedAt)}</td>
-                <td>
-                  <span className={`state ${state.className}`}>{state.label}</span>
-                </td>
-                <td>
-                  {state.label === 'activa' && (
-                    <button className="small" onClick={() => void revoke(s.id)}>
-                      revocar
-                    </button>
-                  )}
-                </td>
-              </tr>
-            )
-          })}
+          {families.map((f) => (
+            <tr key={f.familyId}>
+              <td>
+                {f.userEmail}
+                <div className="muted mono-small">{f.familyId.slice(0, 8)}</div>
+              </td>
+              <td>{fmt(f.createdAt)}</td>
+              <td>
+                <span className={`state state-${f.status.toLowerCase()}`}>{STATUS_LABEL[f.status]}</span>
+              </td>
+              <td>
+                <div className="chain">
+                  {f.tokens.map((t) => (
+                    <span
+                      key={t.id}
+                      className={tokenClass(t)}
+                      title={`#${t.id} · hash ${t.tokenHashPreview} · creado ${fmt(t.createdAt)}${t.revokedReason ? ` · ${t.revokedReason}` : ' · activo'}`}
+                    >
+                      #{t.id}
+                    </span>
+                  ))}
+                </div>
+              </td>
+              <td>
+                {f.status === 'ACTIVE' && (
+                  <button className="small" onClick={() => void revoke(f.familyId)}>
+                    revocar
+                  </button>
+                )}
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
       <button className="ghost small" onClick={reload}>

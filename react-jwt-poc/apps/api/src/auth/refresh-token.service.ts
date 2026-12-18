@@ -1,54 +1,110 @@
-// Rol: ciclo de vida de los refresh tokens: emitir, validar, revocar y listar sesiones.
+// Rol: ciclo de vida de los refresh tokens: emitir, ROTAR, detectar reutilización, revocar familias.
 // Capa: service (provider) de Nest. Es el ÚNICO lugar que conoce la tabla RefreshToken.
+import { randomUUID } from 'node:crypto';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { generateOpaqueToken, sha256 } from '../common/token-crypto.js';
 import { config } from '../config.js';
 import { unauthorized } from './auth-errors.js';
 
+export type RevokeReason = 'ROTATED' | 'LOGOUT' | 'REUSE_DETECTED' | 'ADMIN';
+
+export interface IssuedRefreshToken {
+  token: string;
+  expiresAt: Date;
+  userId: number;
+  familyId: string;
+}
+
 @Injectable()
 export class RefreshTokenService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async issue(userId: number, userAgent?: string) {
+  // Login = nace una familia nueva (una sesión nueva).
+  async issue(userId: number, userAgent?: string): Promise<IssuedRefreshToken> {
     const token = generateOpaqueToken();
+    const familyId = randomUUID();
     const expiresAt = new Date(Date.now() + config.refreshTokenTtlSeconds * 1000);
     // El token en claro sale UNA vez hacia el cliente; en la DB solo queda su hash.
     await this.prisma.refreshToken.create({
-      data: { userId, tokenHash: sha256(token), expiresAt, userAgent: userAgent?.slice(0, 200) },
+      data: { userId, familyId, tokenHash: sha256(token), expiresAt, userAgent: userAgent?.slice(0, 200) },
     });
-    return { token, expiresAt };
+    return { token, expiresAt, userId, familyId };
   }
 
-  // Devuelve la fila si el token es usable; si no, lanza 401 con el motivo exacto.
-  async validate(token: string) {
+  // Canjea un refresh token por uno NUEVO de la misma familia. El viejo queda inutilizable.
+  async rotate(token: string, userAgent?: string): Promise<IssuedRefreshToken> {
     const row = await this.prisma.refreshToken.findUnique({ where: { tokenHash: sha256(token) } });
     if (!row) throw unauthorized('REFRESH_INVALID', 'Refresh token desconocido');
-    if (row.revokedAt) throw unauthorized('REFRESH_REVOKED', 'Esta sesión fue cerrada');
+
+    if (row.revokedAt) {
+      // Un token ya ROTADO solo lo tiene quien lo copió antes de la rotación: el usuario legítimo ya
+      // usa el hijo. No sabemos cuál de los dos es el atacante, así que cortamos la sesión entera.
+      if (row.revokedReason === 'ROTATED') {
+        await this.revokeFamily(row.familyId, 'REUSE_DETECTED');
+        throw unauthorized('REFRESH_REUSED', 'Reutilización de refresh token detectada: sesión revocada');
+      }
+      throw unauthorized('REFRESH_REVOKED', `Esta sesión fue cerrada (${row.revokedReason ?? 'revocada'})`);
+    }
     if (row.expiresAt <= new Date()) throw unauthorized('REFRESH_EXPIRED', 'El refresh token expiró: vuelve a iniciar sesión');
 
-    await this.prisma.refreshToken.update({ where: { id: row.id }, data: { lastUsedAt: new Date() } });
-    return row;
+    const next = generateOpaqueToken();
+    const now = new Date();
+    const child = await this.prisma.client.$transaction(async (tx) => {
+      // Compare-and-set: solo gana quien logra pasar el token de "activo" a "rotado".
+      // Si dos requests llegan a la vez con el mismo token, la segunda actualiza 0 filas.
+      const claimed = await tx.refreshToken.updateMany({
+        where: { id: row.id, revokedAt: null },
+        data: { revokedAt: now, revokedReason: 'ROTATED', lastUsedAt: now },
+      });
+      if (claimed.count === 0) return null;
+
+      const created = await tx.refreshToken.create({
+        data: {
+          userId: row.userId,
+          familyId: row.familyId,
+          tokenHash: sha256(next),
+          // Hereda el vencimiento: rotar no alarga la sesión más allá de 7 días desde el login.
+          expiresAt: row.expiresAt,
+          userAgent: userAgent?.slice(0, 200),
+        },
+      });
+      await tx.refreshToken.update({ where: { id: row.id }, data: { replacedById: created.id } });
+      return created;
+    });
+
+    if (!child) {
+      await this.revokeFamily(row.familyId, 'REUSE_DETECTED');
+      throw unauthorized('REFRESH_REUSED', 'Dos refresh simultáneos con el mismo token: sesión revocada');
+    }
+    return { token: next, expiresAt: child.expiresAt, userId: row.userId, familyId: row.familyId };
+  }
+
+  async revokeFamily(familyId: string, reason: RevokeReason) {
+    // Solo toca los tokens activos: los ya revocados conservan su motivo original (auditoría).
+    const { count } = await this.prisma.refreshToken.updateMany({
+      where: { familyId, revokedAt: null },
+      data: { revokedAt: new Date(), revokedReason: reason },
+    });
+    return count;
   }
 
   async revokeByToken(token: string) {
-    // updateMany no falla si no existe: el logout es idempotente y no revela si el token era válido.
-    await this.prisma.refreshToken.updateMany({
-      where: { tokenHash: sha256(token), revokedAt: null },
-      data: { revokedAt: new Date() },
-    });
+    // Logout idempotente: si el token no existe no hacemos nada y no revelamos si era válido.
+    const row = await this.prisma.refreshToken.findUnique({ where: { tokenHash: sha256(token) } });
+    if (row) await this.revokeFamily(row.familyId, 'LOGOUT');
   }
 
-  async revokeById(id: number) {
-    const row = await this.prisma.refreshToken.findUnique({ where: { id } });
-    if (!row) throw new NotFoundException(`Sesión ${id} no existe`);
-    return this.prisma.refreshToken.update({ where: { id }, data: { revokedAt: row.revokedAt ?? new Date() } });
+  async revokeFamilyAsAdmin(familyId: string) {
+    const exists = await this.prisma.refreshToken.findFirst({ where: { familyId } });
+    if (!exists) throw new NotFoundException(`Sesión ${familyId} no existe`);
+    await this.revokeFamily(familyId, 'ADMIN');
   }
 
-  listSessions() {
+  listRecentTokens() {
     return this.prisma.refreshToken.findMany({
       orderBy: { id: 'desc' },
-      take: 50,
+      take: 200,
       include: { user: { select: { email: true } } },
     });
   }

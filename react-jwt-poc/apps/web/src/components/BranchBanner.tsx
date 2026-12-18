@@ -4,9 +4,9 @@
 export function BranchBanner() {
   return (
     <div className="banner">
-      <strong>Rama 01-refresh-basico</strong> · Access token de 1 min + refresh token guardado hasheado en la DB. Experimento:
-      degrádate a OPERATOR, activa la sonda automática y mira cómo, al expirar el access token, el cliente refresca y el nuevo
-      token trae el rol de la DB.
+      <strong>Rama 02-rotacion</strong> · Cada refresh entrega un refresh token nuevo y retira el anterior. Si un token retirado
+      reaparece, el servidor asume un robo y revoca toda la sesión. Experimento: usa el <em>Simulador de robo</em> y mira la cadena en
+      Admin → Sesiones.
     </div>
   )
 }

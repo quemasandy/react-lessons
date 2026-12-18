@@ -89,21 +89,14 @@ describe('01-refresh-basico: access corto + refresh token en DB', () => {
     const operador = await loginFull(app, 'operador@lab.dev', 'operador123');
 
     const sessions = (await http().get('/api/admin/sessions').set(bearer(admin.accessToken)).expect(200)).body as {
-      id: number;
+      familyId: string;
       userEmail: string;
     }[];
     const target = sessions.find((s) => s.userEmail === 'operador@lab.dev')!;
-    await http().post(`/api/admin/sessions/${target.id}/revoke`).set(bearer(admin.accessToken)).expect(204);
+    await http().post(`/api/admin/sessions/${target.familyId}/revoke`).set(bearer(admin.accessToken)).expect(204);
 
     // Su access token sigue valiendo hasta `exp`: la revocación aplica en el próximo refresh.
     await http().get('/api/lab/ping').set(bearer(operador.accessToken)).expect(200);
     await http().post('/api/auth/refresh').send({ refreshToken: operador.refreshToken }).expect(401);
-  });
-
-  it('LIMITACIÓN (la arregla 02): el mismo refresh token se puede usar muchas veces', async () => {
-    const { refreshToken } = await loginFull(app, 'operador@lab.dev', 'operador123');
-    for (let i = 0; i < 3; i++) {
-      await http().post('/api/auth/refresh').send({ refreshToken }).expect(200);
-    }
   });
 });

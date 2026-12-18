@@ -11,7 +11,8 @@ export type AuthErrorCode =
   | 'INSUFFICIENT_ROLE'
   | 'REFRESH_INVALID'
   | 'REFRESH_EXPIRED'
-  | 'REFRESH_REVOKED';
+  | 'REFRESH_REVOKED'
+  | 'REFRESH_REUSED';
 
 export function unauthorized(code: AuthErrorCode, message: string) {
   return new UnauthorizedException({ statusCode: 401, error: 'Unauthorized', code, message });

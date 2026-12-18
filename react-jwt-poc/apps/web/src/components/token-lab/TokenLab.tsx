@@ -6,9 +6,10 @@ import { ClaimsTable } from './ClaimsTable'
 import { ExpiryCountdown } from './ExpiryCountdown'
 import { Probes } from './Probes'
 import { RefreshTokenCard } from './RefreshTokenCard'
+import { TheftSimulator } from './TheftSimulator'
 
 export function TokenLab() {
-  const { accessToken, refreshToken, refreshExpiresAt, decoded } = useSession()
+  const { accessToken, refreshToken, refreshExpiresAt, rotations, decoded } = useSession()
   if (!accessToken || !decoded) return <p className="muted">Sin token.</p>
   const { iat, exp } = decoded.payload
 
@@ -16,9 +17,10 @@ export function TokenLab() {
     <div className="stack">
       <div className="two-cols tight">
         {typeof iat === 'number' && typeof exp === 'number' && <ExpiryCountdown iat={iat} exp={exp} />}
-        {refreshToken && <RefreshTokenCard refreshToken={refreshToken} refreshExpiresAt={refreshExpiresAt} />}
+        {refreshToken && <RefreshTokenCard refreshToken={refreshToken} refreshExpiresAt={refreshExpiresAt} rotations={rotations} />}
       </div>
       <Probes />
+      <TheftSimulator />
       <JwtInspector token={accessToken} decoded={decoded} />
       <ClaimsTable payload={decoded.payload} />
     </div>

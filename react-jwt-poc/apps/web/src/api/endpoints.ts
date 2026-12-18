@@ -25,16 +25,28 @@ export interface MeResponse {
   inSync: boolean
 }
 
-export interface SessionRow {
+export type RevokeReason = 'ROTATED' | 'LOGOUT' | 'REUSE_DETECTED' | 'ADMIN'
+
+export interface FamilyToken {
   id: number
-  userEmail: string
   tokenHashPreview: string
   createdAt: string
   lastUsedAt: string | null
-  expiresAt: string
   revokedAt: string | null
-  userAgent: string | null
+  revokedReason: RevokeReason | null
+  replacedById: number | null
 }
+
+export interface SessionFamily {
+  familyId: string
+  userEmail: string
+  createdAt: string
+  expiresAt: string
+  status: 'ACTIVE' | 'EXPIRED' | RevokeReason
+  tokens: FamilyToken[]
+}
+
+export type RefreshResponse = Omit<LoginResponse, 'tokenType'>
 
 export const api = {
   login: (email: string, password: string) =>
@@ -45,6 +57,9 @@ export const api = {
   adminReport: () => apiFetch<{ ok: true; report: string; grantedBecause: string }>('/lab/admin-report'),
   listUsers: () => apiFetch<PublicUser[]>('/admin/users'),
   changeRole: (id: number, role: Role) => apiFetch<PublicUser>(`/admin/users/${id}/role`, { method: 'PATCH', body: { role } }),
-  listSessions: () => apiFetch<SessionRow[]>('/admin/sessions'),
-  revokeSession: (id: number) => apiFetch<null>(`/admin/sessions/${id}/revoke`, { method: 'POST' }),
+  listSessions: () => apiFetch<SessionFamily[]>('/admin/sessions'),
+  revokeSession: (familyId: string) => apiFetch<null>(`/admin/sessions/${familyId}/revoke`, { method: 'POST' }),
+  // Para el simulador de robo: un refresh "a mano", sin tocar la sesión de esta pestaña.
+  attackerRefresh: (refreshToken: string) =>
+    apiFetch<RefreshResponse>('/auth/refresh', { method: 'POST', body: { refreshToken }, auth: false, logTag: 'ATACANTE' }),
 }

@@ -1,7 +1,7 @@
 // Rol: cliente HTTP único de la app. Adjunta el access token, intercepta el 401 por expiración,
 // refresca UNA vez y reintenta la request original. Registra todo en el log.
 // Capa: infraestructura del frontend (fuera de React; los componentes lo usan vía api/endpoints.ts).
-import { clearSession, sessionStore, setAccessToken } from '../auth/session'
+import { adoptStoredSession, applyRefresh, clearSession, readStoredSession, sessionStore } from '../auth/session'
 import { addLog, type LogTag, type LogTone } from './requestLog'
 
 export class ApiError extends Error {
@@ -18,13 +18,15 @@ interface ApiOptions extends Omit<RequestInit, 'body'> {
   body?: unknown
   // false para endpoints que no usan access token (login, refresh, logout).
   auth?: boolean
+  // Etiqueta para el log (la usa el simulador de robo).
+  logTag?: LogTag
 }
 
 // Solo estos 401 se arreglan refrescando. Un TOKEN_INVALID (firma rota) o un 403 no mejoran con un token nuevo.
 const REFRESHABLE_CODES = new Set(['TOKEN_EXPIRED'])
 
 export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promise<T> {
-  const first = await send(path, options)
+  const first = await send(path, options, options.logTag)
   if (first.ok) return first.data as T
 
   const canRefresh = options.auth !== false && first.status === 401 && REFRESHABLE_CODES.has(first.code ?? '')
@@ -52,11 +54,32 @@ export function refreshAccessToken(): Promise<boolean> {
 }
 
 async function doRefresh(): Promise<boolean> {
-  const { refreshToken } = sessionStore.get()
-  if (!refreshToken) return false
+  const startedWith = sessionStore.get().refreshToken
+  if (!startedWith) return false
+
+  // Single-flight ENTRE PESTAÑAS: el lock de Web Locks es por origen. Sin esto, dos pestañas
+  // refrescando con el mismo token se verían, para el servidor, igual que un robo.
+  return withCrossTabLock(async () => {
+    const stored = readStoredSession()
+    if (stored.refreshToken && stored.refreshToken !== startedWith) {
+      // Mientras esperábamos el lock, otra pestaña ya rotó: usamos su resultado en vez de refrescar.
+      adoptStoredSession()
+      addLog({ tone: 'info', label: 'INFO', note: 'Otra pestaña ya refrescó: adopto sus tokens' })
+      return true
+    }
+    return refreshWith(stored.refreshToken ?? startedWith)
+  })
+}
+
+function withCrossTabLock(fn: () => Promise<boolean>): Promise<boolean> {
+  return navigator.locks ? navigator.locks.request('jwt-lab-refresh', fn) : fn()
+}
+
+async function refreshWith(refreshToken: string): Promise<boolean> {
   const res = await send('/auth/refresh', { method: 'POST', body: { refreshToken }, auth: false }, 'REFRESH')
   if (res.ok) {
-    setAccessToken((res.data as { accessToken: string }).accessToken)
+    // Guardamos el par COMPLETO: el refresh token que acabamos de enviar ya no sirve.
+    applyRefresh(res.data as { accessToken: string; refreshToken: string; refreshExpiresAt: string })
     return true
   }
   // Refresh rechazado (revocado/expirado): la sesión terminó de verdad, hay que volver al login.
@@ -74,7 +97,7 @@ interface RawResult {
 }
 
 async function send(path: string, options: ApiOptions, tag?: LogTag): Promise<RawResult> {
-  const { body, auth = true, ...init } = options
+  const { body, auth = true, logTag: _logTag, ...init } = options
   const method = (init.method ?? 'GET').toUpperCase()
   const headers = new Headers(init.headers)
   if (body !== undefined) headers.set('Content-Type', 'application/json')
