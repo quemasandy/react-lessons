@@ -1,0 +1,75 @@
+# Dependencias instaladas mediante npm para React y NestJS.
+node_modules/
+
+# Archivos compilados de Vite y NestJS.
+dist/
+# Resultado de compilación de Vite para renderizado en servidor.
+dist-ssr/
+# Informe generado por las pruebas de cobertura.
+coverage/
+# Caché incremental generada por TypeScript.
+*.tsbuildinfo
+
+# Registros locales de ejecución.
+logs/
+# Archivos de depuración generados por npm y otras herramientas.
+*.log
+# Registros de depuración de npm con sufijos adicionales.
+npm-debug.log*
+# Registros de depuración de Yarn con sufijos adicionales.
+yarn-debug.log*
+# Registros de errores de Yarn con sufijos adicionales.
+yarn-error.log*
+# Registros de depuración de pnpm con sufijos adicionales.
+pnpm-debug.log*
+# Registros de depuración de Lerna con sufijos adicionales.
+lerna-debug.log*
+
+# Variables de entorno con configuración privada.
+.env
+# Variantes de las variables de entorno para cada entorno.
+.env.*
+# Plantilla de variables de entorno que se puede compartir sin secretos.
+!.env.example
+# Plantillas específicas de cada entorno que se pueden compartir sin secretos.
+!.env.*.example
+# Archivos de configuración específicos de este equipo.
+*.local
+# Claves privadas almacenadas en archivos PEM.
+*.pem
+# Archivos de claves privadas.
+*.key
+
+# Bases de datos SQLite con los intentos de entrevista locales.
+*.sqlite
+# Bases de datos SQLite con extensión alternativa.
+*.sqlite3
+# Bases de datos locales con extensión genérica.
+*.db
+# Archivos auxiliares de escritura de SQLite.
+*-wal
+# Archivos auxiliares de memoria compartida de SQLite.
+*-shm
+# Registros temporales de transacciones de SQLite.
+*-journal
+
+# Preferencias locales de VS Code en cualquier carpeta del proyecto.
+**/.vscode/*
+# Recomendaciones de extensiones de VS Code que se pueden compartir.
+!**/.vscode/extensions.json
+# Configuración local de editores de JetBrains.
+.idea/
+# Metadatos del explorador de macOS.
+.DS_Store
+# Metadatos del explorador de Windows.
+Thumbs.db
+# Archivos locales de usuario de Visual Studio.
+*.suo
+# Archivos de configuración de Node.js Tools para Visual Studio.
+*.ntvs*
+# Archivos de proyectos de Node.js en Visual Studio.
+*.njsproj
+# Archivos de soluciones locales de Visual Studio.
+*.sln
+# Archivos temporales de intercambio del editor.
+*.sw?
