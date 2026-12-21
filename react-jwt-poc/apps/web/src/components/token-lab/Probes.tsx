@@ -74,6 +74,18 @@ export function Probes() {
             <span className="muted">tokenVersion en la DB</span>
             <strong>{me.fromDatabase?.tokenVersion ?? '—'}</strong>
           </div>
+          <div>
+            <span className="muted">iat del token</span>
+            <strong>{new Date(me.fromToken.iat * 1000).toLocaleTimeString()}</strong>
+          </div>
+          <div>
+            <span className="muted">Corte global (access)</span>
+            <strong>
+              {me.globalCutoff.accessTokensValidAfter
+                ? new Date(me.globalCutoff.accessTokensValidAfter).toLocaleTimeString()
+                : 'sin corte'}
+            </strong>
+          </div>
           <p>
             {me.inSync
               ? 'Sincronizados.'

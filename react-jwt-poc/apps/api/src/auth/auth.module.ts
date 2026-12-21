@@ -8,6 +8,7 @@ import { AuthService } from './auth.service.js';
 import { AccessTokenGuard } from './access-token.guard.js';
 import { RolesGuard } from './roles.guard.js';
 import { RefreshTokenService } from './refresh-token.service.js';
+import { GlobalCutoffService } from './global-cutoff.service.js';
 
 @Module({
   imports: [
@@ -20,8 +21,8 @@ import { RefreshTokenService } from './refresh-token.service.js';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, RefreshTokenService, AccessTokenGuard, RolesGuard],
+  providers: [AuthService, RefreshTokenService, GlobalCutoffService, AccessTokenGuard, RolesGuard],
   // Exportamos los guards (para @UseGuards en otros módulos) y RefreshTokenService (para el panel de admin).
-  exports: [JwtModule, AccessTokenGuard, RolesGuard, RefreshTokenService],
+  exports: [JwtModule, AccessTokenGuard, RolesGuard, RefreshTokenService, GlobalCutoffService],
 })
 export class AuthModule {}

@@ -4,6 +4,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { Role } from '../auth/auth.types.js';
 import { RefreshTokenService } from '../auth/refresh-token.service.js';
+import { GlobalCutoffService } from '../auth/global-cutoff.service.js';
 
 const publicUserFields = { id: true, email: true, role: true, tokenVersion: true, updatedAt: true } as const;
 
@@ -12,6 +13,7 @@ export class AdminService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly refreshTokens: RefreshTokenService,
+    private readonly cutoff: GlobalCutoffService,
   ) {}
 
   listUsers() {
@@ -48,12 +50,20 @@ export class AdminService {
       const last = chain[chain.length - 1];
       // Familia "muerta pero sin enterarse": su versión quedó vieja y todavía nadie intentó usarla.
       const staleVersion = active && active.tokenVersion !== last.user.tokenVersion;
+      // Igual con el corte global duro: la sesión ya no sirve, aunque su fila todavía no lo diga.
+      const beforeCutoff = active && this.cutoff.isSessionBeforeCutoff(active.createdAt);
       return {
         familyId,
         userEmail: last.user.email,
         createdAt: chain[0].createdAt,
         expiresAt: last.expiresAt,
-        status: staleVersion ? 'STALE_VERSION' : active ? 'ACTIVE' : (last.revokedReason ?? 'EXPIRED'),
+        status: beforeCutoff
+          ? 'BEFORE_CUTOFF'
+          : staleVersion
+            ? 'STALE_VERSION'
+            : active
+              ? 'ACTIVE'
+              : (last.revokedReason ?? 'EXPIRED'),
         tokenVersion: last.tokenVersion,
         tokens: chain.map((t) => ({
           id: t.id,

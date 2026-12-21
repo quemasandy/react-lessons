@@ -160,3 +160,10 @@ button.danger { background: transparent; color: var(--error); border-color: var(
 button.small.danger { background: transparent; }
 .chip-token_version { color: var(--info); border-color: var(--info); }
 .state-token_version, .state-stale_version { color: var(--info); }
+
+/* --- 04: corte global --- */
+.cutoff { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0.75rem 0; }
+.cutoff dt { color: var(--muted); }
+.cutoff dd { margin: 0; font-family: var(--mono); }
+.chip-global_cutoff { color: var(--warn); border-color: var(--warn); }
+.state-global_cutoff, .state-before_cutoff { color: var(--warn); }

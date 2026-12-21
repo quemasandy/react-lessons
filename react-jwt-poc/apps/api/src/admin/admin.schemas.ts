@@ -10,3 +10,6 @@ export type ChangeRoleDto = z.infer<typeof ChangeRoleSchema>;
 export const IdParamSchema = z.coerce.number().int().positive();
 
 export const FamilyIdParamSchema = z.string().min(1).max(100);
+
+export const GlobalCutoffSchema = z.object({ mode: z.enum(['REFRESH', 'LOGIN']) });
+export type GlobalCutoffDto = z.infer<typeof GlobalCutoffSchema>;

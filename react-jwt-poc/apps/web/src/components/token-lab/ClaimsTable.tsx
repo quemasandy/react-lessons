@@ -8,7 +8,7 @@ const CLAIM_DOCS: Record<string, string> = {
   email: 'Claim propio. Comodidad para la UI; no se usa para autorizar.',
   role: 'Claim propio. El servidor lo usa para autorizar SIN mirar la DB.',
   tokenVersion: 'Claim propio. Se compara con user.tokenVersion en CADA request: si no coincide, 401.',
-  iat: 'Issued At: cuándo se firmó.',
+  iat: 'Issued At: cuándo se firmó. 04: si es anterior al corte global, el servidor lo rechaza aunque no haya expirado.',
   exp: 'Expiration: después de este instante el servidor lo rechaza.',
 }
 

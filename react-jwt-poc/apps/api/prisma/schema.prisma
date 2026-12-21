@@ -45,10 +45,20 @@ model RefreshToken {
   lastUsedAt    DateTime?
   // null = activo. Revocar es poner una fecha: así queda rastro de auditoría.
   revokedAt     DateTime?
-  // ROTATED | LOGOUT | REUSE_DETECTED | ADMIN | TOKEN_VERSION. Un token ROTATED que vuelve a aparecer = robo.
+  // ROTATED | LOGOUT | REUSE_DETECTED | ADMIN | TOKEN_VERSION | GLOBAL_CUTOFF. Un token ROTATED que reaparece = robo.
   revokedReason String?
   userAgent     String?
 
   @@index([userId])
   @@index([familyId])
+}
+
+// 04: configuración de seguridad global. Una sola fila (id = 1).
+model GlobalSetting {
+  id                     Int       @id @default(1)
+  // Access tokens con iat anterior a esto se rechazan → el cliente refresca (corte "suave").
+  accessTokensValidAfter DateTime?
+  // Refresh tokens creados antes de esto se rechazan → hay que volver a iniciar sesión (corte "duro").
+  sessionsValidAfter     DateTime?
+  updatedAt              DateTime  @updatedAt
 }

@@ -15,4 +15,8 @@ export const config = {
 
   // El refresh token vive mucho: es lo que evita pedir la contraseña cada minuto.
   refreshTokenTtlSeconds: Number(process.env.REFRESH_TOKEN_TTL_SECONDS ?? 7 * 24 * 60 * 60),
+
+  // 04: corte global fijado al desplegar ("deployamos un fix: todo token anterior a esta fecha debe refrescarse").
+  // Fecha ISO, p. ej. TOKENS_VALID_AFTER=2026-12-21T12:00:00Z. Se combina con el corte guardado en la DB.
+  tokensValidAfter: process.env.TOKENS_VALID_AFTER,
 } as const;

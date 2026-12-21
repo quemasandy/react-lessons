@@ -2,6 +2,7 @@
 // Capa: controller de Nest. Traduce HTTP <-> AuthService; sin lógica de negocio.
 import { Body, Controller, Get, Headers, HttpCode, Post, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
+import { GlobalCutoffService } from './global-cutoff.service.js';
 import { AccessTokenGuard } from './access-token.guard.js';
 import { CurrentUser } from './current-user.decorator.js';
 import { LoginSchema, RefreshSchema, type LoginDto, type RefreshDto } from './auth.schemas.js';
@@ -9,7 +10,10 @@ import type { AuthenticatedUser } from './auth.types.js';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly cutoff: GlobalCutoffService,
+  ) {}
 
   @Post('login')
   @HttpCode(200)
@@ -46,7 +50,8 @@ export class AuthController {
   async me(@CurrentUser() user: AuthenticatedUser) {
     const dbUser = await this.auth.findUser(user.id);
     return {
-      fromToken: { id: user.id, email: user.email, role: user.role, tokenVersion: user.claims.tokenVersion },
+      fromToken: { id: user.id, email: user.email, role: user.role, tokenVersion: user.claims.tokenVersion, iat: user.claims.iat },
+      globalCutoff: this.cutoff.snapshot(),
       fromDatabase: dbUser,
       inSync: dbUser?.role === user.role && dbUser?.tokenVersion === user.claims.tokenVersion,
     };

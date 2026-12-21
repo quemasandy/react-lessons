@@ -8,6 +8,7 @@ import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { config } from '../src/config.js';
+import { GlobalCutoffService } from '../src/auth/global-cutoff.service.js';
 
 export async function createTestApp(): Promise<INestApplication> {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
@@ -31,10 +32,13 @@ export async function login(app: INestApplication, email: string, password: stri
   return (await loginFull(app, email, password)).accessToken;
 }
 
-// Deja la DB como recién sembrada: roles originales y sin sesiones. Cada test arranca igual.
+// Deja la DB como recién sembrada: roles originales, sin sesiones y sin corte global. Cada test arranca igual.
 export async function resetDb(app: INestApplication) {
   const prisma = app.get(PrismaService);
   await prisma.refreshToken.deleteMany();
+  await prisma.globalSetting.deleteMany();
+  // El corte vive en memoria: si solo borráramos la fila, el guard seguiría usando el valor anterior.
+  await app.get(GlobalCutoffService).reload();
   await prisma.user.update({ where: { email: 'admin@lab.dev' }, data: { role: 'ADMIN' } });
   await prisma.user.update({ where: { email: 'operador@lab.dev' }, data: { role: 'OPERATOR' } });
 }
@@ -44,3 +48,6 @@ export function expiredAccessToken(payload: { sub: string; email: string; role: 
   const now = Math.floor(Date.now() / 1000);
   return new JwtService({ secret: config.jwtSecret }).sign({ ...payload, iat: now - 120, exp: now - 60 });
 }
+
+// 04: `iat` tiene precisión de segundos. Para que un token quede ANTES de un corte hay que cambiar de segundo.
+export const nextSecond = () => new Promise((resolve) => setTimeout(resolve, 1100));

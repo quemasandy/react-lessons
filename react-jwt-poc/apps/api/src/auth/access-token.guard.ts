@@ -4,6 +4,7 @@ import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { JwtService, TokenExpiredError } from '@nestjs/jwt';
 import type { Request } from 'express';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { GlobalCutoffService } from './global-cutoff.service.js';
 import type { AccessTokenPayload } from './auth.types.js';
 import { unauthorized } from './auth-errors.js';
 
@@ -12,6 +13,7 @@ export class AccessTokenGuard implements CanActivate {
   constructor(
     private readonly jwt: JwtService,
     private readonly prisma: PrismaService,
+    private readonly cutoff: GlobalCutoffService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -31,6 +33,11 @@ export class AccessTokenGuard implements CanActivate {
         throw unauthorized('TOKEN_EXPIRED', 'El access token expiró');
       }
       throw unauthorized('TOKEN_INVALID', 'Firma inválida o token mal formado');
+    }
+
+    // 04: corte global. Va ANTES de la consulta a la DB porque es gratis: compara dos números en memoria.
+    if (this.cutoff.isAccessTokenBeforeCutoff(payload.iat ?? 0)) {
+      throw unauthorized('TOKEN_ISSUED_BEFORE_CUTOFF', 'Token emitido antes del corte global: refresca para obtener uno nuevo');
     }
 
     // 03: UNA consulta por request, y solo de un entero. Es el precio de poder invalidar al instante.

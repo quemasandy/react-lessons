@@ -17,6 +17,10 @@ export class PrismaService implements OnModuleDestroy {
     return this.client.refreshToken;
   }
 
+  get globalSetting() {
+    return this.client.globalSetting;
+  }
+
   async onModuleDestroy() {
     await this.client.$disconnect();
   }

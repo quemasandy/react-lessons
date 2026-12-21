@@ -20,13 +20,23 @@ export interface PublicUser {
   updatedAt: string
 }
 
-export interface MeResponse {
-  fromToken: { id: number; email: string; role: Role; tokenVersion: number }
-  fromDatabase: PublicUser | null
-  inSync: boolean
+export interface GlobalCutoff {
+  accessTokensValidAfter: string | null
+  // El mismo corte en segundos Unix, para compararlo directo con el claim `iat`.
+  accessTokensValidAfterIat: number | null
+  sessionsValidAfter: string | null
 }
 
-export type RevokeReason = 'ROTATED' | 'LOGOUT' | 'REUSE_DETECTED' | 'ADMIN' | 'TOKEN_VERSION'
+export type CutoffMode = 'REFRESH' | 'LOGIN'
+
+export interface MeResponse {
+  fromToken: { id: number; email: string; role: Role; tokenVersion: number; iat: number }
+  fromDatabase: PublicUser | null
+  inSync: boolean
+  globalCutoff: GlobalCutoff
+}
+
+export type RevokeReason = 'ROTATED' | 'LOGOUT' | 'REUSE_DETECTED' | 'ADMIN' | 'TOKEN_VERSION' | 'GLOBAL_CUTOFF'
 
 export interface FamilyToken {
   id: number
@@ -43,7 +53,7 @@ export interface SessionFamily {
   userEmail: string
   createdAt: string
   expiresAt: string
-  status: 'ACTIVE' | 'EXPIRED' | 'STALE_VERSION' | RevokeReason
+  status: 'ACTIVE' | 'EXPIRED' | 'STALE_VERSION' | 'BEFORE_CUTOFF' | RevokeReason
   tokenVersion: number
   tokens: FamilyToken[]
 }
@@ -63,6 +73,8 @@ export const api = {
   changeRole: (id: number, role: Role) => apiFetch<PublicUser>(`/admin/users/${id}/role`, { method: 'PATCH', body: { role } }),
   listSessions: () => apiFetch<SessionFamily[]>('/admin/sessions'),
   revokeSession: (familyId: string) => apiFetch<null>(`/admin/sessions/${familyId}/revoke`, { method: 'POST' }),
+  getGlobalCutoff: () => apiFetch<GlobalCutoff>('/admin/global-cutoff'),
+  setGlobalCutoff: (mode: CutoffMode) => apiFetch<GlobalCutoff>('/admin/global-cutoff', { method: 'POST', body: { mode } }),
   // Para el simulador de robo: un refresh "a mano", sin tocar la sesión de esta pestaña.
   attackerRefresh: (refreshToken: string) =>
     apiFetch<RefreshResponse>('/auth/refresh', { method: 'POST', body: { refreshToken }, auth: false, logTag: 'ATACANTE' }),

@@ -13,6 +13,8 @@ const STATUS_LABEL: Record<SessionFamily['status'], string> = {
   ADMIN: 'revocada por admin',
   TOKEN_VERSION: 'invalidada (versión)',
   STALE_VERSION: 'invalidada, aún sin usar',
+  GLOBAL_CUTOFF: 'corte global',
+  BEFORE_CUTOFF: 'anterior al corte, aún sin usar',
 }
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString() : '—')

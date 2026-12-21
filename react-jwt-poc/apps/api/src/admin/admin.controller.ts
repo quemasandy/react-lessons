@@ -5,14 +5,37 @@ import { AccessTokenGuard } from '../auth/access-token.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { AdminService } from './admin.service.js';
-import { ChangeRoleSchema, FamilyIdParamSchema, IdParamSchema, type ChangeRoleDto } from './admin.schemas.js';
+import {
+  ChangeRoleSchema,
+  FamilyIdParamSchema,
+  GlobalCutoffSchema,
+  IdParamSchema,
+  type ChangeRoleDto,
+  type GlobalCutoffDto,
+} from './admin.schemas.js';
+import { GlobalCutoffService } from '../auth/global-cutoff.service.js';
 
 // El orden importa: primero autenticar (¿quién eres?), luego autorizar (¿puedes?).
 @Controller('admin')
 @UseGuards(AccessTokenGuard, RolesGuard)
 @Roles(['ADMIN'])
 export class AdminController {
-  constructor(private readonly admin: AdminService) {}
+  constructor(
+    private readonly admin: AdminService,
+    private readonly cutoff: GlobalCutoffService,
+  ) {}
+
+  @Get('global-cutoff')
+  getGlobalCutoff() {
+    return this.cutoff.snapshot();
+  }
+
+  // Afecta a TODOS los usuarios, incluido el admin que lo dispara.
+  @Post('global-cutoff')
+  @HttpCode(200)
+  setGlobalCutoff(@Body({ schema: GlobalCutoffSchema }) body: GlobalCutoffDto) {
+    return this.cutoff.cut(body.mode);
+  }
 
   @Get('users')
   listUsers() {

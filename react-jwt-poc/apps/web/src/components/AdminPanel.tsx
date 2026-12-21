@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { api, type PublicUser, type Role } from '../api/endpoints'
 import { ApiError } from '../api/client'
 import { SessionsTable } from './SessionsTable'
+import { GlobalCutoffCard } from './GlobalCutoffCard'
 
 const ROLES: Role[] = ['ADMIN', 'OPERATOR']
 
@@ -108,6 +109,7 @@ export function AdminPanel() {
           recargar
         </button>
       </section>
+      <GlobalCutoffCard />
       <SessionsTable />
     </div>
   )

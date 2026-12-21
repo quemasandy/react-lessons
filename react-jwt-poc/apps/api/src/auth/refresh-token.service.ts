@@ -6,8 +6,9 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { generateOpaqueToken, sha256 } from '../common/token-crypto.js';
 import { config } from '../config.js';
 import { unauthorized } from './auth-errors.js';
+import { GlobalCutoffService } from './global-cutoff.service.js';
 
-export type RevokeReason = 'ROTATED' | 'LOGOUT' | 'REUSE_DETECTED' | 'ADMIN' | 'TOKEN_VERSION';
+export type RevokeReason = 'ROTATED' | 'LOGOUT' | 'REUSE_DETECTED' | 'ADMIN' | 'TOKEN_VERSION' | 'GLOBAL_CUTOFF';
 
 export interface IssuedRefreshToken {
   token: string;
@@ -18,7 +19,10 @@ export interface IssuedRefreshToken {
 
 @Injectable()
 export class RefreshTokenService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cutoff: GlobalCutoffService,
+  ) {}
 
   // Login = nace una familia nueva (una sesión nueva).
   async issue(userId: number, tokenVersion: number, userAgent?: string): Promise<IssuedRefreshToken> {
@@ -49,6 +53,13 @@ export class RefreshTokenService {
       }
       throw unauthorized('REFRESH_REVOKED', `Esta sesión fue cerrada (${row.revokedReason ?? 'revocada'})`);
     }
+    // 04: corte "duro". Basta con mirar la fecha del eslabón actual: si nació antes del corte, la sesión
+    // existía en ese momento. Los que nazcan después solo pueden venir de un login nuevo.
+    if (this.cutoff.isSessionBeforeCutoff(row.createdAt)) {
+      await this.revokeFamily(row.familyId, 'GLOBAL_CUTOFF');
+      throw unauthorized('REFRESH_REVOKED', 'Sesión anterior al corte global: vuelve a iniciar sesión');
+    }
+
     // 03: revocación "perezosa". Incrementar user.tokenVersion no tocó esta fila; nos enteramos al usarla.
     if (row.tokenVersion !== row.user.tokenVersion) {
       await this.revokeFamily(row.familyId, 'TOKEN_VERSION');
