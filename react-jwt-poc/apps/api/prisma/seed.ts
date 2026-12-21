@@ -13,6 +13,7 @@ const users = [
 for (const u of users) {
   const passwordHash = await hashPassword(u.password);
   // upsert hace el seed idempotente: también "repara" el rol si lo cambiaste en el lab.
+  // tokenVersion NO se toca a propósito: volver a 0 haría válidos otra vez los tokens ya invalidados.
   await prisma.user.upsert({
     where: { email: u.email },
     update: { passwordHash, role: u.role },

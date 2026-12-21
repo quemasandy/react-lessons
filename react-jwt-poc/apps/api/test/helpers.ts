@@ -40,7 +40,7 @@ export async function resetDb(app: INestApplication) {
 }
 
 // Firma un access token con `exp` en el pasado, para no tener que esperar 1 minuto en los tests.
-export function expiredAccessToken(payload: { sub: string; email: string; role: string }) {
+export function expiredAccessToken(payload: { sub: string; email: string; role: string; tokenVersion?: number }) {
   const now = Math.floor(Date.now() / 1000);
   return new JwtService({ secret: config.jwtSecret }).sign({ ...payload, iat: now - 120, exp: now - 60 });
 }

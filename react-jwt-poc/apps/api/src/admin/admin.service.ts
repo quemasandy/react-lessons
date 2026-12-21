@@ -5,7 +5,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { Role } from '../auth/auth.types.js';
 import { RefreshTokenService } from '../auth/refresh-token.service.js';
 
-const publicUserFields = { id: true, email: true, role: true, updatedAt: true } as const;
+const publicUserFields = { id: true, email: true, role: true, tokenVersion: true, updatedAt: true } as const;
 
 @Injectable()
 export class AdminService {
@@ -26,6 +26,17 @@ export class AdminService {
   }
 
   // Agrupa los tokens por familia: cada familia es una sesión con su cadena de rotaciones.
+  // Lo mismo que /auth/logout-all, pero un admin sobre otro usuario.
+  async invalidateSessions(userId: number) {
+    const exists = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!exists) throw new NotFoundException(`Usuario ${userId} no existe`);
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { tokenVersion: { increment: 1 } },
+      select: publicUserFields,
+    });
+  }
+
   async listSessions() {
     const rows = await this.refreshTokens.listRecentTokens();
     const families = new Map<string, typeof rows>();
@@ -35,12 +46,15 @@ export class AdminService {
       const chain = [...tokens].sort((a, b) => a.id - b.id);
       const active = chain.find((t) => !t.revokedAt && t.expiresAt > new Date());
       const last = chain[chain.length - 1];
+      // Familia "muerta pero sin enterarse": su versión quedó vieja y todavía nadie intentó usarla.
+      const staleVersion = active && active.tokenVersion !== last.user.tokenVersion;
       return {
         familyId,
         userEmail: last.user.email,
         createdAt: chain[0].createdAt,
         expiresAt: last.expiresAt,
-        status: active ? 'ACTIVE' : (last.revokedReason ?? 'EXPIRED'),
+        status: staleVersion ? 'STALE_VERSION' : active ? 'ACTIVE' : (last.revokedReason ?? 'EXPIRED'),
+        tokenVersion: last.tokenVersion,
         tokens: chain.map((t) => ({
           id: t.id,
           // Mostramos solo un prefijo del hash: suficiente para ver que en la DB NO está el token.

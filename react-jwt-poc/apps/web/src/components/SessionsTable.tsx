@@ -11,6 +11,8 @@ const STATUS_LABEL: Record<SessionFamily['status'], string> = {
   LOGOUT: 'logout',
   REUSE_DETECTED: 'ROBO DETECTADO',
   ADMIN: 'revocada por admin',
+  TOKEN_VERSION: 'invalidada (versión)',
+  STALE_VERSION: 'invalidada, aún sin usar',
 }
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString() : '—')
@@ -75,7 +77,10 @@ export function SessionsTable() {
                 {f.userEmail}
                 <div className="muted mono-small">{f.familyId.slice(0, 8)}</div>
               </td>
-              <td>{fmt(f.createdAt)}</td>
+              <td>
+                {fmt(f.createdAt)}
+                <div className="muted mono-small">v{f.tokenVersion}</div>
+              </td>
               <td>
                 <span className={`state state-${f.status.toLowerCase()}`}>{STATUS_LABEL[f.status]}</span>
               </td>

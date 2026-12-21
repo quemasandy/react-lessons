@@ -7,7 +7,7 @@ import { generateOpaqueToken, sha256 } from '../common/token-crypto.js';
 import { config } from '../config.js';
 import { unauthorized } from './auth-errors.js';
 
-export type RevokeReason = 'ROTATED' | 'LOGOUT' | 'REUSE_DETECTED' | 'ADMIN';
+export type RevokeReason = 'ROTATED' | 'LOGOUT' | 'REUSE_DETECTED' | 'ADMIN' | 'TOKEN_VERSION';
 
 export interface IssuedRefreshToken {
   token: string;
@@ -21,20 +21,23 @@ export class RefreshTokenService {
   constructor(private readonly prisma: PrismaService) {}
 
   // Login = nace una familia nueva (una sesión nueva).
-  async issue(userId: number, userAgent?: string): Promise<IssuedRefreshToken> {
+  async issue(userId: number, tokenVersion: number, userAgent?: string): Promise<IssuedRefreshToken> {
     const token = generateOpaqueToken();
     const familyId = randomUUID();
     const expiresAt = new Date(Date.now() + config.refreshTokenTtlSeconds * 1000);
     // El token en claro sale UNA vez hacia el cliente; en la DB solo queda su hash.
     await this.prisma.refreshToken.create({
-      data: { userId, familyId, tokenHash: sha256(token), expiresAt, userAgent: userAgent?.slice(0, 200) },
+      data: { userId, familyId, tokenVersion, tokenHash: sha256(token), expiresAt, userAgent: userAgent?.slice(0, 200) },
     });
     return { token, expiresAt, userId, familyId };
   }
 
   // Canjea un refresh token por uno NUEVO de la misma familia. El viejo queda inutilizable.
   async rotate(token: string, userAgent?: string): Promise<IssuedRefreshToken> {
-    const row = await this.prisma.refreshToken.findUnique({ where: { tokenHash: sha256(token) } });
+    const row = await this.prisma.refreshToken.findUnique({
+      where: { tokenHash: sha256(token) },
+      include: { user: { select: { tokenVersion: true } } },
+    });
     if (!row) throw unauthorized('REFRESH_INVALID', 'Refresh token desconocido');
 
     if (row.revokedAt) {
@@ -45,6 +48,11 @@ export class RefreshTokenService {
         throw unauthorized('REFRESH_REUSED', 'Reutilización de refresh token detectada: sesión revocada');
       }
       throw unauthorized('REFRESH_REVOKED', `Esta sesión fue cerrada (${row.revokedReason ?? 'revocada'})`);
+    }
+    // 03: revocación "perezosa". Incrementar user.tokenVersion no tocó esta fila; nos enteramos al usarla.
+    if (row.tokenVersion !== row.user.tokenVersion) {
+      await this.revokeFamily(row.familyId, 'TOKEN_VERSION');
+      throw unauthorized('REFRESH_REVOKED', 'Esta sesión fue invalidada (tokenVersion cambió)');
     }
     if (row.expiresAt <= new Date()) throw unauthorized('REFRESH_EXPIRED', 'El refresh token expiró: vuelve a iniciar sesión');
 
@@ -63,6 +71,7 @@ export class RefreshTokenService {
         data: {
           userId: row.userId,
           familyId: row.familyId,
+          tokenVersion: row.tokenVersion,
           tokenHash: sha256(next),
           // Hereda el vencimiento: rotar no alarga la sesión más allá de 7 días desde el login.
           expiresAt: row.expiresAt,
@@ -105,7 +114,7 @@ export class RefreshTokenService {
     return this.prisma.refreshToken.findMany({
       orderBy: { id: 'desc' },
       take: 200,
-      include: { user: { select: { email: true } } },
+      include: { user: { select: { email: true, tokenVersion: true } } },
     });
   }
 }

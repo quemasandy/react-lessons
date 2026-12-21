@@ -9,7 +9,8 @@ export type Role = (typeof ROLES)[number];
 export interface AccessTokenPayload {
   sub: string; // "subject": el id del usuario. El estándar (RFC 7519) lo define como string.
   email: string;
-  role: Role; // 00-base: el permiso queda "congelado" aquí hasta que el token expire.
+  role: Role; // El permiso queda "congelado" aquí hasta que el token expire.
+  tokenVersion: number; // 03: debe coincidir con user.tokenVersion en la DB, o el token está invalidado.
   iat?: number; // issued at (segundos epoch). Lo agrega la librería al firmar.
   exp?: number; // expiration (segundos epoch). Derivado de expiresIn.
 }

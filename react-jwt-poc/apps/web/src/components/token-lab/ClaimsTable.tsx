@@ -7,6 +7,7 @@ const CLAIM_DOCS: Record<string, string> = {
   sub: 'Subject: a quién representa el token (id del usuario).',
   email: 'Claim propio. Comodidad para la UI; no se usa para autorizar.',
   role: 'Claim propio. El servidor lo usa para autorizar SIN mirar la DB.',
+  tokenVersion: 'Claim propio. Se compara con user.tokenVersion en CADA request: si no coincide, 401.',
   iat: 'Issued At: cuándo se firmó.',
   exp: 'Expiration: después de este instante el servidor lo rechaza.',
 }

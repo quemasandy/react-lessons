@@ -24,6 +24,13 @@ export class AdminController {
     return this.admin.changeRole(id, body.role);
   }
 
+  // Incrementa tokenVersion: todos los tokens del usuario mueren en su próxima request, sin esperar a `exp`.
+  @Post('users/:id/invalidate-sessions')
+  @HttpCode(200)
+  invalidateSessions(@Param('id', { schema: IdParamSchema }) id: number) {
+    return this.admin.invalidateSessions(id);
+  }
+
   @Get('sessions')
   listSessions() {
     return this.admin.listSessions();

@@ -47,6 +47,18 @@ export function AdminPanel() {
     }
   }
 
+  async function invalidateSessions(user: PublicUser) {
+    try {
+      const updated = await api.invalidateSessions(user.id)
+      setNotice(
+        `${user.email}: tokenVersion ${user.tokenVersion} → ${updated.tokenVersion}. Todos sus tokens mueren en su PRÓXIMA request, sin esperar a exp.`,
+      )
+      reload()
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : String(err))
+    }
+  }
+
   return (
     <div className="stack">
       <section className="card">
@@ -60,7 +72,9 @@ export function AdminPanel() {
               <th>id</th>
               <th>email</th>
               <th>rol (DB)</th>
+              <th>tokenVersion</th>
               <th>cambiar rol</th>
+              <th>sesiones</th>
             </tr>
           </thead>
           <tbody>
@@ -71,12 +85,20 @@ export function AdminPanel() {
                 <td>
                   <span className={`role role-${u.role.toLowerCase()}`}>{u.role}</span>
                 </td>
+                <td>
+                  <code>{u.tokenVersion}</code>
+                </td>
                 <td className="buttons">
                   {ROLES.filter((r) => r !== u.role).map((r) => (
                     <button key={r} className="small" onClick={() => void changeRole(u, r)}>
                       → {r}
                     </button>
                   ))}
+                </td>
+                <td>
+                  <button className="small danger" onClick={() => void invalidateSessions(u)}>
+                    invalidar sesiones
+                  </button>
                 </td>
               </tr>
             ))}

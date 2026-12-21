@@ -16,6 +16,9 @@ model User {
   passwordHash String
   // "ADMIN" | "OPERATOR". String y no enum para que se pueda editar a mano en Prisma Studio.
   role         String   @default("OPERATOR")
+  // 03: se copia en cada JWT y en cada refresh token. Incrementarlo invalida TODO lo emitido antes,
+  // en todos los dispositivos, con una sola escritura. Solo debe crecer: volver atrás revive tokens viejos.
+  tokenVersion Int      @default(0)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -35,12 +38,14 @@ model RefreshToken {
   // Id del token que reemplazó a este al rotar. Permite reconstruir la cadena en el panel de admin.
   replacedById  Int?
   createdAt     DateTime  @default(now())
+  // tokenVersion del usuario cuando nació la familia. Si el usuario ya va por otra, la familia está muerta.
+  tokenVersion  Int       @default(0)
   // Se hereda del token padre: rotar no alarga la sesión (vencimiento absoluto desde el login).
   expiresAt     DateTime
   lastUsedAt    DateTime?
   // null = activo. Revocar es poner una fecha: así queda rastro de auditoría.
   revokedAt     DateTime?
-  // ROTATED | LOGOUT | REUSE_DETECTED | ADMIN. Un token ROTATED que vuelve a aparecer = robo.
+  // ROTATED | LOGOUT | REUSE_DETECTED | ADMIN | TOKEN_VERSION. Un token ROTATED que vuelve a aparecer = robo.
   revokedReason String?
   userAgent     String?
 

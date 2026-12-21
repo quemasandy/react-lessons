@@ -32,15 +32,23 @@ export class AuthController {
     await this.auth.logout(body.refreshToken);
   }
 
+  // Requiere un access token válido: se invalida la versión del usuario autenticado, no la de otro.
+  @Post('logout-all')
+  @HttpCode(200)
+  @UseGuards(AccessTokenGuard)
+  logoutEverywhere(@CurrentUser() user: AuthenticatedUser) {
+    return this.auth.logoutEverywhere(user.id);
+  }
+
   // Devuelve lado a lado lo que DICE el token y lo que HAY en la DB, para ver la desincronización.
   @Get('me')
   @UseGuards(AccessTokenGuard)
   async me(@CurrentUser() user: AuthenticatedUser) {
     const dbUser = await this.auth.findUser(user.id);
     return {
-      fromToken: { id: user.id, email: user.email, role: user.role },
+      fromToken: { id: user.id, email: user.email, role: user.role, tokenVersion: user.claims.tokenVersion },
       fromDatabase: dbUser,
-      inSync: dbUser?.role === user.role,
+      inSync: dbUser?.role === user.role && dbUser?.tokenVersion === user.claims.tokenVersion,
     };
   }
 }

@@ -4,9 +4,9 @@ Proyecto **educativo**. Cada rama de git agrega una técnica sobre la anterior y
 `docs/<rama>/README.md`, con diagrama de secuencia, trade-offs, un escenario para el **Token Lab** y preguntas
 de entrevista.
 
-> 📍 **Estás en la rama `02-rotacion`.** Lección: [`docs/02-rotacion/README.md`](docs/02-rotacion/README.md)
+> 📍 **Estás en la rama `03-token-version`.** Lección: [`docs/03-token-version/README.md`](docs/03-token-version/README.md)
 >
-> Lecciones anteriores: [`00-base`](docs/00-base/README.md) · [`01-refresh-basico`](docs/01-refresh-basico/README.md)
+> Lecciones anteriores: [`00-base`](docs/00-base/README.md) · [`01-refresh-basico`](docs/01-refresh-basico/README.md) · [`02-rotacion`](docs/02-rotacion/README.md)
 
 ---
 
@@ -100,7 +100,7 @@ Glosario rápido para quien viene de Express/Node:
 | `00-base` | 1 access token de 24 h | Nada: **muestra el problema** | Hasta 24 h | Ninguno | Verificar firma (0 DB) | Mínima | ✅ |
 | `01-refresh-basico` | Access 1 min + refresh token hasheado en DB | Permisos frescos al renovar; logout real del refresh | ≤ 1 min (TTL del access) | 1 fila por sesión | 0 DB (1 consulta solo en `/refresh`) | Baja | ✅ |
 | `02-rotacion` | Refresh rotativo + detección de reutilización | Robo de refresh token | ≤ 1 min | Familia de tokens por sesión | 0 DB (`/refresh`: 1 lectura + transacción de 3 escrituras) | Media | ✅ |
-| `03-token-version` | `tokenVersion` en el usuario y en el JWT | "Cerrar sesión en todos lados" para **un** usuario | Inmediato | 1 entero por usuario | 1 lectura por request (cacheable) | Media | ⏳ |
+| `03-token-version` | `tokenVersion` en el usuario y en el JWT | "Cerrar sesión en todos lados" para **un** usuario | Inmediato | 1 entero por usuario | 1 lectura por request (cacheable) | Media | ✅ |
 | `04-corte-global` | Rechazar todo token con `iat` < fecha de corte | Invalidar a **todos** (incidente, deploy) | Inmediato | 1 valor global | Comparar un número (0 DB si va en memoria) | Baja | ⏳ |
 | `05-denylist-jti` | `jti` revocados guardados hasta su `exp` | Revocar **un token** concreto | Inmediato | Lista acotada por TTL | 1 lookup por request (Redis en producción) | Media | ⏳ |
 | `06-cookies-httponly` | Tokens en cookies `httpOnly` + `Set-Cookie` | Robo de tokens por XSS | — (ortogonal) | Igual que la rama previa | Igual + protección CSRF | Media | ⏳ |

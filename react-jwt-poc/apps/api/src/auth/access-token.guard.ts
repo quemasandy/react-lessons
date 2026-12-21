@@ -3,12 +3,16 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { JwtService, TokenExpiredError } from '@nestjs/jwt';
 import type { Request } from 'express';
+import { PrismaService } from '../prisma/prisma.service.js';
 import type { AccessTokenPayload } from './auth.types.js';
 import { unauthorized } from './auth-errors.js';
 
 @Injectable()
 export class AccessTokenGuard implements CanActivate {
-  constructor(private readonly jwt: JwtService) {}
+  constructor(
+    private readonly jwt: JwtService,
+    private readonly prisma: PrismaService,
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<Request>();
@@ -29,7 +33,20 @@ export class AccessTokenGuard implements CanActivate {
       throw unauthorized('TOKEN_INVALID', 'Firma inválida o token mal formado');
     }
 
-    // Seguimos confiando en los claims sin ir a la DB: es seguro porque el token vive solo 1 minuto.
+    // 03: UNA consulta por request, y solo de un entero. Es el precio de poder invalidar al instante.
+    const user = await this.prisma.user.findUnique({
+      where: { id: Number(payload.sub) },
+      select: { tokenVersion: true },
+    });
+    if (!user) throw unauthorized('TOKEN_INVALID', 'El usuario del token ya no existe');
+    if (user.tokenVersion !== payload.tokenVersion) {
+      throw unauthorized(
+        'TOKEN_VERSION_STALE',
+        `Sesiones invalidadas: el token es versión ${payload.tokenVersion} y el usuario va por la ${user.tokenVersion}`,
+      );
+    }
+
+    // El rol sigue saliendo del token (≤ 1 min de antigüedad). Solo la versión se compara con la DB.
     request.user = { id: Number(payload.sub), email: payload.email, role: payload.role, claims: payload };
     return true;
   }

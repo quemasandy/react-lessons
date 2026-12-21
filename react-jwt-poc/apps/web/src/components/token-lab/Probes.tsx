@@ -66,10 +66,18 @@ export function Probes() {
             <span className="muted">Rol en la DB</span>
             <strong>{me.fromDatabase?.role ?? '—'}</strong>
           </div>
+          <div>
+            <span className="muted">tokenVersion en el token</span>
+            <strong>{me.fromToken.tokenVersion}</strong>
+          </div>
+          <div>
+            <span className="muted">tokenVersion en la DB</span>
+            <strong>{me.fromDatabase?.tokenVersion ?? '—'}</strong>
+          </div>
           <p>
             {me.inSync
               ? 'Sincronizados.'
-              : 'DESINCRONIZADOS: el servidor autoriza con el rol del token hasta que este expire y se refresque.'}
+              : 'DESINCRONIZADOS: el rol del token vale hasta que expire; una tokenVersion distinta el servidor la rechaza al instante.'}
           </p>
         </div>
       )}

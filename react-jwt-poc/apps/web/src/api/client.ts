@@ -25,9 +25,19 @@ interface ApiOptions extends Omit<RequestInit, 'body'> {
 // Solo estos 401 se arreglan refrescando. Un TOKEN_INVALID (firma rota) o un 403 no mejoran con un token nuevo.
 const REFRESHABLE_CODES = new Set(['TOKEN_EXPIRED'])
 
+// 03: el servidor dice "esta sesión fue invalidada". Refrescar fallaría igual (el refresh token es de la
+// versión vieja), así que vamos directo al login sin gastar una request.
+const SESSION_ENDED_CODES = new Set(['TOKEN_VERSION_STALE'])
+
 export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promise<T> {
   const first = await send(path, options, options.logTag)
   if (first.ok) return first.data as T
+
+  if (options.auth !== false && first.status === 401 && SESSION_ENDED_CODES.has(first.code ?? '')) {
+    addLog({ tone: 'error', label: 'FIN', note: `${first.code}: sesión invalidada en el servidor → login` })
+    clearSession()
+    throw toError(first)
+  }
 
   const canRefresh = options.auth !== false && first.status === 401 && REFRESHABLE_CODES.has(first.code ?? '')
   if (canRefresh) {

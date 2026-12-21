@@ -13,6 +13,7 @@ interface UserRow {
   id: number;
   email: string;
   role: string;
+  tokenVersion: number;
 }
 
 @Injectable()
@@ -30,7 +31,7 @@ export class AuthService {
       throw unauthorized('INVALID_CREDENTIALS', 'Credenciales inválidas');
     }
 
-    const refresh = await this.refreshTokens.issue(user.id, userAgent);
+    const refresh = await this.refreshTokens.issue(user.id, user.tokenVersion, userAgent);
     return {
       ...(await this.issueAccessToken(user)),
       refreshToken: refresh.token,
@@ -55,15 +56,31 @@ export class AuthService {
     await this.refreshTokens.revokeByToken(refreshToken);
   }
 
+  // "Cerrar sesión en todos mis dispositivos": un solo UPDATE invalida todos los tokens del usuario.
+  async logoutEverywhere(userId: number) {
+    const { tokenVersion } = await this.prisma.user.update({
+      where: { id: userId },
+      // increment es atómico en la DB: dos clics simultáneos suman 2, no se pisan.
+      data: { tokenVersion: { increment: 1 } },
+      select: { tokenVersion: true },
+    });
+    return { tokenVersion };
+  }
+
   async findUser(id: number) {
     return this.prisma.user.findUnique({
       where: { id },
-      select: { id: true, email: true, role: true, updatedAt: true },
+      select: { id: true, email: true, role: true, tokenVersion: true, updatedAt: true },
     });
   }
 
   private async issueAccessToken(user: UserRow) {
-    const payload: AccessTokenPayload = { sub: String(user.id), email: user.email, role: user.role as Role };
+    const payload: AccessTokenPayload = {
+      sub: String(user.id),
+      email: user.email,
+      role: user.role as Role,
+      tokenVersion: user.tokenVersion,
+    };
     const accessToken = await this.jwt.signAsync(payload);
     return { accessToken, tokenType: 'Bearer' as const, expiresIn: config.accessTokenTtlSeconds };
   }

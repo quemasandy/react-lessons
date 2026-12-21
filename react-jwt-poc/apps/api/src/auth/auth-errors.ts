@@ -8,6 +8,7 @@ export type AuthErrorCode =
   | 'NO_TOKEN'
   | 'TOKEN_EXPIRED'
   | 'TOKEN_INVALID'
+  | 'TOKEN_VERSION_STALE'
   | 'INSUFFICIENT_ROLE'
   | 'REFRESH_INVALID'
   | 'REFRESH_EXPIRED'

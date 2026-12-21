@@ -155,3 +155,8 @@ button.danger { background: transparent; color: var(--error); border-color: var(
 .chip-reuse_detected { color: var(--error); border-color: var(--error); background: #2a1515; }
 .state-rotated, .state-logout, .state-admin { color: var(--warn); }
 .state-reuse_detected { color: var(--error); font-weight: 700; }
+
+/* 03-token-version */
+button.small.danger { background: transparent; }
+.chip-token_version { color: var(--info); border-color: var(--info); }
+.state-token_version, .state-stale_version { color: var(--info); }

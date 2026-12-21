@@ -16,16 +16,17 @@ export interface PublicUser {
   id: number
   email: string
   role: Role
+  tokenVersion: number
   updatedAt: string
 }
 
 export interface MeResponse {
-  fromToken: { id: number; email: string; role: Role }
+  fromToken: { id: number; email: string; role: Role; tokenVersion: number }
   fromDatabase: PublicUser | null
   inSync: boolean
 }
 
-export type RevokeReason = 'ROTATED' | 'LOGOUT' | 'REUSE_DETECTED' | 'ADMIN'
+export type RevokeReason = 'ROTATED' | 'LOGOUT' | 'REUSE_DETECTED' | 'ADMIN' | 'TOKEN_VERSION'
 
 export interface FamilyToken {
   id: number
@@ -42,7 +43,8 @@ export interface SessionFamily {
   userEmail: string
   createdAt: string
   expiresAt: string
-  status: 'ACTIVE' | 'EXPIRED' | RevokeReason
+  status: 'ACTIVE' | 'EXPIRED' | 'STALE_VERSION' | RevokeReason
+  tokenVersion: number
   tokens: FamilyToken[]
 }
 
@@ -53,6 +55,8 @@ export const api = {
     apiFetch<LoginResponse>('/auth/login', { method: 'POST', body: { email, password }, auth: false }),
   logout: (refreshToken: string) => apiFetch<null>('/auth/logout', { method: 'POST', body: { refreshToken }, auth: false }),
   me: () => apiFetch<MeResponse>('/auth/me'),
+  logoutEverywhere: () => apiFetch<{ tokenVersion: number }>('/auth/logout-all', { method: 'POST' }),
+  invalidateSessions: (id: number) => apiFetch<PublicUser>(`/admin/users/${id}/invalidate-sessions`, { method: 'POST' }),
   ping: () => apiFetch<{ ok: true; message: string; serverTime: string }>('/lab/ping'),
   adminReport: () => apiFetch<{ ok: true; report: string; grantedBecause: string }>('/lab/admin-report'),
   listUsers: () => apiFetch<PublicUser[]>('/admin/users'),

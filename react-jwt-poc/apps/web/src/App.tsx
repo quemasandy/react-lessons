@@ -17,6 +17,13 @@ export default function App() {
   const { accessToken, refreshToken, decoded } = useSession()
   const [tab, setTab] = useState<Tab>('lab')
 
+  async function logoutEverywhere() {
+    // 03: incrementa nuestra tokenVersion. Muere esta sesión y las de cualquier otro dispositivo.
+    await api.logoutEverywhere().catch(() => undefined)
+    clearSession()
+    addLog({ tone: 'info', label: 'LOGOUT', note: 'tokenVersion incrementada: todas tus sesiones quedan inválidas' })
+  }
+
   async function logout() {
     // Logout real: revocamos el refresh token en el servidor ANTES de borrar los tokens locales.
     // El access token vigente seguirá valiendo hasta su exp (≤ 1 min); es el costo de no consultar la DB.
@@ -37,6 +44,9 @@ export default function App() {
             <span className={`role role-${String(decoded?.payload.role).toLowerCase()}`}>{decoded?.payload.role}</span>
             <button className="ghost small" onClick={() => void logout()}>
               salir
+            </button>
+            <button className="ghost small danger" onClick={() => void logoutEverywhere()} title="POST /auth/logout-all">
+              salir de todos lados
             </button>
           </div>
         )}
