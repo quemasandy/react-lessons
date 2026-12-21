@@ -73,3 +73,7 @@ Thumbs.db
 *.sln
 # Archivos temporales de intercambio del editor.
 *.sw?
+
+# Informes de Playwright
+playwright-report/
+test-results/
