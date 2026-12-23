@@ -10,6 +10,7 @@ const CLAIM_DOCS: Record<string, string> = {
   tokenVersion: 'Claim propio. Se compara con user.tokenVersion en CADA request: si no coincide, 401.',
   iat: 'Issued At: cuándo se firmó. 04: si es anterior al corte global, el servidor lo rechaza aunque no haya expirado.',
   exp: 'Expiration: después de este instante el servidor lo rechaza.',
+  jti: 'JWT ID: identificador único de ESTE token. 05: el servidor puede revocarlo solo a él (denylist) hasta su exp.',
 }
 
 export function ClaimsTable({ payload }: { payload: JwtPayload }) {

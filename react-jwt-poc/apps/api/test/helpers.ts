@@ -32,11 +32,13 @@ export async function login(app: INestApplication, email: string, password: stri
   return (await loginFull(app, email, password)).accessToken;
 }
 
-// Deja la DB como recién sembrada: roles originales, sin sesiones y sin corte global. Cada test arranca igual.
+// Deja la DB como recién sembrada: roles originales, sin sesiones, sin corte global y con la denylist vacía.
+// Cada test arranca igual.
 export async function resetDb(app: INestApplication) {
   const prisma = app.get(PrismaService);
   await prisma.refreshToken.deleteMany();
   await prisma.globalSetting.deleteMany();
+  await prisma.revokedAccessToken.deleteMany();
   // El corte vive en memoria: si solo borráramos la fila, el guard seguiría usando el valor anterior.
   await app.get(GlobalCutoffService).reload();
   await prisma.user.update({ where: { email: 'admin@lab.dev' }, data: { role: 'ADMIN' } });
@@ -44,7 +46,7 @@ export async function resetDb(app: INestApplication) {
 }
 
 // Firma un access token con `exp` en el pasado, para no tener que esperar 1 minuto en los tests.
-export function expiredAccessToken(payload: { sub: string; email: string; role: string; tokenVersion?: number }) {
+export function expiredAccessToken(payload: { sub: string; email: string; role: string; tokenVersion?: number; jti?: string }) {
   const now = Math.floor(Date.now() / 1000);
   return new JwtService({ secret: config.jwtSecret }).sign({ ...payload, iat: now - 120, exp: now - 60 });
 }

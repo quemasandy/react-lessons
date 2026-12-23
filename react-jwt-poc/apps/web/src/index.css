@@ -167,3 +167,8 @@ button.small.danger { background: transparent; }
 .cutoff dd { margin: 0; font-family: var(--mono); }
 .chip-global_cutoff { color: var(--warn); border-color: var(--warn); }
 .state-global_cutoff, .state-before_cutoff { color: var(--warn); }
+
+/* --- 05: denylist por jti --- */
+.jti-input { flex: 1; min-width: 18rem; font-family: var(--mono); }
+.denylist { width: 100%; border-collapse: collapse; margin: .75rem 0; }
+.denylist th, .denylist td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(--border); }

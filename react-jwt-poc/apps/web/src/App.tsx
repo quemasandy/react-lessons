@@ -26,10 +26,10 @@ export default function App() {
 
   async function logout() {
     // Logout real: revocamos el refresh token en el servidor ANTES de borrar los tokens locales.
-    // El access token vigente seguirá valiendo hasta su exp (≤ 1 min); es el costo de no consultar la DB.
-    if (refreshToken) await api.logout(refreshToken).catch(() => undefined)
+    // 05: y también el access token (denylist por jti): ya no sobrevive hasta su exp.
+    if (refreshToken) await api.logout(refreshToken, accessToken ?? undefined).catch(() => undefined)
     clearSession()
-    addLog({ tone: 'info', label: 'LOGOUT', note: 'Refresh token revocado en el servidor y tokens borrados del navegador' })
+    addLog({ tone: 'info', label: 'LOGOUT', note: 'Refresh token revocado, access token en la denylist y tokens borrados del navegador' })
   }
 
   return (

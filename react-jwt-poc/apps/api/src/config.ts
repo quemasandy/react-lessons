@@ -19,4 +19,7 @@ export const config = {
   // 04: corte global fijado al desplegar ("deployamos un fix: todo token anterior a esta fecha debe refrescarse").
   // Fecha ISO, p. ej. TOKENS_VALID_AFTER=2026-12-21T12:00:00Z. Se combina con el corte guardado en la DB.
   tokensValidAfter: process.env.TOKENS_VALID_AFTER,
+
+  // 05: cada cuánto se borran de la denylist los jti cuyo token ya expiró.
+  denylistPurgeSeconds: Number(process.env.DENYLIST_PURGE_SECONDS ?? 60),
 } as const;

@@ -11,6 +11,7 @@ export interface AccessTokenPayload {
   email: string;
   role: Role; // El permiso queda "congelado" aquí hasta que el token expire.
   tokenVersion: number; // 03: debe coincidir con user.tokenVersion en la DB, o el token está invalidado.
+  jti?: string; // 05: "JWT ID", identificador único de ESTE token. Permite revocarlo solo a él.
   iat?: number; // issued at (segundos epoch). Lo agrega la librería al firmar.
   exp?: number; // expiration (segundos epoch). Derivado de expiresIn.
 }

@@ -1,5 +1,6 @@
 // Rol: lógica de autenticación: login, refresh y logout. Emite access tokens.
 // Capa: service (provider) de Nest. No sabe nada de HTTP.
+import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -8,6 +9,7 @@ import { config } from '../config.js';
 import type { AccessTokenPayload, Role } from './auth.types.js';
 import { unauthorized } from './auth-errors.js';
 import { RefreshTokenService } from './refresh-token.service.js';
+import { AccessTokenDenylistService } from './access-token-denylist.service.js';
 
 interface UserRow {
   id: number;
@@ -22,6 +24,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
     private readonly refreshTokens: RefreshTokenService,
+    private readonly denylist: AccessTokenDenylistService,
   ) {}
 
   async login(email: string, password: string, userAgent?: string) {
@@ -52,8 +55,14 @@ export class AuthService {
     };
   }
 
-  async logout(refreshToken: string) {
+  async logout(refreshToken: string, accessToken?: string) {
     await this.refreshTokens.revokeByToken(refreshToken);
+    // 05: sin esto, el access token seguiría valiendo hasta su `exp` aunque la sesión ya no exista.
+    if (accessToken) await this.denylist.revokeToken(accessToken, 'LOGOUT');
+  }
+
+  async revokeAccessToken(token: string) {
+    return { revoked: await this.denylist.revokeToken(token, 'SELF') };
   }
 
   // "Cerrar sesión en todos mis dispositivos": un solo UPDATE invalida todos los tokens del usuario.
@@ -80,6 +89,8 @@ export class AuthService {
       email: user.email,
       role: user.role as Role,
       tokenVersion: user.tokenVersion,
+      // 05: un id único por token. Sin él, "revocar este token" no tiene a qué referirse.
+      jti: randomUUID(),
     };
     const accessToken = await this.jwt.signAsync(payload);
     return { accessToken, tokenType: 'Bearer' as const, expiresIn: config.accessTokenTtlSeconds };

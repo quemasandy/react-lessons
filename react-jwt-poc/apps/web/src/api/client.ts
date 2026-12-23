@@ -25,7 +25,14 @@ interface ApiOptions extends Omit<RequestInit, 'body'> {
 // Solo estos 401 se arreglan refrescando. Un TOKEN_INVALID (firma rota) o un 403 no mejoran con un token nuevo.
 // 04: TOKEN_ISSUED_BEFORE_CUTOFF también: el token es anterior al corte global, pero la sesión puede seguir viva.
 // Si el corte fue "duro", el refresh fallará con REFRESH_REVOKED y terminaremos en el login igual.
-const REFRESHABLE_CODES = new Set(['TOKEN_EXPIRED', 'TOKEN_ISSUED_BEFORE_CUTOFF'])
+// 05: TOKEN_REVOKED también: se revocó ESTE token, no la sesión. Si fue un logout, el refresh fallará y vamos al login.
+const REFRESHABLE_CODES = new Set(['TOKEN_EXPIRED', 'TOKEN_ISSUED_BEFORE_CUTOFF', 'TOKEN_REVOKED'])
+
+const REFRESH_REASON: Record<string, string> = {
+  TOKEN_EXPIRED: 'access token expirado',
+  TOKEN_ISSUED_BEFORE_CUTOFF: 'token anterior al corte global',
+  TOKEN_REVOKED: 'este access token fue revocado (jti)',
+}
 
 // 03: el servidor dice "esta sesión fue invalidada". Refrescar fallaría igual (el refresh token es de la
 // versión vieja), así que vamos directo al login sin gastar una request.
@@ -43,8 +50,7 @@ export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promi
 
   const canRefresh = options.auth !== false && first.status === 401 && REFRESHABLE_CODES.has(first.code ?? '')
   if (canRefresh) {
-    const why = first.code === 'TOKEN_EXPIRED' ? 'access token expirado' : 'token anterior al corte global'
-    addLog({ tone: 'info', label: 'INFO', note: `${path}: ${why} → refresco y reintento` })
+    addLog({ tone: 'info', label: 'INFO', note: `${path}: ${REFRESH_REASON[first.code ?? '']} → refresco y reintento` })
     if (await refreshAccessToken()) {
       // Reintento ÚNICO: si vuelve a fallar no hay bucle, el error sube tal cual.
       const retry = await send(path, options, 'RETRY')

@@ -21,6 +21,10 @@ export class PrismaService implements OnModuleDestroy {
     return this.client.globalSetting;
   }
 
+  get revokedAccessToken() {
+    return this.client.revokedAccessToken;
+  }
+
   async onModuleDestroy() {
     await this.client.$disconnect();
   }

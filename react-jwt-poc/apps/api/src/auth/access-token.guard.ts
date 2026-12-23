@@ -5,6 +5,7 @@ import { JwtService, TokenExpiredError } from '@nestjs/jwt';
 import type { Request } from 'express';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { GlobalCutoffService } from './global-cutoff.service.js';
+import { AccessTokenDenylistService } from './access-token-denylist.service.js';
 import type { AccessTokenPayload } from './auth.types.js';
 import { unauthorized } from './auth-errors.js';
 
@@ -14,6 +15,7 @@ export class AccessTokenGuard implements CanActivate {
     private readonly jwt: JwtService,
     private readonly prisma: PrismaService,
     private readonly cutoff: GlobalCutoffService,
+    private readonly denylist: AccessTokenDenylistService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -40,11 +42,17 @@ export class AccessTokenGuard implements CanActivate {
       throw unauthorized('TOKEN_ISSUED_BEFORE_CUTOFF', 'Token emitido antes del corte global: refresca para obtener uno nuevo');
     }
 
-    // 03: UNA consulta por request, y solo de un entero. Es el precio de poder invalidar al instante.
-    const user = await this.prisma.user.findUnique({
-      where: { id: Number(payload.sub) },
-      select: { tokenVersion: true },
-    });
+    // 03 y 05: dos búsquedas por clave primaria. Son independientes, así que van en paralelo:
+    // la request espera la más lenta, no la suma de las dos.
+    const [user, revoked] = await Promise.all([
+      this.prisma.user.findUnique({ where: { id: Number(payload.sub) }, select: { tokenVersion: true } }),
+      // Un token sin jti (emitido antes de esta rama) no se puede revocar uno por uno: pasa este filtro.
+      payload.jti ? this.denylist.isRevoked(payload.jti) : false,
+    ]);
+
+    // 05: revocado individualmente. Solo ESTE token: la sesión puede seguir viva y el front intentará refrescar.
+    if (revoked) throw unauthorized('TOKEN_REVOKED', `Este access token (jti ${payload.jti}) fue revocado`);
+
     if (!user) throw unauthorized('TOKEN_INVALID', 'El usuario del token ya no existe');
     if (user.tokenVersion !== payload.tokenVersion) {
       throw unauthorized(

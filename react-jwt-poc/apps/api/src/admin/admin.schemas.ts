@@ -13,3 +13,7 @@ export const FamilyIdParamSchema = z.string().min(1).max(100);
 
 export const GlobalCutoffSchema = z.object({ mode: z.enum(['REFRESH', 'LOGIN']) });
 export type GlobalCutoffDto = z.infer<typeof GlobalCutoffSchema>;
+
+// Nuestros jti son UUID v4: validar el formato evita guardar basura en la denylist.
+export const RevokeJtiSchema = z.object({ jti: z.uuid() });
+export type RevokeJtiDto = z.infer<typeof RevokeJtiSchema>;

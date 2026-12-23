@@ -7,6 +7,7 @@ import { ExpiryCountdown } from './ExpiryCountdown'
 import { Probes } from './Probes'
 import { RefreshTokenCard } from './RefreshTokenCard'
 import { TheftSimulator } from './TheftSimulator'
+import { StolenAccessToken } from './StolenAccessToken'
 
 export function TokenLab() {
   const { accessToken, refreshToken, refreshExpiresAt, rotations, decoded } = useSession()
@@ -20,6 +21,7 @@ export function TokenLab() {
         {refreshToken && <RefreshTokenCard refreshToken={refreshToken} refreshExpiresAt={refreshExpiresAt} rotations={rotations} />}
       </div>
       <Probes />
+      <StolenAccessToken />
       <TheftSimulator />
       <JwtInspector token={accessToken} decoded={decoded} />
       <ClaimsTable payload={decoded.payload} />

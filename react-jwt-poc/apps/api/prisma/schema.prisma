@@ -22,7 +22,8 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  refreshTokens RefreshToken[]
+  refreshTokens       RefreshToken[]
+  revokedAccessTokens RevokedAccessToken[]
 }
 
 // Una fila = un refresh token. Desde 02, una SESIÓN es una "familia" de tokens:
@@ -61,4 +62,19 @@ model GlobalSetting {
   // Refresh tokens creados antes de esto se rechazan → hay que volver a iniciar sesión (corte "duro").
   sessionsValidAfter     DateTime?
   updatedAt              DateTime  @updatedAt
+}
+
+// 05: denylist de access tokens revocados uno por uno, identificados por su claim `jti`.
+// Cada fila solo hace falta hasta que el token expira: después, la firma ya lo rechaza por `exp`.
+model RevokedAccessToken {
+  jti       String   @id
+  // Null cuando un admin revoca solo con el jti y no sabemos de quién es.
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // = `exp` del token (o una cota superior). Pasada esta fecha la fila se puede borrar.
+  expiresAt DateTime
+  revokedAt DateTime @default(now())
+  reason    String // LOGOUT | SELF | ADMIN
+
+  @@index([expiresAt])
 }

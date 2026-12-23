@@ -4,9 +4,9 @@ Proyecto **educativo**. Cada rama de git agrega una técnica sobre la anterior y
 `docs/<rama>/README.md`, con diagrama de secuencia, trade-offs, un escenario para el **Token Lab** y preguntas
 de entrevista.
 
-> 📍 **Estás en la rama `04-corte-global`.** Lección: [`docs/04-corte-global/README.md`](docs/04-corte-global/README.md)
+> 📍 **Estás en la rama `05-denylist-jti`.** Lección: [`docs/05-denylist-jti/README.md`](docs/05-denylist-jti/README.md)
 >
-> Lecciones anteriores: [`00-base`](docs/00-base/README.md) · [`01-refresh-basico`](docs/01-refresh-basico/README.md) · [`02-rotacion`](docs/02-rotacion/README.md) · [`03-token-version`](docs/03-token-version/README.md)
+> Lecciones anteriores: [`00-base`](docs/00-base/README.md) · [`01-refresh-basico`](docs/01-refresh-basico/README.md) · [`02-rotacion`](docs/02-rotacion/README.md) · [`03-token-version`](docs/03-token-version/README.md) · [`04-corte-global`](docs/04-corte-global/README.md)
 
 ---
 
@@ -48,6 +48,7 @@ Otros comandos útiles:
 | `npm run build` | Compila API y front. |
 | `ACCESS_TOKEN_TTL_SECONDS=10 npm run dev` | Arranca con un access token de 10 s para no esperar en los experimentos (desde la rama 01). |
 | `TOKENS_VALID_AFTER=2026-12-21T12:00:00Z npm run dev` | Arranca con un corte global: rechaza los access tokens emitidos antes de esa fecha (desde la rama 04). |
+| `DENYLIST_PURGE_SECONDS=10 npm run dev` | Limpia la denylist de `jti` vencidos cada 10 s en vez de cada 60 (desde la rama 05). |
 
 ---
 
@@ -85,7 +86,7 @@ Glosario rápido para quien viene de Express/Node:
 | **Service / Provider** | Clase con la lógica; Nest la instancia y la **inyecta** por constructor. |
 | **Guard** | Middleware que responde sí/no: "¿esta request puede seguir?". Ideal para auth. |
 | **Pipe** | Valida/transforma parámetros (`@Body`, `@Param`) antes del controller. |
-| **Lifecycle hook** (`onModuleInit`) | Código que corre al arrancar, antes de aceptar requests (como un `await` antes de `app.listen`). La rama 04 lo usa para cargar el corte global en memoria. |
+| **Lifecycle hook** (`onModuleInit`, `onModuleDestroy`) | Código que corre al arrancar (antes de aceptar requests) y al apagar. La rama 04 lo usa para cargar el corte global en memoria; la 05, para arrancar y detener la limpieza de la denylist. |
 
 | React | Equivalente mental |
 |---|---|
@@ -104,7 +105,7 @@ Glosario rápido para quien viene de Express/Node:
 | `02-rotacion` | Refresh rotativo + detección de reutilización | Robo de refresh token | ≤ 1 min | Familia de tokens por sesión | 0 DB (`/refresh`: 1 lectura + transacción de 3 escrituras) | Media | ✅ |
 | `03-token-version` | `tokenVersion` en el usuario y en el JWT | "Cerrar sesión en todos lados" para **un** usuario | Inmediato | 1 entero por usuario | 1 lectura por request (cacheable) | Media | ✅ |
 | `04-corte-global` | Rechazar todo token con `iat` < fecha de corte | Invalidar a **todos** (incidente, deploy) | Inmediato (por instancia: hay que propagar el cambio) | 1 fila global | 0 DB: compara un número en memoria | Baja | ✅ |
-| `05-denylist-jti` | `jti` revocados guardados hasta su `exp` | Revocar **un token** concreto | Inmediato | Lista acotada por TTL | 1 lookup por request (Redis en producción) | Media | ⏳ |
+| `05-denylist-jti` | `jti` revocados guardados hasta su `exp` | Revocar **un token** concreto; logout que mata también el access token | Inmediato | Lista acotada por TTL | 1 lookup por request, en paralelo con el de 03 (Redis en producción) | Media | ✅ |
 | `06-cookies-httponly` | Tokens en cookies `httpOnly` + `Set-Cookie` | Robo de tokens por XSS | — (ortogonal) | Igual que la rama previa | Igual + protección CSRF | Media | ⏳ |
 | `07-push-refresh` | Server-Sent Events: "refresca ahora" | Latencia entre el cambio y que el cliente lo vea | ~Instantáneo para clientes conectados | Conexiones abiertas | Una conexión larga por pestaña | Alta | ⏳ |
 

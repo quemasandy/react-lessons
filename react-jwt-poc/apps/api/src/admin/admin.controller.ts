@@ -12,7 +12,10 @@ import {
   IdParamSchema,
   type ChangeRoleDto,
   type GlobalCutoffDto,
+  RevokeJtiSchema,
+  type RevokeJtiDto,
 } from './admin.schemas.js';
+import { AccessTokenDenylistService } from '../auth/access-token-denylist.service.js';
 import { GlobalCutoffService } from '../auth/global-cutoff.service.js';
 
 // El orden importa: primero autenticar (¿quién eres?), luego autorizar (¿puedes?).
@@ -23,7 +26,21 @@ export class AdminController {
   constructor(
     private readonly admin: AdminService,
     private readonly cutoff: GlobalCutoffService,
+    private readonly denylist: AccessTokenDenylistService,
   ) {}
+
+  // 05: la denylist vigente (solo jti cuyo token todavía no expiró).
+  @Get('access-tokens/revoked')
+  listRevokedAccessTokens() {
+    return this.denylist.list();
+  }
+
+  // 05: revocar un access token concreto conociendo solo su jti.
+  @Post('access-tokens/revoke')
+  @HttpCode(200)
+  revokeAccessToken(@Body({ schema: RevokeJtiSchema }) body: RevokeJtiDto) {
+    return this.denylist.revokeJti(body.jti, 'ADMIN');
+  }
 
   @Get('global-cutoff')
   getGlobalCutoff() {

@@ -5,7 +5,16 @@ import { AuthService } from './auth.service.js';
 import { GlobalCutoffService } from './global-cutoff.service.js';
 import { AccessTokenGuard } from './access-token.guard.js';
 import { CurrentUser } from './current-user.decorator.js';
-import { LoginSchema, RefreshSchema, type LoginDto, type RefreshDto } from './auth.schemas.js';
+import {
+  LoginSchema,
+  LogoutSchema,
+  RefreshSchema,
+  RevokeTokenSchema,
+  type LoginDto,
+  type LogoutDto,
+  type RefreshDto,
+  type RevokeTokenDto,
+} from './auth.schemas.js';
 import type { AuthenticatedUser } from './auth.types.js';
 
 @Controller('auth')
@@ -29,11 +38,19 @@ export class AuthController {
     return this.auth.refresh(body.refreshToken, userAgent);
   }
 
-  // Logout real: revoca la familia entera (la sesión) en el servidor. El access token vigente sigue valiendo hasta su `exp` (≤ 1 min).
+  // Logout real: revoca la familia entera (la sesión) y, desde 05, también el access token si viene en el body.
   @Post('logout')
   @HttpCode(204)
-  async logout(@Body({ schema: RefreshSchema }) body: RefreshDto) {
-    await this.auth.logout(body.refreshToken);
+  async logout(@Body({ schema: LogoutSchema }) body: LogoutDto) {
+    await this.auth.logout(body.refreshToken, body.accessToken);
+  }
+
+  // 05: revoca UN access token. SIN guard, como en RFC 7009: tener el token ya prueba que puedes matarlo.
+  // Siempre 200, aunque el token sea inválido o ya haya vencido: no le damos pistas a quien prueba tokens.
+  @Post('revoke')
+  @HttpCode(200)
+  revoke(@Body({ schema: RevokeTokenSchema }) body: RevokeTokenDto) {
+    return this.auth.revokeAccessToken(body.token);
   }
 
   // Requiere un access token válido: se invalida la versión del usuario autenticado, no la de otro.
@@ -50,7 +67,14 @@ export class AuthController {
   async me(@CurrentUser() user: AuthenticatedUser) {
     const dbUser = await this.auth.findUser(user.id);
     return {
-      fromToken: { id: user.id, email: user.email, role: user.role, tokenVersion: user.claims.tokenVersion, iat: user.claims.iat },
+      fromToken: {
+        id: user.id,
+        email: user.email,
+        role: user.role,
+        tokenVersion: user.claims.tokenVersion,
+        iat: user.claims.iat,
+        jti: user.claims.jti,
+      },
       globalCutoff: this.cutoff.snapshot(),
       fromDatabase: dbUser,
       inSync: dbUser?.role === user.role && dbUser?.tokenVersion === user.claims.tokenVersion,

@@ -4,9 +4,9 @@
 export function BranchBanner() {
   return (
     <div className="banner">
-      <strong>Rama 04-corte-global</strong> · El servidor rechaza todo access token con <code>iat</code> anterior a una fecha de
-      corte, para TODOS los usuarios. Experimento: en Admin pulsa <em>todos deben refrescar</em> y mira el log: 401 → REFRESH →
-      RETRY sin que nadie note nada. Luego prueba <em>todos deben volver a iniciar sesión</em>.
+      <strong>Rama 05-denylist-jti</strong> · Cada access token tiene un <code>jti</code> único y el servidor puede revocar{' '}
+      <em>ese</em> token, y solo ese, hasta que expire. Experimento: en <em>Access token robado</em>, deja que el atacante copie tu
+      token, revócalo y mira el log: el atacante queda fuera y tú refrescas sin enterarte.
     </div>
   )
 }
