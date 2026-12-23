@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Elige un Node >= 22.12 (Vite 8 y WebSocket global) y ejecuta verify.mjs.
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ok() { "$1" -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=12)?0:1)' 2>/dev/null; }
+candidates=("${VERIFY_NODE:-}" "$(command -v node || true)")
+while IFS= read -r v; do candidates+=("$HOME/.nvm/versions/node/$v/bin/node"); done \
+  < <(ls "$HOME/.nvm/versions/node" 2>/dev/null | sort -t. -k1.2,1nr -k2,2nr -k3,3nr)
+for n in "${candidates[@]}"; do
+  if [ -n "$n" ] && [ -x "$n" ] && ok "$n"; then exec "$n" "$here/verify.mjs" "$@"; fi
+done
+echo "ERROR: hace falta Node >= 22.12. Instálalo o indica su ruta en VERIFY_NODE." >&2
+exit 1
