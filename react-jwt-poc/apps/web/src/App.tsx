@@ -14,7 +14,7 @@ import { RequestLog } from './components/token-lab/RequestLog'
 type Tab = 'lab' | 'admin'
 
 export default function App() {
-  const { accessToken, refreshToken, decoded } = useSession()
+  const { authenticated, claims } = useSession()
   const [tab, setTab] = useState<Tab>('lab')
 
   async function logoutEverywhere() {
@@ -25,11 +25,11 @@ export default function App() {
   }
 
   async function logout() {
-    // Logout real: revocamos el refresh token en el servidor ANTES de borrar los tokens locales.
-    // 05: y también el access token (denylist por jti): ya no sobrevive hasta su exp.
-    if (refreshToken) await api.logout(refreshToken, accessToken ?? undefined).catch(() => undefined)
+    // Logout real: el servidor revoca refresh + access (05) y BORRA las cookies con Set-Cookie.
+    // 06: este JavaScript no podría borrarlas: son httpOnly.
+    await api.logout().catch(() => undefined)
     clearSession()
-    addLog({ tone: 'info', label: 'LOGOUT', note: 'Refresh token revocado, access token en la denylist y tokens borrados del navegador' })
+    addLog({ tone: 'info', label: 'LOGOUT', note: 'Sesión y access token revocados; el servidor borró las cookies' })
   }
 
   return (
@@ -38,10 +38,10 @@ export default function App() {
         <h1>
           Token Lab <span className="muted">· JWT con NestJS + React</span>
         </h1>
-        {accessToken && (
+        {authenticated && (
           <div className="whoami">
-            <span>{decoded?.payload.email}</span>
-            <span className={`role role-${String(decoded?.payload.role).toLowerCase()}`}>{decoded?.payload.role}</span>
+            <span>{claims?.email}</span>
+            <span className={`role role-${String(claims?.role).toLowerCase()}`}>{claims?.role}</span>
             <button className="ghost small" onClick={() => void logout()}>
               salir
             </button>
@@ -55,7 +55,7 @@ export default function App() {
 
       <div className="layout">
         <main>
-          {!accessToken ? (
+          {!authenticated ? (
             <LoginForm />
           ) : (
             <>

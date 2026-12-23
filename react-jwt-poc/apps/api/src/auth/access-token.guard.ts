@@ -1,4 +1,4 @@
-// Rol: guard que autentica la request validando el access token (header Authorization: Bearer).
+// Rol: guard que autentica la request validando el access token (cookie httpOnly o header Authorization: Bearer).
 // Capa: guard de Nest. Corre DESPUÉS de los middlewares y ANTES del controller.
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { JwtService, TokenExpiredError } from '@nestjs/jwt';
@@ -8,6 +8,7 @@ import { GlobalCutoffService } from './global-cutoff.service.js';
 import { AccessTokenDenylistService } from './access-token-denylist.service.js';
 import type { AccessTokenPayload } from './auth.types.js';
 import { unauthorized } from './auth-errors.js';
+import { COOKIE } from './auth-cookies.js';
 
 @Injectable()
 export class AccessTokenGuard implements CanActivate {
@@ -20,9 +21,10 @@ export class AccessTokenGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<Request>();
-    const token = this.extractBearer(request);
+    // 06: el navegador lo manda en la cookie (automático); los clientes nativos, en el header.
+    const token = request.cookies?.[COOKIE.access] ?? this.extractBearer(request);
     if (!token) {
-      throw unauthorized('NO_TOKEN', 'Falta el header Authorization: Bearer <token>');
+      throw unauthorized('NO_TOKEN', 'Falta el access token (cookie access_token o header Authorization: Bearer)');
     }
 
     let payload: AccessTokenPayload;

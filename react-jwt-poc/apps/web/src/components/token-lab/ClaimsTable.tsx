@@ -1,5 +1,6 @@
 // Rol: tabla de claims del JWT con su significado en lenguaje humano.
 // Capa: componente de React (presentacional).
+// 06: los claims vienen del body de login/refresh (el servidor los copia); el JWT en sí es inaccesible para JS.
 import type { JwtPayload } from '../../lib/jwt'
 import { formatEpoch } from '../../lib/format'
 

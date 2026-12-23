@@ -1,14 +1,15 @@
 // Rol: funciones tipadas para cada endpoint de la API (una por ruta).
 // Capa: infraestructura del frontend; los componentes llaman a esto, nunca a fetch directo.
 import { apiFetch } from './client'
+import type { JwtPayload } from '../lib/jwt'
 
 export type Role = 'ADMIN' | 'OPERATOR'
 
+// 06: el body ya no trae tokens (van en cookies httpOnly). Solo lo que la UI necesita mostrar.
 export interface LoginResponse {
-  accessToken: string
-  tokenType: 'Bearer'
-  expiresIn: number
-  refreshToken: string
+  tokenTransport: 'cookie'
+  claims: JwtPayload
+  accessExpiresAt: string
   refreshExpiresAt: string
 }
 
@@ -58,8 +59,6 @@ export interface SessionFamily {
   tokens: FamilyToken[]
 }
 
-export type RefreshResponse = Omit<LoginResponse, 'tokenType'>
-
 export interface DenylistEntry {
   jti: string
   userEmail: string | null
@@ -77,11 +76,8 @@ export interface DenylistResponse {
 export const api = {
   login: (email: string, password: string) =>
     apiFetch<LoginResponse>('/auth/login', { method: 'POST', body: { email, password }, auth: false }),
-  // 05: mandamos también el access token para que el servidor lo meta en la denylist.
-  logout: (refreshToken: string, accessToken?: string) =>
-    apiFetch<null>('/auth/logout', { method: 'POST', body: { refreshToken, accessToken }, auth: false }),
-  revokeAccessToken: (token: string) =>
-    apiFetch<{ revoked: boolean }>('/auth/revoke', { method: 'POST', body: { token }, auth: false }),
+  // 06: sin body. El servidor lee las cookies, revoca refresh + access (05) y las borra con Set-Cookie.
+  logout: () => apiFetch<null>('/auth/logout', { method: 'POST', auth: false }),
   listRevokedAccessTokens: () => apiFetch<DenylistResponse>('/admin/access-tokens/revoked'),
   revokeJti: (jti: string) =>
     apiFetch<{ jti: string; expiresAt: string }>('/admin/access-tokens/revoke', { method: 'POST', body: { jti } }),
@@ -96,14 +92,8 @@ export const api = {
   revokeSession: (familyId: string) => apiFetch<null>(`/admin/sessions/${familyId}/revoke`, { method: 'POST' }),
   getGlobalCutoff: () => apiFetch<GlobalCutoff>('/admin/global-cutoff'),
   setGlobalCutoff: (mode: CutoffMode) => apiFetch<GlobalCutoff>('/admin/global-cutoff', { method: 'POST', body: { mode } }),
-  // Para el simulador de robo: un refresh "a mano", sin tocar la sesión de esta pestaña.
-  attackerRefresh: (refreshToken: string) =>
-    apiFetch<RefreshResponse>('/auth/refresh', { method: 'POST', body: { refreshToken }, auth: false, logTag: 'ATACANTE' }),
-  // 05: el atacante usa un access token robado. auth: false = sin refresco automático (no tiene refresh token).
-  attackerPing: (stolenAccessToken: string) =>
-    apiFetch<{ ok: true; message: string }>('/lab/ping', {
-      auth: false,
-      headers: { Authorization: `Bearer ${stolenAccessToken}` },
-      logTag: 'ATACANTE',
-    }),
+  // 06, laboratorio XSS: lo que haría un script inyectado en esta página. Las cookies viajan igual.
+  xssUsesSession: () => apiFetch<MeResponse>('/auth/me', { auth: false, logTag: 'ATACANTE' }),
+  // 06, simulador de CSRF: un POST con las cookies pero SIN el header X-CSRF-Token (un sitio ajeno no puede leerlo).
+  csrfAttempt: () => apiFetch<unknown>('/auth/logout-all', { method: 'POST', auth: false, csrf: false, logTag: 'ATACANTE' }),
 }

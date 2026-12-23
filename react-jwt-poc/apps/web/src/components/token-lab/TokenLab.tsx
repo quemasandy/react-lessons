@@ -1,30 +1,27 @@
-// Rol: pantalla principal del laboratorio: compone inspector, claims, expiración, refresh token y sondas.
+// Rol: pantalla principal del laboratorio: compone claims, expiración, refresh token, sondas y laboratorio XSS.
 // Capa: componente de React (contenedor).
+// 06: ya no hay inspector del JWT crudo: el token vive en una cookie httpOnly y este código no puede leerlo.
 import { useSession } from '../../hooks/useSession'
-import { JwtInspector } from './JwtInspector'
 import { ClaimsTable } from './ClaimsTable'
 import { ExpiryCountdown } from './ExpiryCountdown'
 import { Probes } from './Probes'
 import { RefreshTokenCard } from './RefreshTokenCard'
-import { TheftSimulator } from './TheftSimulator'
-import { StolenAccessToken } from './StolenAccessToken'
+import { XssLab } from './XssLab'
 
 export function TokenLab() {
-  const { accessToken, refreshToken, refreshExpiresAt, rotations, decoded } = useSession()
-  if (!accessToken || !decoded) return <p className="muted">Sin token.</p>
-  const { iat, exp } = decoded.payload
+  const { claims, refreshExpiresAt, rotations } = useSession()
+  if (!claims) return <p className="muted">Sin sesión.</p>
+  const { iat, exp } = claims
 
   return (
     <div className="stack">
       <div className="two-cols tight">
         {typeof iat === 'number' && typeof exp === 'number' && <ExpiryCountdown iat={iat} exp={exp} />}
-        {refreshToken && <RefreshTokenCard refreshToken={refreshToken} refreshExpiresAt={refreshExpiresAt} rotations={rotations} />}
+        <RefreshTokenCard refreshExpiresAt={refreshExpiresAt} rotations={rotations} />
       </div>
       <Probes />
-      <StolenAccessToken />
-      <TheftSimulator />
-      <JwtInspector token={accessToken} decoded={decoded} />
-      <ClaimsTable payload={decoded.payload} />
+      <XssLab />
+      <ClaimsTable payload={claims} />
     </div>
   )
 }

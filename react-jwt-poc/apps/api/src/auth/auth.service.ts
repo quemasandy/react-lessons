@@ -55,8 +55,8 @@ export class AuthService {
     };
   }
 
-  async logout(refreshToken: string, accessToken?: string) {
-    await this.refreshTokens.revokeByToken(refreshToken);
+  async logout(refreshToken?: string, accessToken?: string) {
+    if (refreshToken) await this.refreshTokens.revokeByToken(refreshToken);
     // 05: sin esto, el access token seguiría valiendo hasta su `exp` aunque la sesión ya no exista.
     if (accessToken) await this.denylist.revokeToken(accessToken, 'LOGOUT');
   }
@@ -93,6 +93,14 @@ export class AuthService {
       jti: randomUUID(),
     };
     const accessToken = await this.jwt.signAsync(payload);
-    return { accessToken, tokenType: 'Bearer' as const, expiresIn: config.accessTokenTtlSeconds };
+    // 06: con cookies httpOnly el front no puede leer el JWT, así que le devolvemos sus claims aparte (no son secretos).
+    const claims = this.jwt.decode<AccessTokenPayload>(accessToken);
+    return {
+      accessToken,
+      tokenType: 'Bearer' as const,
+      expiresIn: config.accessTokenTtlSeconds,
+      accessExpiresAt: new Date((claims.exp ?? 0) * 1000).toISOString(),
+      claims,
+    };
   }
 }

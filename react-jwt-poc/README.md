@@ -4,9 +4,9 @@ Proyecto **educativo**. Cada rama de git agrega una técnica sobre la anterior y
 `docs/<rama>/README.md`, con diagrama de secuencia, trade-offs, un escenario para el **Token Lab** y preguntas
 de entrevista.
 
-> 📍 **Estás en la rama `05-denylist-jti`.** Lección: [`docs/05-denylist-jti/README.md`](docs/05-denylist-jti/README.md)
+> 📍 **Estás en la rama `06-cookies-httponly`.** Lección: [`docs/06-cookies-httponly/README.md`](docs/06-cookies-httponly/README.md)
 >
-> Lecciones anteriores: [`00-base`](docs/00-base/README.md) · [`01-refresh-basico`](docs/01-refresh-basico/README.md) · [`02-rotacion`](docs/02-rotacion/README.md) · [`03-token-version`](docs/03-token-version/README.md) · [`04-corte-global`](docs/04-corte-global/README.md)
+> Lecciones anteriores: [`00-base`](docs/00-base/README.md) · [`01-refresh-basico`](docs/01-refresh-basico/README.md) · [`02-rotacion`](docs/02-rotacion/README.md) · [`03-token-version`](docs/03-token-version/README.md) · [`04-corte-global`](docs/04-corte-global/README.md) · [`05-denylist-jti`](docs/05-denylist-jti/README.md)
 
 ---
 
@@ -49,6 +49,7 @@ Otros comandos útiles:
 | `ACCESS_TOKEN_TTL_SECONDS=10 npm run dev` | Arranca con un access token de 10 s para no esperar en los experimentos (desde la rama 01). |
 | `TOKENS_VALID_AFTER=2026-12-21T12:00:00Z npm run dev` | Arranca con un corte global: rechaza los access tokens emitidos antes de esa fecha (desde la rama 04). |
 | `DENYLIST_PURGE_SECONDS=10 npm run dev` | Limpia la denylist de `jti` vencidos cada 10 s en vez de cada 60 (desde la rama 05). |
+| `node docs/06-cookies-httponly/serve-csrf-demo.mjs` | Sirve en el puerto 8080 un "sitio atacante" para probar CSRF (rama 06). |
 
 ---
 
@@ -85,6 +86,8 @@ Glosario rápido para quien viene de Express/Node:
 | **Controller** | El router de Express: mapea rutas HTTP a métodos. |
 | **Service / Provider** | Clase con la lógica; Nest la instancia y la **inyecta** por constructor. |
 | **Guard** | Middleware que responde sí/no: "¿esta request puede seguir?". Ideal para auth. |
+| **Guard global** (`APP_GUARD`) | Un guard que corre en **todas** las rutas, antes que los de cada controller. La rama 06 lo usa para CSRF. |
+| **Middleware** (`app.use`) | Exactamente el de Express. Corre antes que los guards. La rama 06 usa `cookie-parser`. |
 | **Pipe** | Valida/transforma parámetros (`@Body`, `@Param`) antes del controller. |
 | **Lifecycle hook** (`onModuleInit`, `onModuleDestroy`) | Código que corre al arrancar (antes de aceptar requests) y al apagar. La rama 04 lo usa para cargar el corte global en memoria; la 05, para arrancar y detener la limpieza de la denylist. |
 
@@ -106,7 +109,7 @@ Glosario rápido para quien viene de Express/Node:
 | `03-token-version` | `tokenVersion` en el usuario y en el JWT | "Cerrar sesión en todos lados" para **un** usuario | Inmediato | 1 entero por usuario | 1 lectura por request (cacheable) | Media | ✅ |
 | `04-corte-global` | Rechazar todo token con `iat` < fecha de corte | Invalidar a **todos** (incidente, deploy) | Inmediato (por instancia: hay que propagar el cambio) | 1 fila global | 0 DB: compara un número en memoria | Baja | ✅ |
 | `05-denylist-jti` | `jti` revocados guardados hasta su `exp` | Revocar **un token** concreto; logout que mata también el access token | Inmediato | Lista acotada por TTL | 1 lookup por request, en paralelo con el de 03 (Redis en producción) | Media | ✅ |
-| `06-cookies-httponly` | Tokens en cookies `httpOnly` + `Set-Cookie` | Robo de tokens por XSS | — (ortogonal) | Igual que la rama previa | Igual + protección CSRF | Media | ⏳ |
+| `06-cookies-httponly` | Tokens en cookies `httpOnly` + `Set-Cookie` + CSRF double-submit | Robo (exfiltración) de tokens por XSS | — (ortogonal) | Igual que la rama previa | Igual + comparar el header CSRF | Media | ✅ |
 | `07-push-refresh` | Server-Sent Events: "refresca ahora" | Latencia entre el cambio y que el cliente lo vea | ~Instantáneo para clientes conectados | Conexiones abiertas | Una conexión larga por pestaña | Alta | ⏳ |
 
 Idea central: **cada fila cambia "0 consultas y 0 estado" por "revocación más rápida o más precisa"**.
@@ -183,7 +186,7 @@ git diff 02-rotacion 05-denylist-jti -- apps/api/src
 | Store mínimo con `useSyncExternalStore` | Context, Redux, Zustand | El cliente HTTP vive **fuera** de React y necesita leer el token y escribir en el log. Son 30 líneas que puedes leer enteras. |
 | Pestañas con `useState`, sin router | React Router | Una sola pantalla con dos vistas: un router sería ruido. |
 | `role` como `String` en Prisma | `enum` | Se edita a mano en Prisma Studio sin fricción; la validación la hace Zod. |
-| Token en `localStorage` en las ramas 00–05 | Cookie desde el principio | A propósito: así el Token Lab puede leerlo y mostrarlo, y la rama 06 explica qué se gana al moverlo. |
+| Token en `localStorage` en las ramas 00–05 | Cookie desde el principio | A propósito: así el Token Lab puede leerlo y mostrarlo, y la rama 06 explica qué se gana al moverlo. Desde la 06, los clientes nativos (y los tests) siguen pudiendo pedir los tokens en el body. |
 | npm workspaces | pnpm, Turborepo, Nx | Viene con Node. Para 2 apps no hace falta más. |
 
 ---

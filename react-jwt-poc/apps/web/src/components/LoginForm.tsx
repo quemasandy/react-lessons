@@ -1,5 +1,5 @@
 // Rol: formulario de login con atajos para los 2 usuarios del seed.
-// Capa: componente de React. Llama a la API y guarda el token en el store de sesión.
+// Capa: componente de React. Llama a la API; el servidor deja los tokens en cookies y aquí solo guardamos metadatos.
 import { useState, type FormEvent } from 'react'
 import { api } from '../api/endpoints'
 import { ApiError } from '../api/client'
@@ -26,7 +26,7 @@ export function LoginForm() {
       addLog({
         tone: 'info',
         label: 'LOGIN',
-        note: `${e}: access token de ${res.expiresIn}s + refresh token hasta ${new Date(res.refreshExpiresAt).toLocaleString()}`,
+        note: `${e}: cookies httpOnly recibidas. Access hasta ${new Date(res.accessExpiresAt).toLocaleTimeString()}, refresh hasta ${new Date(res.refreshExpiresAt).toLocaleString()}`,
       })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Error inesperado')

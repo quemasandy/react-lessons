@@ -23,7 +23,11 @@ describe('01-refresh-basico: access corto + refresh token en DB', () => {
   });
 
   it('el login entrega un access token de 1 minuto y un refresh token opaco', async () => {
-    const res = await http().post('/api/auth/login').send({ email: 'admin@lab.dev', password: 'admin123' }).expect(200);
+    const res = await http()
+      .post('/api/auth/login')
+      .set('X-Token-Transport', 'body') // 06: sin este header, los tokens viajarían en cookies
+      .send({ email: 'admin@lab.dev', password: 'admin123' })
+      .expect(200);
     expect(res.body.expiresIn).toBe(config.accessTokenTtlSeconds);
     expect(config.accessTokenTtlSeconds).toBe(60);
     // Opaco: no es un JWT (no tiene puntos), no contiene información.

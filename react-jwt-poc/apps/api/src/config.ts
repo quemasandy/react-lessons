@@ -22,4 +22,8 @@ export const config = {
 
   // 05: cada cuánto se borran de la denylist los jti cuyo token ya expiró.
   denylistPurgeSeconds: Number(process.env.DENYLIST_PURGE_SECONDS ?? 60),
+
+  // 06: atributo Secure de las cookies (solo HTTPS). En producción: COOKIE_SECURE=true, sin excepción.
+  // En este laboratorio todo es http://localhost, así que por defecto va en false.
+  cookieSecure: process.env.COOKIE_SECURE === 'true',
 } as const;

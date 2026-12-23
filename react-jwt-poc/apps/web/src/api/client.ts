@@ -1,7 +1,8 @@
-// Rol: cliente HTTP único de la app. Adjunta el access token, intercepta el 401 por expiración,
-// refresca UNA vez y reintenta la request original. Registra todo en el log.
+// Rol: cliente HTTP único de la app. Desde 06 no toca tokens: el navegador manda las cookies solo. Este cliente
+// agrega el header CSRF, intercepta el 401, refresca UNA vez y reintenta la request original. Registra todo en el log.
 // Capa: infraestructura del frontend (fuera de React; los componentes lo usan vía api/endpoints.ts).
-import { adoptStoredSession, applyRefresh, clearSession, readStoredSession, sessionStore } from '../auth/session'
+import { adoptStoredSession, applyRefresh, clearSession, sessionStore, type SessionMetadata } from '../auth/session'
+import { readCookie } from '../lib/cookies'
 import { addLog, type LogTag, type LogTone } from './requestLog'
 
 export class ApiError extends Error {
@@ -16,9 +17,12 @@ export class ApiError extends Error {
 
 interface ApiOptions extends Omit<RequestInit, 'body'> {
   body?: unknown
-  // false para endpoints que no usan access token (login, refresh, logout).
+  // false para endpoints que no son "de sesión" (login, refresh, logout): ante un 401 no se intenta refrescar.
+  // 06: las cookies viajan igual (el navegador no pregunta); esto solo controla el refresco automático.
   auth?: boolean
-  // Etiqueta para el log (la usa el simulador de robo).
+  // 06: false para NO mandar el header X-CSRF-Token (lo usa el simulador de CSRF).
+  csrf?: boolean
+  // Etiqueta para el log (la usan los simuladores de ataque).
   logTag?: LogTag
 }
 
@@ -26,9 +30,12 @@ interface ApiOptions extends Omit<RequestInit, 'body'> {
 // 04: TOKEN_ISSUED_BEFORE_CUTOFF también: el token es anterior al corte global, pero la sesión puede seguir viva.
 // Si el corte fue "duro", el refresh fallará con REFRESH_REVOKED y terminaremos en el login igual.
 // 05: TOKEN_REVOKED también: se revocó ESTE token, no la sesión. Si fue un logout, el refresh fallará y vamos al login.
-const REFRESHABLE_CODES = new Set(['TOKEN_EXPIRED', 'TOKEN_ISSUED_BEFORE_CUTOFF', 'TOKEN_REVOKED'])
+// 06: NO_TOKEN también, si creemos tener sesión: la cookie access_token tiene Max-Age = TTL, así que al expirar
+// el navegador la borra y el servidor ya no la recibe. La cookie de refresh sigue ahí (aunque no la veamos).
+const REFRESHABLE_CODES = new Set(['TOKEN_EXPIRED', 'TOKEN_ISSUED_BEFORE_CUTOFF', 'TOKEN_REVOKED', 'NO_TOKEN'])
 
 const REFRESH_REASON: Record<string, string> = {
+  NO_TOKEN: 'el navegador ya descartó la cookie del access token (expiró)',
   TOKEN_EXPIRED: 'access token expirado',
   TOKEN_ISSUED_BEFORE_CUTOFF: 'token anterior al corte global',
   TOKEN_REVOKED: 'este access token fue revocado (jti)',
@@ -48,7 +55,8 @@ export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promi
     throw toError(first)
   }
 
-  const canRefresh = options.auth !== false && first.status === 401 && REFRESHABLE_CODES.has(first.code ?? '')
+  const hasSession = sessionStore.get().claims !== null
+  const canRefresh = options.auth !== false && hasSession && first.status === 401 && REFRESHABLE_CODES.has(first.code ?? '')
   if (canRefresh) {
     addLog({ tone: 'info', label: 'INFO', note: `${path}: ${REFRESH_REASON[first.code ?? '']} → refresco y reintento` })
     if (await refreshAccessToken()) {
@@ -73,20 +81,19 @@ export function refreshAccessToken(): Promise<boolean> {
 }
 
 async function doRefresh(): Promise<boolean> {
-  const startedWith = sessionStore.get().refreshToken
-  if (!startedWith) return false
+  // 06: no podemos ver el refresh token (httpOnly), pero csrf_token cambia en cada refresh. Nos sirve de "testigo".
+  const startedWith = readCookie('csrf_token')
 
-  // Single-flight ENTRE PESTAÑAS: el lock de Web Locks es por origen. Sin esto, dos pestañas
-  // refrescando con el mismo token se verían, para el servidor, igual que un robo.
+  // Single-flight ENTRE PESTAÑAS: con cookies, todas las pestañas mandan el MISMO refresh token. Sin el lock,
+  // dos pestañas refrescando a la vez se verían, para el servidor, igual que un robo (rama 02).
   return withCrossTabLock(async () => {
-    const stored = readStoredSession()
-    if (stored.refreshToken && stored.refreshToken !== startedWith) {
-      // Mientras esperábamos el lock, otra pestaña ya rotó: usamos su resultado en vez de refrescar.
+    if (readCookie('csrf_token') !== startedWith) {
+      // Mientras esperábamos el lock, otra pestaña ya renovó las cookies: no hay nada que hacer.
       adoptStoredSession()
-      addLog({ tone: 'info', label: 'INFO', note: 'Otra pestaña ya refrescó: adopto sus tokens' })
+      addLog({ tone: 'info', label: 'INFO', note: 'Otra pestaña ya refrescó: las cookies nuevas ya están en el navegador' })
       return true
     }
-    return refreshWith(stored.refreshToken ?? startedWith)
+    return refreshViaCookie()
   })
 }
 
@@ -94,11 +101,11 @@ function withCrossTabLock(fn: () => Promise<boolean>): Promise<boolean> {
   return navigator.locks ? navigator.locks.request('jwt-lab-refresh', fn) : fn()
 }
 
-async function refreshWith(refreshToken: string): Promise<boolean> {
-  const res = await send('/auth/refresh', { method: 'POST', body: { refreshToken }, auth: false }, 'REFRESH')
+async function refreshViaCookie(): Promise<boolean> {
+  // Sin body: el navegador adjunta la cookie refresh_token (Path=/api/auth) y el servidor responde con Set-Cookie.
+  const res = await send('/auth/refresh', { method: 'POST', auth: false }, 'REFRESH')
   if (res.ok) {
-    // Guardamos el par COMPLETO: el refresh token que acabamos de enviar ya no sirve.
-    applyRefresh(res.data as { accessToken: string; refreshToken: string; refreshExpiresAt: string })
+    applyRefresh(res.data as SessionMetadata)
     return true
   }
   // Refresh rechazado (revocado/expirado): la sesión terminó de verdad, hay que volver al login.
@@ -116,20 +123,23 @@ interface RawResult {
 }
 
 async function send(path: string, options: ApiOptions, tag?: LogTag): Promise<RawResult> {
-  const { body, auth = true, logTag: _logTag, ...init } = options
+  const { body, auth: _auth, csrf = true, logTag: _logTag, ...init } = options
   const method = (init.method ?? 'GET').toUpperCase()
   const headers = new Headers(init.headers)
   if (body !== undefined) headers.set('Content-Type', 'application/json')
 
-  // Se lee el token en CADA envío: el reintento usa el token recién refrescado, no el viejo.
-  const token = sessionStore.get().accessToken
-  if (auth && token) headers.set('Authorization', `Bearer ${token}`)
+  // 06: double-submit. Copiamos csrf_token (legible) en un header. Un sitio ajeno no puede leer la cookie,
+  // así que no puede fabricar este header. Se lee en CADA envío porque cambia con cada refresh.
+  const csrfToken = readCookie('csrf_token')
+  if (csrf && csrfToken && method !== 'GET') headers.set('X-CSRF-Token', csrfToken)
 
   const started = performance.now()
   let response: Response
   try {
     response = await fetch(`/api${path}`, {
       ...init,
+      // same-origin es el valor por defecto: las cookies viajan solas a nuestro propio origen.
+      credentials: 'same-origin',
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),

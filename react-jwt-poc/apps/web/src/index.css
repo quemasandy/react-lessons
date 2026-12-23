@@ -172,3 +172,6 @@ button.small.danger { background: transparent; }
 .jti-input { flex: 1; min-width: 18rem; font-family: var(--mono); }
 .denylist { width: 100%; border-collapse: collapse; margin: .75rem 0; }
 .denylist th, .denylist td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(--border); }
+
+/* --- 06: cookies httpOnly --- */
+.probe-result pre.json { white-space: pre-wrap; word-break: break-all; }

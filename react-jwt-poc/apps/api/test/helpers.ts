@@ -24,7 +24,12 @@ export interface Tokens {
 }
 
 export async function loginFull(app: INestApplication, email: string, password: string): Promise<Tokens> {
-  const res = await request(app.getHttpServer()).post('/api/auth/login').send({ email, password }).expect(200);
+  // 06: el login por defecto entrega cookies. Estos tests juegan el papel de un cliente nativo: piden el body.
+  const res = await request(app.getHttpServer())
+    .post('/api/auth/login')
+    .set('X-Token-Transport', 'body')
+    .send({ email, password })
+    .expect(200);
   return { accessToken: res.body.accessToken, refreshToken: res.body.refreshToken };
 }
 
