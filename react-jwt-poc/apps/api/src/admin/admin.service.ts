@@ -5,6 +5,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { Role } from '../auth/auth.types.js';
 import { RefreshTokenService } from '../auth/refresh-token.service.js';
 import { GlobalCutoffService } from '../auth/global-cutoff.service.js';
+import { ServerEventsService } from '../events/server-events.service.js';
 
 const publicUserFields = { id: true, email: true, role: true, tokenVersion: true, updatedAt: true } as const;
 
@@ -14,6 +15,7 @@ export class AdminService {
     private readonly prisma: PrismaService,
     private readonly refreshTokens: RefreshTokenService,
     private readonly cutoff: GlobalCutoffService,
+    private readonly events: ServerEventsService,
   ) {}
 
   listUsers() {
@@ -23,21 +25,28 @@ export class AdminService {
   async changeRole(userId: number, role: Role) {
     const exists = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!exists) throw new NotFoundException(`Usuario ${userId} no existe`);
-    // Solo cambia la DB. El access token vigente no se entera; el próximo refresh sí (≤ 1 min).
-    return this.prisma.user.update({ where: { id: userId }, data: { role }, select: publicUserFields });
+    const updated = await this.prisma.user.update({ where: { id: userId }, data: { role }, select: publicUserFields });
+    // 07: hasta 06, el access token vigente no se enteraba hasta el próximo refresh (≤ 1 min).
+    // Ahora el servidor le avisa a sus pestañas abiertas que refresquen YA y obtengan el rol nuevo.
+    this.events.notifyUser(userId, 'ROLE_CHANGED');
+    return updated;
   }
 
-  // Agrupa los tokens por familia: cada familia es una sesión con su cadena de rotaciones.
   // Lo mismo que /auth/logout-all, pero un admin sobre otro usuario.
   async invalidateSessions(userId: number) {
     const exists = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!exists) throw new NotFoundException(`Usuario ${userId} no existe`);
-    return this.prisma.user.update({
+    const updated = await this.prisma.user.update({
       where: { id: userId },
       data: { tokenVersion: { increment: 1 } },
       select: publicUserFields,
     });
+    // Su refresh fallará (versión vieja) y la pestaña irá al login sin esperar a su próxima request.
+    this.events.notifyUser(userId, 'TOKEN_VERSION');
+    return updated;
   }
+
+  // Agrupa los tokens por familia: cada familia es una sesión con su cadena de rotaciones.
 
   async listSessions() {
     const rows = await this.refreshTokens.listRecentTokens();
@@ -79,7 +88,18 @@ export class AdminService {
     });
   }
 
-  revokeSession(familyId: string) {
-    return this.refreshTokens.revokeFamilyAsAdmin(familyId);
+  async revokeSession(familyId: string) {
+    const userId = await this.refreshTokens.revokeFamilyAsAdmin(familyId);
+    // El servidor no sabe qué pestaña tiene esta sesión (el refresh token es opaco): avisa a TODAS las del
+    // usuario. Las demás refrescan sin problema; la de la sesión revocada recibe 401 y va al login.
+    this.events.notifyUser(userId, 'SESSION_REVOKED');
+  }
+
+  pushStats() {
+    return this.events.stats();
+  }
+
+  broadcastRefresh() {
+    return { notifiedConnections: this.events.broadcast('ADMIN_BROADCAST') };
   }
 }

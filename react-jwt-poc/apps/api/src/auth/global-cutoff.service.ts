@@ -4,6 +4,7 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { config } from '../config.js';
+import { ServerEventsService } from '../events/server-events.service.js';
 
 export type CutoffMode = 'REFRESH' | 'LOGIN';
 
@@ -19,7 +20,10 @@ export class GlobalCutoffService implements OnModuleInit {
   private accessCutoffSec: number | null = null;
   private sessionsCutoff: Date | null = null;
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly events: ServerEventsService,
+  ) {}
 
   async onModuleInit() {
     await this.reload();
@@ -66,6 +70,8 @@ export class GlobalCutoffService implements OnModuleInit {
     };
     await this.prisma.globalSetting.upsert({ where: { id: SETTINGS_ID }, create: { id: SETTINGS_ID, ...data }, update: data });
     await this.reload();
+    // 07: todos los clientes conectados refrescan (con jitter) en vez de esperar a su próxima request.
+    this.events.broadcast('GLOBAL_CUTOFF');
     return this.snapshot();
   }
 }

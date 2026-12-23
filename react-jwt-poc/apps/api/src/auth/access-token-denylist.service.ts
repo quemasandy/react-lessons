@@ -5,6 +5,7 @@ import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { config } from '../config.js';
 import type { AccessTokenPayload } from './auth.types.js';
+import { ServerEventsService } from '../events/server-events.service.js';
 
 export type DenylistReason = 'LOGOUT' | 'SELF' | 'ADMIN';
 
@@ -16,6 +17,7 @@ export class AccessTokenDenylistService implements OnModuleInit, OnModuleDestroy
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
+    private readonly events: ServerEventsService,
   ) {}
 
   // Limpieza periódica. No afecta a la seguridad (un token vencido ya lo rechaza `exp`): solo evita que la
@@ -52,6 +54,9 @@ export class AccessTokenDenylistService implements OnModuleInit, OnModuleDestroy
     // Ya vencido: guardarlo no aporta nada, `exp` lo rechaza solo.
     if (expiresAt <= new Date()) return false;
     await this.store(payload.jti, expiresAt, reason, Number(payload.sub));
+    // 07: quien todavía use ese token (p. ej. la pestaña legítima tras un robo) obtiene otro ya mismo.
+    // En un logout no hace falta: esa sesión terminó y las demás no usan este token.
+    if (reason !== 'LOGOUT') this.events.notifyUser(Number(payload.sub), 'ACCESS_TOKEN_REVOKED');
     return true;
   }
 

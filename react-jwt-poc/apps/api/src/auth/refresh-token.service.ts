@@ -119,6 +119,7 @@ export class RefreshTokenService {
     const exists = await this.prisma.refreshToken.findFirst({ where: { familyId } });
     if (!exists) throw new NotFoundException(`Sesión ${familyId} no existe`);
     await this.revokeFamily(familyId, 'ADMIN');
+    return exists.userId;
   }
 
   listRecentTokens() {

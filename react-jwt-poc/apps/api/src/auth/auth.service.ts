@@ -10,6 +10,7 @@ import type { AccessTokenPayload, Role } from './auth.types.js';
 import { unauthorized } from './auth-errors.js';
 import { RefreshTokenService } from './refresh-token.service.js';
 import { AccessTokenDenylistService } from './access-token-denylist.service.js';
+import { ServerEventsService } from '../events/server-events.service.js';
 
 interface UserRow {
   id: number;
@@ -25,6 +26,7 @@ export class AuthService {
     private readonly jwt: JwtService,
     private readonly refreshTokens: RefreshTokenService,
     private readonly denylist: AccessTokenDenylistService,
+    private readonly events: ServerEventsService,
   ) {}
 
   async login(email: string, password: string, userAgent?: string) {
@@ -73,6 +75,8 @@ export class AuthService {
       data: { tokenVersion: { increment: 1 } },
       select: { tokenVersion: true },
     });
+    // 07: los OTROS dispositivos se enteran al instante y van al login, sin esperar a su próxima request.
+    this.events.notifyUser(userId, 'TOKEN_VERSION');
     return { tokenVersion };
   }
 

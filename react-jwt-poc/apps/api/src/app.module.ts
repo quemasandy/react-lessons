@@ -8,9 +8,11 @@ import { AuthModule } from './auth/auth.module.js';
 import { AdminModule } from './admin/admin.module.js';
 import { LabModule } from './lab/lab.module.js';
 import { CsrfGuard } from './auth/csrf.guard.js';
+import { ServerEventsModule } from './events/server-events.module.js';
+import { EventsModule } from './events/events.module.js';
 
 @Module({
-  imports: [PrismaModule, AuthModule, AdminModule, LabModule],
+  imports: [PrismaModule, ServerEventsModule, AuthModule, AdminModule, LabModule, EventsModule],
   providers: [
     // Registrado vía APP_PIPE (y no app.useGlobalPipes) para que también aplique en los tests e2e.
     { provide: APP_PIPE, useValue: new StandardSchemaValidationPipe() },

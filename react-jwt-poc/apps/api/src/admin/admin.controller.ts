@@ -29,6 +29,19 @@ export class AdminController {
     private readonly denylist: AccessTokenDenylistService,
   ) {}
 
+  // 07: conexiones SSE abiertas por usuario (en ESTA instancia).
+  @Get('events/connections')
+  pushConnections() {
+    return this.admin.pushStats();
+  }
+
+  // 07: "refresquen todos", sin cambiar nada más. Para ver el jitter en el laboratorio.
+  @Post('events/refresh-all')
+  @HttpCode(200)
+  broadcastRefresh() {
+    return this.admin.broadcastRefresh();
+  }
+
   // 05: la denylist vigente (solo jti cuyo token todavía no expiró).
   @Get('access-tokens/revoked')
   listRevokedAccessTokens() {
@@ -76,7 +89,8 @@ export class AdminController {
     return this.admin.listSessions();
   }
 
-  // Revoca la familia completa. No corta al usuario al instante: su access token vale hasta `exp` (≤ 1 min).
+  // Revoca la familia completa. Su access token vale hasta `exp` (≤ 1 min), pero desde 07 el aviso por SSE hace que
+  // la pestaña de esa sesión intente refrescar ya mismo, falle y vaya al login.
   @Post('sessions/:familyId/revoke')
   @HttpCode(204)
   async revokeSession(@Param('familyId', { schema: FamilyIdParamSchema }) familyId: string) {

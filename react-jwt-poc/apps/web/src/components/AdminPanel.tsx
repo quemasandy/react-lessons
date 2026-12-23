@@ -6,6 +6,7 @@ import { ApiError } from '../api/client'
 import { SessionsTable } from './SessionsTable'
 import { GlobalCutoffCard } from './GlobalCutoffCard'
 import { DenylistCard } from './DenylistCard'
+import { PushAdminCard } from './PushAdminCard'
 
 const ROLES: Role[] = ['ADMIN', 'OPERATOR']
 
@@ -110,6 +111,7 @@ export function AdminPanel() {
           recargar
         </button>
       </section>
+      <PushAdminCard />
       <DenylistCard />
       <GlobalCutoffCard />
       <SessionsTable />

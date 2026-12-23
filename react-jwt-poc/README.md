@@ -4,9 +4,9 @@ Proyecto **educativo**. Cada rama de git agrega una técnica sobre la anterior y
 `docs/<rama>/README.md`, con diagrama de secuencia, trade-offs, un escenario para el **Token Lab** y preguntas
 de entrevista.
 
-> 📍 **Estás en la rama `06-cookies-httponly`.** Lección: [`docs/06-cookies-httponly/README.md`](docs/06-cookies-httponly/README.md)
+> 📍 **Estás en la rama `07-push-refresh`, la última del curso.** Lección: [`docs/07-push-refresh/README.md`](docs/07-push-refresh/README.md)
 >
-> Lecciones anteriores: [`00-base`](docs/00-base/README.md) · [`01-refresh-basico`](docs/01-refresh-basico/README.md) · [`02-rotacion`](docs/02-rotacion/README.md) · [`03-token-version`](docs/03-token-version/README.md) · [`04-corte-global`](docs/04-corte-global/README.md) · [`05-denylist-jti`](docs/05-denylist-jti/README.md)
+> Lecciones anteriores: [`00-base`](docs/00-base/README.md) · [`01-refresh-basico`](docs/01-refresh-basico/README.md) · [`02-rotacion`](docs/02-rotacion/README.md) · [`03-token-version`](docs/03-token-version/README.md) · [`04-corte-global`](docs/04-corte-global/README.md) · [`05-denylist-jti`](docs/05-denylist-jti/README.md) · [`06-cookies-httponly`](docs/06-cookies-httponly/README.md)
 
 ---
 
@@ -66,6 +66,7 @@ apps/
       auth/                 login, refresh, guards hechos a mano, decoradores
       admin/                panel de admin (cambiar roles, sesiones…)
       lab/                  endpoints "sonda" para el Token Lab
+      events/               canal Server-Sent Events "refresca ahora" (rama 07)
       prisma/               PrismaService
     test/                   tests e2e (Vitest + supertest)
   web/                      React 19 + Vite 8 + TypeScript
@@ -88,6 +89,8 @@ Glosario rápido para quien viene de Express/Node:
 | **Guard** | Middleware que responde sí/no: "¿esta request puede seguir?". Ideal para auth. |
 | **Guard global** (`APP_GUARD`) | Un guard que corre en **todas** las rutas, antes que los de cada controller. La rama 06 lo usa para CSRF. |
 | **Middleware** (`app.use`) | Exactamente el de Express. Corre antes que los guards. La rama 06 usa `cookie-parser`. |
+| **Módulo global** (`@Global()`) | Sus providers se inyectan en cualquier módulo sin importarlo. Lo son `PrismaModule` y, desde la 07, `ServerEventsModule`. |
+| **Observable** (RxJS) + `@Sse()` | Un stream de valores en el tiempo. Con `@Sse()`, cada valor emitido es un evento que viaja al navegador (rama 07). |
 | **Pipe** | Valida/transforma parámetros (`@Body`, `@Param`) antes del controller. |
 | **Lifecycle hook** (`onModuleInit`, `onModuleDestroy`) | Código que corre al arrancar (antes de aceptar requests) y al apagar. La rama 04 lo usa para cargar el corte global en memoria; la 05, para arrancar y detener la limpieza de la denylist. |
 
@@ -110,11 +113,12 @@ Glosario rápido para quien viene de Express/Node:
 | `04-corte-global` | Rechazar todo token con `iat` < fecha de corte | Invalidar a **todos** (incidente, deploy) | Inmediato (por instancia: hay que propagar el cambio) | 1 fila global | 0 DB: compara un número en memoria | Baja | ✅ |
 | `05-denylist-jti` | `jti` revocados guardados hasta su `exp` | Revocar **un token** concreto; logout que mata también el access token | Inmediato | Lista acotada por TTL | 1 lookup por request, en paralelo con el de 03 (Redis en producción) | Media | ✅ |
 | `06-cookies-httponly` | Tokens en cookies `httpOnly` + `Set-Cookie` + CSRF double-submit | Robo (exfiltración) de tokens por XSS | — (ortogonal) | Igual que la rama previa | Igual + comparar el header CSRF | Media | ✅ |
-| `07-push-refresh` | Server-Sent Events: "refresca ahora" | Latencia entre el cambio y que el cliente lo vea | ~Instantáneo para clientes conectados | Conexiones abiertas | Una conexión larga por pestaña | Alta | ⏳ |
+| `07-push-refresh` | Server-Sent Events: "refresca ahora" | Latencia entre el cambio y que el cliente lo vea (UI al día) | ~100 ms para clientes conectados (no es garantía: la dan las filas anteriores) | Conexiones abiertas (+ un bus con varias instancias) | Igual + una conexión larga por pestaña | Alta | ✅ |
 
 Idea central: **cada fila cambia "0 consultas y 0 estado" por "revocación más rápida o más precisa"**.
 En producción se combinan: access corto + refresh rotativo + cookies `httpOnly` es la base, y `tokenVersion`,
-el corte global y la denylist se agregan según qué tan rápido necesites revocar.
+el corte global y la denylist se agregan según qué tan rápido necesites revocar. El push (07) no revoca nada: hace
+que la UI se entere antes de lo que la seguridad ya decidió.
 
 ---
 

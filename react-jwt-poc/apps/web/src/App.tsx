@@ -1,10 +1,11 @@
 // Rol: componente raíz. Decide entre login y laboratorio, y maneja las pestañas.
 // Capa: componente de React (raíz de la UI).
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSession } from './hooks/useSession'
 import { clearSession } from './auth/session'
 import { api } from './api/endpoints'
 import { addLog } from './api/requestLog'
+import { startServerEvents, stopServerEvents } from './api/serverEvents'
 import { BranchBanner } from './components/BranchBanner'
 import { LoginForm } from './components/LoginForm'
 import { TokenLab } from './components/token-lab/TokenLab'
@@ -16,6 +17,13 @@ type Tab = 'lab' | 'admin'
 export default function App() {
   const { authenticated, claims } = useSession()
   const [tab, setTab] = useState<Tab>('lab')
+
+  // 07: el canal push vive mientras haya sesión. La función de limpieza lo cierra al salir (o al desmontar).
+  useEffect(() => {
+    if (!authenticated) return
+    startServerEvents()
+    return stopServerEvents
+  }, [authenticated])
 
   async function logoutEverywhere() {
     // 03: incrementa nuestra tokenVersion. Muere esta sesión y las de cualquier otro dispositivo.

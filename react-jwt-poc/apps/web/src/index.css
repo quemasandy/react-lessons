@@ -175,3 +175,11 @@ button.small.danger { background: transparent; }
 
 /* --- 06: cookies httpOnly --- */
 .probe-result pre.json { white-space: pre-wrap; word-break: break-all; }
+
+/* --- 07: canal push (SSE) --- */
+.push-status { display: flex; gap: .75rem; align-items: baseline; flex-wrap: wrap; margin: .5rem 0; }
+.push-open { color: var(--ok); }
+.push-connecting, .push-reconnecting { color: var(--warn); }
+.push-off { color: var(--muted); }
+.push-events { list-style: none; padding: 0; margin: .5rem 0 0; font-family: var(--mono); font-size: .85rem; }
+.push-events li { padding: .2rem 0; border-bottom: 1px solid var(--border); }

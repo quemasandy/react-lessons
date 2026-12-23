@@ -59,6 +59,11 @@ export interface SessionFamily {
   tokens: FamilyToken[]
 }
 
+export interface PushConnections {
+  total: number
+  byUser: Record<number, number>
+}
+
 export interface DenylistEntry {
   jti: string
   userEmail: string | null
@@ -79,6 +84,8 @@ export const api = {
   // 06: sin body. El servidor lee las cookies, revoca refresh + access (05) y las borra con Set-Cookie.
   logout: () => apiFetch<null>('/auth/logout', { method: 'POST', auth: false }),
   listRevokedAccessTokens: () => apiFetch<DenylistResponse>('/admin/access-tokens/revoked'),
+  pushConnections: () => apiFetch<PushConnections>('/admin/events/connections'),
+  broadcastRefresh: () => apiFetch<{ notifiedConnections: number }>('/admin/events/refresh-all', { method: 'POST' }),
   revokeJti: (jti: string) =>
     apiFetch<{ jti: string; expiresAt: string }>('/admin/access-tokens/revoke', { method: 'POST', body: { jti } }),
   me: () => apiFetch<MeResponse>('/auth/me'),
