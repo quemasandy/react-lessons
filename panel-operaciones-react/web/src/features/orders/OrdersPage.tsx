@@ -1,83 +1,32 @@
-// Hooks de React: useState guarda datos entre renderizados y useEffect ejecuta código después de pintar.
-import { useEffect, useState } from 'react'
-// Única función que sabe de dónde salen los pedidos.
-import { fetchOrders } from './ordersApi'
+// Utilidad para mostrar la hora de la última actualización.
+import { formatTime } from '../../shared/format'
 // Tabla que solo pinta.
 import { OrdersTable } from './OrdersTable'
-// Tipo del pedido.
-import type { Order } from './types'
+// Hook que lee los pedidos con TanStack Query.
+import { useOrders } from './useOrders'
 
-// Los tres momentos de una petición, en un solo tipo para que no se mezclen.
-type OrdersState =
-  // Esperando la respuesta.
-  | { status: 'loading' }
-  // La petición falló y guardamos el mensaje.
-  | { status: 'error'; message: string }
-  // Llegaron los pedidos.
-  | { status: 'success'; orders: Order[] }
-
-// Componente contenedor: pide los datos y decide qué mostrar en cada momento.
+// Componente contenedor: decide qué mostrar según el estado de la consulta.
 export function OrdersPage() {
-  // Estado de la petición; empieza cargando.
-  const [state, setState] = useState<OrdersState>({ status: 'loading' })
-  // Contador que, al cambiar, vuelve a disparar la petición; lo usa el botón «Reintentar».
-  const [attempt, setAttempt] = useState(0)
+  // Todo el estado de la petición viene del hook; ya no hay useState ni useEffect aquí.
+  const { data: orders, isPending, isError, error, isFetching, refetch, dataUpdatedAt } = useOrders()
 
-  // Efecto: sincroniza el componente con algo externo, aquí la «API».
-  useEffect(() => {
-    // Bandera para ignorar una respuesta que llegue después de desmontar o de reintentar.
-    let ignore = false
-    // Llama a la API; devuelve una promesa.
-    fetchOrders()
-      // Si responde, guarda los pedidos, salvo que la respuesta ya no interese.
-      .then((orders) => {
-        // Comprueba la bandera antes de actualizar el estado.
-        if (!ignore) setState({ status: 'success', orders })
-      // Cierre del then.
-      })
-      // Si falla, guarda el mensaje de error.
-      .catch((error: unknown) => {
-        // Un `throw` puede lanzar cualquier cosa, así que comprobamos que sea un Error.
-        const message = error instanceof Error ? error.message : 'Error desconocido'
-        // Comprueba la bandera antes de actualizar el estado.
-        if (!ignore) setState({ status: 'error', message })
-      // Cierre del catch.
-      })
-    // Función de limpieza: React la ejecuta antes del siguiente efecto o al desmontar.
-    return () => {
-      // Marca la respuesta pendiente como descartable.
-      ignore = true
-    // Cierre de la limpieza.
-    }
-  // Lista de dependencias: el efecto se repite solo cuando cambia `attempt`.
-  }, [attempt])
-
-  // Vuelve a pedir los datos desde el botón de error.
-  function handleRetry() {
-    // Muestra de nuevo el estado de carga.
-    setState({ status: 'loading' })
-    // Cambiar `attempt` hace que el efecto se ejecute otra vez.
-    setAttempt((current) => current + 1)
-  // Cierre de handleRetry.
-  }
-
-  // Estado de carga.
-  if (state.status === 'loading') {
-    // `role="status"` hace que un lector de pantalla anuncie el mensaje.
+  // `isPending`: todavía no hay datos en caché.
+  if (isPending) {
+    // Mensaje de carga que anuncian los lectores de pantalla.
     return <p role="status" className="loading">Cargando pedidos…</p>
   // Cierre del if.
   }
 
-  // Estado de error.
-  if (state.status === 'error') {
-    // Muestra el mensaje y una forma de recuperarse.
+  // `isError`: la petición falló incluso después del reintento automático.
+  if (isError) {
+    // Bloque de error con opción de reintentar.
     return (
-      // `role="alert"` anuncia el error de inmediato.
+      // Anuncia el error de inmediato.
       <div role="alert" className="error">
-        {/* Mensaje que vino del error. */}
-        <p>No pudimos cargar los pedidos: {state.message}</p>
-        {/* Botón que repite la petición. */}
-        <button type="button" onClick={handleRetry}>Reintentar</button>
+        {/* `error` es el Error que lanzó fetchOrders. */}
+        <p>No pudimos cargar los pedidos: {error.message}</p>
+        {/* `refetch` vuelve a ejecutar la consulta. */}
+        <button type="button" onClick={() => refetch()}>Reintentar</button>
       {/* Cierre del bloque de error. */}
       </div>
     // Cierre del JSX.
@@ -85,7 +34,25 @@ export function OrdersPage() {
   // Cierre del if.
   }
 
-  // Aquí TypeScript ya sabe que el estado es «success» y que `state.orders` existe.
-  return <OrdersTable orders={state.orders} />
+  // Aquí ya hay datos; pueden estar refrescándose en segundo plano.
+  return (
+    // Fragmento: agrupa elementos sin añadir un div extra al HTML.
+    <>
+      {/* Barra con la hora de los datos y el botón de actualizar. */}
+      <div className="toolbar">
+        {/* Hora en que llegaron los datos que se ven. */}
+        <span className="toolbar__info">Actualizado a las {formatTime(new Date(dataUpdatedAt).toISOString())}</span>
+        {/* `isFetching` es verdadero también en refrescos en segundo plano, cuando ya hay datos. */}
+        {isFetching && <span role="status" className="toolbar__info">Actualizando…</span>}
+        {/* Pide los datos de nuevo sin borrar la tabla mientras tanto. */}
+        <button type="button" onClick={() => refetch()} disabled={isFetching}>Actualizar</button>
+      {/* Cierre de la barra. */}
+      </div>
+      {/* La tabla recibe los pedidos de la caché. */}
+      <OrdersTable orders={orders} />
+    {/* Cierre del fragmento. */}
+    </>
+  // Cierre del JSX.
+  )
 // Cierre de OrdersPage.
 }

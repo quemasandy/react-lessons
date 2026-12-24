@@ -151,3 +151,41 @@ button {
   cursor: pointer;
 /* Cierre de botones. */
 }
+
+/* Barra sobre la tabla con la hora de actualización y el botón. */
+.toolbar {
+  /* Coloca los elementos en fila. */
+  display: flex;
+  /* Centra verticalmente. */
+  align-items: center;
+  /* Espacio entre elementos. */
+  gap: 1rem;
+  /* Separación con la tabla. */
+  margin-bottom: 0.75rem;
+/* Cierre de la barra. */
+}
+
+/* Textos informativos de la barra. */
+.toolbar__info {
+  /* Gris suave. */
+  color: #52606d;
+  /* Texto pequeño. */
+  font-size: 0.85rem;
+/* Cierre de los textos. */
+}
+
+/* El botón de la barra se empuja al extremo derecho. */
+.toolbar button {
+  /* Margen automático a la izquierda. */
+  margin-left: auto;
+/* Cierre del botón de la barra. */
+}
+
+/* Botones desactivados. */
+button:disabled {
+  /* Más transparentes. */
+  opacity: 0.6;
+  /* Cursor de no permitido. */
+  cursor: not-allowed;
+/* Cierre de botones desactivados. */
+}
