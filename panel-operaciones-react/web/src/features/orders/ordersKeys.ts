@@ -10,5 +10,9 @@ export const ordersKeys = {
   lists: () => [...ordersKeys.all, 'list'] as const,
   // Una lista concreta: cada combinación de filtros, orden y página se guarda por separado.
   list: (query: OrdersQuery) => [...ordersKeys.lists(), query] as const,
+  // Prefijo de todos los detalles.
+  details: () => [...ordersKeys.all, 'detail'] as const,
+  // El detalle de un pedido.
+  detail: (id: string) => [...ordersKeys.details(), id] as const,
 // Cierre del objeto de claves.
 }

@@ -25,3 +25,13 @@ export const listOrdersQuerySchema = z.object({
 
 // Tipo de los parámetros ya validados, deducido del esquema.
 export type ListOrdersQuery = z.infer<typeof listOrdersQuerySchema>;
+
+// Cuerpo de PATCH /api/orders/:id/status.
+export const updateOrderStatusSchema = z.object({
+  // Nuevo estado; debe ser uno de la lista.
+  status: z.enum(ORDER_STATUSES),
+// Cierre del esquema.
+});
+
+// Tipo del cuerpo ya validado.
+export type UpdateOrderStatus = z.infer<typeof updateOrderStatusSchema>;

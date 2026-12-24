@@ -4,6 +4,9 @@ export const ORDER_STATUSES = ['pendiente', 'preparando', 'enviado', 'entregado'
 // Tipo derivado de la lista: 'pendiente' | 'preparando' | ...
 export type OrderStatus = (typeof ORDER_STATUSES)[number]
 
+// Estados finales: la API no deja cambiar un pedido entregado o cancelado.
+export const FINAL_STATUSES: readonly OrderStatus[] = ['entregado', 'cancelado']
+
 // Forma de un pedido; es la misma que devuelve la API en api/src/orders/order.ts.
 export type Order = {
   // Identificador legible del pedido, por ejemplo «PED-1001».

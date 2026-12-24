@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { formatTime } from '../../shared/format'
 // Hook que retrasa el texto de búsqueda.
 import { useDebouncedValue } from '../../shared/useDebouncedValue'
+// Panel de detalle del pedido elegido.
+import { OrderDetail } from './OrderDetail'
 // Formulario de filtros.
 import { OrdersFilters } from './OrdersFilters'
 // Tabla que solo pinta.
@@ -39,6 +41,8 @@ export function OrdersPage() {
   const [sort, setSort] = useState<{ sortBy: OrderSortField; sortDir: SortDirection }>({ sortBy: 'createdAt', sortDir: 'desc' })
   // Página actual.
   const [page, setPage] = useState(1)
+  // Pedido abierto en el panel de detalle; null si no hay ninguno.
+  const [selectedId, setSelectedId] = useState<string | null>(null)
   // El buscador espera 300 ms sin teclear antes de pedir datos.
   const debouncedSearch = useDebouncedValue(search.trim())
 
@@ -97,48 +101,68 @@ export function OrdersPage() {
 
   // Los filtros se muestran siempre, también mientras carga o si hay error.
   return (
-    // Fragmento: agrupa elementos sin añadir un div extra al HTML.
-    <>
-      {/* Formulario de filtros controlado por este componente. */}
-      <OrdersFilters status={status} search={search} onStatusChange={handleStatusChange} onSearchChange={handleSearchChange} />
-      {/* Primera carga: todavía no hay datos de ninguna lista. */}
-      {isPending && <p role="status" className="loading">Cargando pedidos…</p>}
-      {/* Error tras el reintento automático. */}
-      {isError && (
-        // Anuncia el error de inmediato.
-        <div role="alert" className="error">
-          {/* `error` es el Error que lanzó fetchOrders. */}
-          <p>No pudimos cargar los pedidos: {error.message}</p>
-          {/* `refetch` vuelve a ejecutar la consulta. */}
-          <button type="button" onClick={() => refetch()}>Reintentar</button>
-        {/* Cierre del bloque de error. */}
-        </div>
-      // Cierre del bloque condicional.
-      )}
-      {/* Con datos: barra, tabla y paginación. */}
-      {data && (
-        // Contenedor que se atenúa mientras llegan los datos de otra página o filtro.
-        <div className={isPlaceholderData ? 'results is-stale' : 'results'}>
-          {/* Barra con la hora de los datos y el botón de actualizar. */}
-          <div className="toolbar">
-            {/* Hora en que llegaron los datos que se ven. */}
-            <span className="toolbar__info">Actualizado a las {formatTime(new Date(dataUpdatedAt).toISOString())}</span>
-            {/* `isFetching` es verdadero también en refrescos en segundo plano, cuando ya hay datos. */}
-            {isFetching && <span role="status" className="toolbar__info">Actualizando…</span>}
-            {/* Pide los datos de nuevo sin borrar la tabla mientras tanto. */}
-            <button type="button" onClick={() => refetch()} disabled={isFetching}>Actualizar</button>
-          {/* Cierre de la barra. */}
+    // Rejilla de dos columnas: lista a la izquierda y detalle a la derecha cuando hay uno abierto.
+    <div className={selectedId ? 'layout layout--with-detail' : 'layout'}>
+      {/* Columna de la lista. */}
+      <section aria-label="Lista de pedidos">
+        {/* Formulario de filtros controlado por este componente. */}
+        <OrdersFilters status={status} search={search} onStatusChange={handleStatusChange} onSearchChange={handleSearchChange} />
+        {/* Primera carga: todavía no hay datos de ninguna lista. */}
+        {isPending && <p role="status" className="loading">Cargando pedidos…</p>}
+        {/* Error tras el reintento automático. */}
+        {isError && (
+          // Anuncia el error de inmediato.
+          <div role="alert" className="error">
+            {/* `error` es el Error que lanzó fetchOrders. */}
+            <p>No pudimos cargar los pedidos: {error.message}</p>
+            {/* `refetch` vuelve a ejecutar la consulta. */}
+            <button type="button" onClick={() => refetch()}>Reintentar</button>
+          {/* Cierre del bloque de error. */}
           </div>
-          {/* La tabla recibe la página actual y el orden. */}
-          <OrdersTable orders={data.items} sortBy={sort.sortBy} sortDir={sort.sortDir} onSort={handleSort} />
-          {/* Paginación con los datos que devolvió la API. */}
-          <Pagination page={data.page} pageCount={data.pageCount} total={data.total} onPageChange={setPage} />
-        {/* Cierre del contenedor de resultados. */}
-        </div>
-      // Cierre del bloque condicional.
-      )}
-    {/* Cierre del fragmento. */}
-    </>
+        // Cierre del bloque condicional.
+        )}
+        {/* Con datos: barra, tabla y paginación. */}
+        {data && (
+          // Contenedor que se atenúa mientras llegan los datos de otra página o filtro.
+          <div className={isPlaceholderData ? 'results is-stale' : 'results'}>
+            {/* Barra con la hora de los datos y el botón de actualizar. */}
+            <div className="toolbar">
+              {/* Hora en que llegaron los datos que se ven. */}
+              <span className="toolbar__info">Actualizado a las {formatTime(new Date(dataUpdatedAt).toISOString())}</span>
+              {/* `isFetching` es verdadero también en refrescos en segundo plano, cuando ya hay datos. */}
+              {isFetching && <span role="status" className="toolbar__info">Actualizando…</span>}
+              {/* Pide los datos de nuevo sin borrar la tabla mientras tanto. */}
+              <button type="button" onClick={() => refetch()} disabled={isFetching}>Actualizar</button>
+            {/* Cierre de la barra. */}
+            </div>
+            {/* La tabla recibe la página actual y el orden. */}
+            <OrdersTable
+              // Pedidos de la página actual.
+              orders={data.items}
+              // Columna de orden.
+              sortBy={sort.sortBy}
+              // Dirección del orden.
+              sortDir={sort.sortDir}
+              // Cambia el orden.
+              onSort={handleSort}
+              // Fila resaltada.
+              selectedId={selectedId}
+              // Abre el detalle.
+              onSelect={setSelectedId}
+            // Cierre de las props de la tabla.
+            />
+            {/* Paginación con los datos que devolvió la API. */}
+            <Pagination page={data.page} pageCount={data.pageCount} total={data.total} onPageChange={setPage} />
+          {/* Cierre del contenedor de resultados. */}
+          </div>
+        // Cierre del bloque condicional.
+        )}
+      {/* Cierre de la columna de la lista. */}
+      </section>
+      {/* Detalle del pedido elegido; `key` hace que el panel empiece de cero al cambiar de pedido. */}
+      {selectedId && <OrderDetail key={selectedId} orderId={selectedId} onClose={() => setSelectedId(null)} />}
+    {/* Cierre de la rejilla. */}
+    </div>
   // Cierre del JSX.
   )
 // Cierre de OrdersPage.
