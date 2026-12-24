@@ -32,7 +32,8 @@ export type Suscripcion = {
   cancelarAlFinalDelPeriodo: boolean;
   periodoTerminaEn?: string;
   // Fecha del último evento aplicado de cada grupo (ver aplicarEvento.ts).
-  ultimoEventoEn?: Partial<Record<"pago" | "actualizacion", string>>;
+  // (Puede ser un texto si el archivo lo escribió una versión anterior.)
+  ultimoEventoEn?: Partial<Record<"pago" | "actualizacion", string>> | string;
   creadaEn: string;
   actualizadaEn: string;
 };
