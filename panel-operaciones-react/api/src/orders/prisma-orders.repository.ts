@@ -150,32 +150,32 @@ export class PrismaOrdersRepository extends OrdersRepository implements OnModule
   // Cierre de findOpen.
   }
 
-  // Cambia el estado con un UPDATE condicional: la regla de estados finales va en el WHERE.
-  // Si dos peticiones llegan a la vez, PostgreSQL bloquea la fila y vuelve a evaluar el WHERE para la segunda,
-  // así que nunca se reabre un pedido que la primera acaba de entregar.
+  // Cambia el estado dentro de una transacción que bloquea la fila: leer, decidir y escribir ocurren juntos.
+  // Una segunda petición sobre el mismo pedido espera en el SELECT … FOR UPDATE hasta que la primera termine,
+  // así nunca se reabre un pedido que la otra acaba de entregar ni se clasifica mal un pedido que sigue abierto.
   async updateStatus(id: string, status: OrderStatus): Promise<UpdateStatusResult> {
     // Traduce el id a número.
     const number = toNumber(id);
     // Un id con otra forma no existe.
     if (number === null) return { kind: 'not_found' };
-    // UPDATE orders SET status = $1 WHERE number = $2 AND status NOT IN ('entregado', 'cancelado', $1).
-    const { count } = await this.prisma.order.updateMany({
-      // Solo pedidos que no están en un estado final ni ya tienen el estado pedido.
-      where: { number, status: { notIn: [...FINAL_STATUSES, status] } },
-      // Estado nuevo.
-      data: { status },
-    // Cierre de updateMany.
+    // Transacción interactiva: todo lo que use `tx` va en la misma conexión y se confirma al final.
+    return this.prisma.$transaction(async (tx): Promise<UpdateStatusResult> => {
+      // Bloquea la fila hasta el final de la transacción; Prisma no tiene FOR UPDATE, por eso va en SQL.
+      await tx.$queryRaw`SELECT 1 FROM orders WHERE number = ${number} FOR UPDATE`;
+      // Lee el pedido ya bloqueado.
+      const row = await tx.order.findUnique({ where: { number } });
+      // Sin fila, no existe.
+      if (!row) return { kind: 'not_found' };
+      // Mismo estado: nada que cambiar.
+      if (row.status === status) return { kind: 'updated', order: toOrder(row), changed: false };
+      // Un pedido final no cambia.
+      if (FINAL_STATUSES.includes(row.status)) return { kind: 'final', order: toOrder(row) };
+      // Escribe el estado nuevo y devuelve la fila actualizada.
+      const updated = await tx.order.update({ where: { number }, data: { status } });
+      // Cambio aplicado.
+      return { kind: 'updated', order: toOrder(updated), changed: true };
+    // Cierre de la transacción.
     });
-    // Lee cómo quedó el pedido.
-    const order = await this.findById(id);
-    // Sin fila, no existe.
-    if (!order) return { kind: 'not_found' };
-    // Una fila afectada: se aplicó el cambio.
-    if (count === 1) return { kind: 'updated', order, changed: true };
-    // Ninguna fila afectada y ya tenía ese estado: no había nada que cambiar.
-    if (order.status === status) return { kind: 'updated', order, changed: false };
-    // Ninguna fila afectada por otra razón: está en un estado final.
-    return { kind: 'final', order };
   // Cierre de updateStatus.
   }
 

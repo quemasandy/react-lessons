@@ -87,5 +87,16 @@ describe.runIf(url)('PrismaOrdersRepository (PostgreSQL)', () => {
   // Cierre de la prueba.
   });
 
+  // Pedir el estado que ya tiene, mientras otra petición lo avanza, no se confunde con un rechazo por estado final.
+  it('no responde «final» cuando el pedido sigue abierto', async () => {
+    // Pedido nuevo, pendiente.
+    const order = await repository.create({ customer, total: 9 });
+    // Una petición pide «pendiente» (sin cambio) y otra lo pasa a «preparando», a la vez.
+    const [same, advance] = await Promise.all([repository.updateStatus(order.id, 'pendiente'), repository.updateStatus(order.id, 'preparando')]);
+    // Ninguna de las dos es un rechazo por estado final.
+    expect([same.kind, advance.kind]).toEqual(['updated', 'updated']);
+  // Cierre de la prueba.
+  });
+
 // Cierre del grupo.
 });
