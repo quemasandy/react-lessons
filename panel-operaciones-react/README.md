@@ -1,0 +1,27 @@
+# Panel de operaciones en vivo
+
+Un tablero interno de pedidos o entregas que se actualiza solo. El frontend en React consume una API propia en NestJS y recibe los cambios en tiempo real por WebSocket.
+
+## Qué vas a aprender
+
+- **Datos del servidor en React:** pedir, cachear e invalidar datos con TanStack Query, con estados de carga y error bien resueltos.
+- **Tablas de operaciones:** filtros, orden, paginación y búsqueda sobre muchos registros, el tipo de pantalla que más se repite en paneles internos.
+- **Tiempo real:** suscribirte a eventos por WebSocket y actualizar la caché sin recargar la página.
+- **Full stack con tu propia API:** diseñar los endpoints en NestJS pensando en lo que necesita la pantalla.
+- **TypeScript de punta a punta:** tipos compartidos entre la API y el cliente.
+
+## Stack sugerido
+
+- Frontend: React + Vite + TypeScript, TanStack Query, TanStack Table, React Router
+- Backend: NestJS + TypeScript, WebSocket Gateway (Socket.IO)
+- Base de datos: PostgreSQL (con Prisma o TypeORM)
+- Pruebas: Vitest + React Testing Library en el cliente, Jest en la API
+
+## Hitos
+
+1. API en NestJS con un CRUD de pedidos y datos de prueba.
+2. Lista de pedidos en React con TanStack Query y estados de carga y error.
+3. Tabla con filtros por estado y fecha, orden y paginación.
+4. Vista de detalle y cambio de estado de un pedido (mutación con actualización optimista).
+5. Eventos en tiempo real por WebSocket: un pedido nuevo o cambiado aparece sin recargar.
+6. Pruebas de los componentes principales y despliegue sencillo.
