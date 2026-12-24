@@ -18,6 +18,8 @@ describe('Pedidos (e2e)', () => {
   beforeEach(async () => {
     // Sin latencia simulada para que las pruebas sean rápidas.
     process.env.SIMULATED_LATENCY_MS = '0';
+    // Sin DATABASE_URL la API usa el repositorio en memoria, con datos predecibles.
+    delete process.env.DATABASE_URL;
     // Sin pedidos automáticos para que los datos sean predecibles.
     process.env.SIMULATION_INTERVAL_MS = '0';
     // Compila el módulo raíz igual que en producción.

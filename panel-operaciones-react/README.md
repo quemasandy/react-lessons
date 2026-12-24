@@ -48,7 +48,25 @@ npm ci
 npm run dev
 ```
 
+### Con PostgreSQL (opcional)
+
+Sin `DATABASE_URL`, la API guarda los pedidos en memoria y se reinician al apagarla. Para guardarlos en PostgreSQL necesitas Docker:
+
+```bash
+# Dentro de panel-operaciones-react/api: copia la configuración de ejemplo (usuario y contraseña solo locales).
+cp .env.example .env
+# Arranca PostgreSQL en un contenedor (puerto 5432).
+npm run db:up
+# Crea las tablas aplicando las migraciones de prisma/migrations.
+npm run db:migrate
+# Carga los 60 pedidos de ejemplo.
+npm run db:seed
+# Arranca la API; ahora lee y escribe en PostgreSQL.
+npm run start:dev
+```
+
+- La pantalla guarda filtros, orden, página y pedido abierto en la dirección (por ejemplo `/?status=pendiente&sortBy=total&selected=PED-1003`): puedes recargar, compartir el enlace o usar el botón Atrás.
 - Para ver el estado de error, detén la API y pulsa «Reintentar».
 - La API simula pedidos en vivo: cada 5 segundos entra uno nuevo o avanza uno abierto, y la tabla se actualiza sola. Cambia el ritmo con `SIMULATION_INTERVAL_MS=2000 npm run start:dev` o apágalo con `SIMULATION_INTERVAL_MS=0`.
 - `SIMULATED_LATENCY_MS` (300 por defecto) retrasa cada respuesta para que veas los estados de carga.
-- Comprobaciones en cada carpeta: `npm run lint`, `npm run typecheck`, `npm test` y `npm run build`. En `api`, además, `npm run test:e2e`. GitHub Actions las ejecuta en cada push que toque esta carpeta.
+- Comprobaciones en cada carpeta: `npm run lint`, `npm run typecheck`, `npm test` y `npm run build`. En `api`, además, `npm run test:e2e`; con `TEST_DATABASE_URL` apuntando a un PostgreSQL de pruebas, también corre la prueba del repositorio con base de datos. GitHub Actions las ejecuta en cada push que toque esta carpeta.
