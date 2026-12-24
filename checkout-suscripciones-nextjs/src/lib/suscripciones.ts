@@ -55,3 +55,23 @@ export async function suscripcionPorSesionDePago(idSesionPago: string) {
     return { suscripcion, cliente, plan: buscarPlan(suscripcion.planId)! };
   });
 }
+
+export async function clientePorCorreo(correo: string) {
+  return consultar((datos) => datos.clientes.find((c) => c.correo === correo) ?? null);
+}
+
+// La suscripción que importa para la cuenta: la activa o con pago fallido más
+// reciente; si no hay, la última cancelada. Las pendientes (pagos que nunca se
+// terminaron) no cuentan.
+export async function suscripcionVigenteDe(clienteId: string) {
+  return consultar((datos) => {
+    const delCliente = datos.suscripciones
+      .filter((s) => s.clienteId === clienteId && s.estado !== "pendiente")
+      .sort((a, b) => b.creadaEn.localeCompare(a.creadaEn));
+    return (
+      delCliente.find((s) => s.estado === "activa" || s.estado === "pago_fallido") ??
+      delCliente.find((s) => s.estado === "cancelada") ??
+      null
+    );
+  });
+}

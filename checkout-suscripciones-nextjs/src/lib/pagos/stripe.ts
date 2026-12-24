@@ -1,5 +1,6 @@
 import "server-only";
 import type { PlanId } from "@/data/planes";
+import type { Suscripcion } from "../db";
 import type { EventoDePago } from "./eventos";
 import { verificarFirma } from "./firma";
 import type { ProveedorDePagos } from "./proveedor";
@@ -51,6 +52,11 @@ export async function llamarStripe<T = Record<string, unknown>>(
   return json as T;
 }
 
+function idEnStripe(suscripcion: Suscripcion) {
+  if (!suscripcion.idEnProveedor) throw new Error("La suscripción aún no tiene id en Stripe.");
+  return suscripcion.idEnProveedor;
+}
+
 const aIso = (segundos?: number) => (segundos ? new Date(segundos * 1000).toISOString() : undefined);
 
 type ObjetoStripe = {
@@ -84,6 +90,30 @@ export const proveedorStripe: ProveedorDePagos = {
       },
     });
     return { id: sesion.id, url: sesion.url };
+  },
+
+  async cambiarPlan({ suscripcion, planNuevo }) {
+    const id = idEnStripe(suscripcion);
+    // Para cambiar el precio hay que decir qué ítem de la suscripción se reemplaza.
+    const actual = await llamarStripe<{ items: { data: { id: string }[] } }>(`subscriptions/${id}`, { metodo: "GET" });
+    await llamarStripe(`subscriptions/${id}`, {
+      parametros: {
+        "items[0][id]": actual.items.data[0].id,
+        "items[0][price]": precioDePlan(planNuevo.id),
+        // Cobra o abona la diferencia proporcional en la próxima factura.
+        proration_behavior: "create_prorations",
+      },
+    });
+  },
+
+  async programarCancelacion({ suscripcion, alFinalDelPeriodo }) {
+    await llamarStripe(`subscriptions/${idEnStripe(suscripcion)}`, {
+      parametros: { cancel_at_period_end: String(alFinalDelPeriodo) },
+    });
+  },
+
+  async cancelarAhora({ suscripcion }) {
+    await llamarStripe(`subscriptions/${idEnStripe(suscripcion)}`, { metodo: "DELETE" });
   },
 
   interpretarWebhook(cuerpo, cabeceras) {

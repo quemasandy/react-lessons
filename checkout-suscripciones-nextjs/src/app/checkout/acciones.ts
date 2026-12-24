@@ -4,7 +4,13 @@ import { redirect } from "next/navigation";
 import { buscarPlan } from "@/data/planes";
 import { urlDeLaApp } from "@/lib/config";
 import { obtenerProveedor } from "@/lib/pagos/proveedor";
-import { crearSuscripcionPendiente, guardarSesionDePago } from "@/lib/suscripciones";
+import { iniciarSesion } from "@/lib/sesion";
+import {
+  clientePorCorreo,
+  crearSuscripcionPendiente,
+  guardarSesionDePago,
+  suscripcionVigenteDe,
+} from "@/lib/suscripciones";
 import { erroresPorCampo, esquemaCheckout } from "@/lib/validaciones";
 
 export type EstadoCheckout = {
@@ -30,6 +36,16 @@ export async function iniciarCheckout(
     return { errores: erroresPorCampo(resultado.error), valores };
   }
 
+  // Regla de negocio: un cliente tiene un solo plan activo a la vez.
+  const existente = await clientePorCorreo(resultado.data.correo);
+  const vigente = existente ? await suscripcionVigenteDe(existente.id) : null;
+  if (vigente?.estado === "activa") {
+    return {
+      mensaje: "Ese correo ya tiene un plan activo. Entra a tu cuenta para cambiarlo.",
+      valores,
+    };
+  }
+
   const proveedor = obtenerProveedor();
   const plan = buscarPlan(resultado.data.planId)!;
   let urlDePago: string;
@@ -45,6 +61,9 @@ export async function iniciarCheckout(
       urlApp: await urlDeLaApp(),
     });
     await guardarSesionDePago(suscripcion.id, sesion.id);
+    // Las cookies solo se pueden escribir en Server Actions o Route Handlers,
+    // no mientras se renderiza una página.
+    await iniciarSesion(cliente.id);
     urlDePago = sesion.url;
   } catch (error) {
     console.error("No se pudo crear la sesión de pago", error);
