@@ -1,10 +1,17 @@
 function App() {
-  const name = "Andy"
+  const title = 'Apartamento moderno'
+  const city = 'Quito, Ecuador'
+  const price = 75
 
   return (
     <main>
       <h1>Platzi Host</h1>
-      <p>Bienvenido {name} :D !!</p>
+
+      <article>
+        <h2>{title}</h2>
+        <p>{city}</p>
+        <p>${price} por noche</p>
+      </article>
     </main>
   )
 }
