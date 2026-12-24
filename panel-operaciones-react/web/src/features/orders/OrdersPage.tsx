@@ -1,55 +1,142 @@
+// Hook de estado para los filtros de la pantalla.
+import { useState } from 'react'
 // Utilidad para mostrar la hora de la última actualización.
 import { formatTime } from '../../shared/format'
+// Hook que retrasa el texto de búsqueda.
+import { useDebouncedValue } from '../../shared/useDebouncedValue'
+// Formulario de filtros.
+import { OrdersFilters } from './OrdersFilters'
 // Tabla que solo pinta.
 import { OrdersTable } from './OrdersTable'
+// Controles de paginación.
+import { Pagination } from './Pagination'
 // Hook que lee los pedidos con TanStack Query.
 import { useOrders } from './useOrders'
+// Tipos del estado, el orden y la consulta.
+import type { OrderSortField, OrderStatus, OrdersQuery, SortDirection } from './types'
 
-// Componente contenedor: decide qué mostrar según el estado de la consulta.
+// Filas por página.
+const PAGE_SIZE = 10
+
+// Dirección con la que empieza cada columna al pulsarla por primera vez.
+const DEFAULT_DIRECTION: Record<OrderSortField, SortDirection> = {
+  // Lo más reciente primero.
+  createdAt: 'desc',
+  // Lo más caro primero.
+  total: 'desc',
+  // Alfabético de la A a la Z.
+  customer: 'asc',
+// Cierre del objeto.
+}
+
+// Componente contenedor: guarda los filtros y decide qué mostrar según el estado de la consulta.
 export function OrdersPage() {
-  // Todo el estado de la petición viene del hook; ya no hay useState ni useEffect aquí.
-  const { data: orders, isPending, isError, error, isFetching, refetch, dataUpdatedAt } = useOrders()
+  // Estado elegido en el selector; vacío es «todos».
+  const [status, setStatus] = useState<OrderStatus | ''>('')
+  // Texto tal como se escribe en el buscador.
+  const [search, setSearch] = useState('')
+  // Columna y dirección de orden, juntas porque cambian a la vez.
+  const [sort, setSort] = useState<{ sortBy: OrderSortField; sortDir: SortDirection }>({ sortBy: 'createdAt', sortDir: 'desc' })
+  // Página actual.
+  const [page, setPage] = useState(1)
+  // El buscador espera 300 ms sin teclear antes de pedir datos.
+  const debouncedSearch = useDebouncedValue(search.trim())
 
-  // `isPending`: todavía no hay datos en caché.
-  if (isPending) {
-    // Mensaje de carga que anuncian los lectores de pantalla.
-    return <p role="status" className="loading">Cargando pedidos…</p>
-  // Cierre del if.
+  // Consulta derivada del estado: se calcula en cada render, no se guarda aparte.
+  const query: OrdersQuery = {
+    // Solo envía el estado si hay uno elegido.
+    status: status || undefined,
+    // Solo envía la búsqueda si tiene texto.
+    q: debouncedSearch || undefined,
+    // Columna y dirección.
+    ...sort,
+    // Página actual.
+    page,
+    // Tamaño de página.
+    pageSize: PAGE_SIZE,
+  // Cierre de la consulta.
   }
 
-  // `isError`: la petición falló incluso después del reintento automático.
-  if (isError) {
-    // Bloque de error con opción de reintentar.
-    return (
-      // Anuncia el error de inmediato.
-      <div role="alert" className="error">
-        {/* `error` es el Error que lanzó fetchOrders. */}
-        <p>No pudimos cargar los pedidos: {error.message}</p>
-        {/* `refetch` vuelve a ejecutar la consulta. */}
-        <button type="button" onClick={() => refetch()}>Reintentar</button>
-      {/* Cierre del bloque de error. */}
-      </div>
-    // Cierre del JSX.
+  // Todo el estado de la petición viene del hook.
+  const { data, isPending, isError, error, isFetching, isPlaceholderData, refetch, dataUpdatedAt } = useOrders(query)
+
+  // Cambiar un filtro vuelve a la página 1, en el mismo evento; no hace falta un useEffect.
+  function handleStatusChange(next: OrderStatus | '') {
+    // Guarda el nuevo estado.
+    setStatus(next)
+    // Vuelve al principio.
+    setPage(1)
+  // Cierre de handleStatusChange.
+  }
+
+  // Igual para la búsqueda.
+  function handleSearchChange(next: string) {
+    // Guarda el texto.
+    setSearch(next)
+    // Vuelve al principio.
+    setPage(1)
+  // Cierre de handleSearchChange.
+  }
+
+  // Pulsar una columna: si ya era la activa invierte la dirección; si no, empieza con su dirección por defecto.
+  function handleSort(field: OrderSortField) {
+    // Actualiza a partir del valor anterior.
+    setSort((current) =>
+      // ¿Misma columna?
+      current.sortBy === field
+        // Invierte la dirección.
+        ? { sortBy: field, sortDir: current.sortDir === 'asc' ? 'desc' : 'asc' }
+        // Nueva columna con su dirección inicial.
+        : { sortBy: field, sortDir: DEFAULT_DIRECTION[field] },
+    // Cierre de setSort.
     )
-  // Cierre del if.
+    // Vuelve al principio.
+    setPage(1)
+  // Cierre de handleSort.
   }
 
-  // Aquí ya hay datos; pueden estar refrescándose en segundo plano.
+  // Los filtros se muestran siempre, también mientras carga o si hay error.
   return (
     // Fragmento: agrupa elementos sin añadir un div extra al HTML.
     <>
-      {/* Barra con la hora de los datos y el botón de actualizar. */}
-      <div className="toolbar">
-        {/* Hora en que llegaron los datos que se ven. */}
-        <span className="toolbar__info">Actualizado a las {formatTime(new Date(dataUpdatedAt).toISOString())}</span>
-        {/* `isFetching` es verdadero también en refrescos en segundo plano, cuando ya hay datos. */}
-        {isFetching && <span role="status" className="toolbar__info">Actualizando…</span>}
-        {/* Pide los datos de nuevo sin borrar la tabla mientras tanto. */}
-        <button type="button" onClick={() => refetch()} disabled={isFetching}>Actualizar</button>
-      {/* Cierre de la barra. */}
-      </div>
-      {/* La tabla recibe los pedidos de la caché. */}
-      <OrdersTable orders={orders} />
+      {/* Formulario de filtros controlado por este componente. */}
+      <OrdersFilters status={status} search={search} onStatusChange={handleStatusChange} onSearchChange={handleSearchChange} />
+      {/* Primera carga: todavía no hay datos de ninguna lista. */}
+      {isPending && <p role="status" className="loading">Cargando pedidos…</p>}
+      {/* Error tras el reintento automático. */}
+      {isError && (
+        // Anuncia el error de inmediato.
+        <div role="alert" className="error">
+          {/* `error` es el Error que lanzó fetchOrders. */}
+          <p>No pudimos cargar los pedidos: {error.message}</p>
+          {/* `refetch` vuelve a ejecutar la consulta. */}
+          <button type="button" onClick={() => refetch()}>Reintentar</button>
+        {/* Cierre del bloque de error. */}
+        </div>
+      // Cierre del bloque condicional.
+      )}
+      {/* Con datos: barra, tabla y paginación. */}
+      {data && (
+        // Contenedor que se atenúa mientras llegan los datos de otra página o filtro.
+        <div className={isPlaceholderData ? 'results is-stale' : 'results'}>
+          {/* Barra con la hora de los datos y el botón de actualizar. */}
+          <div className="toolbar">
+            {/* Hora en que llegaron los datos que se ven. */}
+            <span className="toolbar__info">Actualizado a las {formatTime(new Date(dataUpdatedAt).toISOString())}</span>
+            {/* `isFetching` es verdadero también en refrescos en segundo plano, cuando ya hay datos. */}
+            {isFetching && <span role="status" className="toolbar__info">Actualizando…</span>}
+            {/* Pide los datos de nuevo sin borrar la tabla mientras tanto. */}
+            <button type="button" onClick={() => refetch()} disabled={isFetching}>Actualizar</button>
+          {/* Cierre de la barra. */}
+          </div>
+          {/* La tabla recibe la página actual y el orden. */}
+          <OrdersTable orders={data.items} sortBy={sort.sortBy} sortDir={sort.sortDir} onSort={handleSort} />
+          {/* Paginación con los datos que devolvió la API. */}
+          <Pagination page={data.page} pageCount={data.pageCount} total={data.total} onPageChange={setPage} />
+        {/* Cierre del contenedor de resultados. */}
+        </div>
+      // Cierre del bloque condicional.
+      )}
     {/* Cierre del fragmento. */}
     </>
   // Cierre del JSX.

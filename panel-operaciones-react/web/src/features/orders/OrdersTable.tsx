@@ -2,24 +2,64 @@
 import { formatCurrency, formatTime } from '../../shared/format'
 // Componente que pinta el estado con color.
 import { StatusBadge } from './StatusBadge'
-// Tipo del pedido.
-import type { Order } from './types'
+// Tipos del pedido y del orden.
+import type { Order, OrderSortField, SortDirection } from './types'
 
-// Props de la tabla: solo recibe datos ya cargados y no sabe de dónde vienen.
+// Props de la tabla: los datos y el orden actual, más la función para pedir otro orden.
 type OrdersTableProps = {
-  // Pedidos que se van a mostrar.
+  // Pedidos de la página actual.
   orders: Order[]
+  // Columna por la que se ordena.
+  sortBy: OrderSortField
+  // Dirección del orden.
+  sortDir: SortDirection
+  // Avisa al padre de que se pulsó una columna.
+  onSort: (field: OrderSortField) => void
 // Cierre del tipo de props.
 }
 
+// Props del encabezado ordenable.
+type SortableHeaderProps = {
+  // Texto visible de la columna.
+  label: string
+  // Columna que representa.
+  field: OrderSortField
+  // Columna ordenada ahora.
+  sortBy: OrderSortField
+  // Dirección actual.
+  sortDir: SortDirection
+  // Avisa del clic.
+  onSort: (field: OrderSortField) => void
+  // Clase CSS opcional, por ejemplo para alinear números.
+  className?: string
+// Cierre del tipo de props.
+}
+
+// Encabezado con un botón que cambia el orden; es un componente pequeño porque se repite tres veces.
+function SortableHeader({ label, field, sortBy, sortDir, onSort, className }: SortableHeaderProps) {
+  // ¿Esta columna es la ordenada?
+  const isActive = sortBy === field
+  // Valor de `aria-sort` que leen los lectores de pantalla.
+  const ariaSort = isActive ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'
+  // Flecha que indica la dirección, solo en la columna activa.
+  const arrow = isActive ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ''
+  // Marcado del encabezado.
+  return (
+    // Celda de encabezado con su estado de orden.
+    <th scope="col" aria-sort={ariaSort} className={className}>
+      {/* Botón para que se pueda ordenar también con el teclado. */}
+      <button type="button" className="sort-button" onClick={() => onSort(field)}>{label}{arrow}</button>
+    {/* Cierre de la celda. */}
+    </th>
+  // Cierre del JSX.
+  )
+// Cierre de SortableHeader.
+}
+
 // Componente de presentación: recibe datos y devuelve marcado, sin pedir nada al servidor.
-export function OrdersTable({ orders }: OrdersTableProps) {
-  // Si no hay pedidos mostramos un mensaje en lugar de una tabla vacía.
-  if (orders.length === 0) {
-    // Retorno temprano con el estado vacío.
-    return <p className="empty">No hay pedidos todavía.</p>
-  // Cierre del if.
-  }
+export function OrdersTable({ orders, sortBy, sortDir, onSort }: OrdersTableProps) {
+  // Props comunes a los encabezados ordenables; el operador `...` las reparte después.
+  const sortProps = { sortBy, sortDir, onSort }
 
   // JSX: parece HTML, pero cada etiqueta se convierte en una llamada a React.
   return (
@@ -29,22 +69,32 @@ export function OrdersTable({ orders }: OrdersTableProps) {
       <thead>
         {/* Fila de títulos de columna. */}
         <tr>
-          {/* `scope="col"` ayuda a los lectores de pantalla a asociar celdas y títulos. */}
+          {/* El id no se ordena. */}
           <th scope="col">ID</th>
-          {/* Columna del cliente. */}
-          <th scope="col">Cliente</th>
-          {/* Columna del estado. */}
+          {/* Columna ordenable por cliente. */}
+          <SortableHeader label="Cliente" field="customer" {...sortProps} />
+          {/* El estado se filtra, no se ordena. */}
           <th scope="col">Estado</th>
-          {/* Columna del total, alineada a la derecha por ser un número. */}
-          <th scope="col" className="numeric">Total</th>
-          {/* Columna de la hora. */}
-          <th scope="col">Hora</th>
+          {/* Columna ordenable por total, alineada a la derecha. */}
+          <SortableHeader label="Total" field="total" className="numeric" {...sortProps} />
+          {/* Columna ordenable por hora. */}
+          <SortableHeader label="Hora" field="createdAt" {...sortProps} />
         {/* Cierre de la fila de títulos. */}
         </tr>
       {/* Cierre del encabezado. */}
       </thead>
       {/* Cuerpo de la tabla con una fila por pedido. */}
       <tbody>
+        {/* Si no hay resultados, una fila que ocupa todas las columnas. */}
+        {orders.length === 0 && (
+          // Fila del estado vacío.
+          <tr>
+            {/* `colSpan` une las cinco columnas. */}
+            <td colSpan={5} className="empty">No hay pedidos con estos filtros.</td>
+          {/* Cierre de la fila. */}
+          </tr>
+        // Cierre del bloque condicional.
+        )}
         {/* `map` transforma cada pedido en una fila; es el «for» de JSX. */}
         {orders.map((order) => (
           // `key` le dice a React qué fila es cuál cuando la lista cambie; usa un id estable, no el índice.

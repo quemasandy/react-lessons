@@ -19,7 +19,7 @@ const FAKE_CUSTOMERS = [
 ] as const;
 
 // Crea pedidos de ejemplo deterministas: siempre los mismos para la misma hora de referencia.
-export function createSeedOrders(count = 40, now = Date.now()): Order[] {
+export function createSeedOrders(count = 60, now = Date.now()): Order[] {
   // Transforma cada índice en un pedido.
   return Array.from({ length: count }, (_, index) => ({
     // Numera los pedidos desde 1001.

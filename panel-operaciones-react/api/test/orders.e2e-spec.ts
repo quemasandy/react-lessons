@@ -36,14 +36,54 @@ describe('Pedidos (e2e)', () => {
   // Cierre de afterEach.
   });
 
-  // La lista responde 200 con pedidos ordenados del más reciente al más antiguo.
-  it('GET /api/orders devuelve la lista de pedidos', async () => {
+  // Sin parámetros responde la primera página de 10, del más reciente al más antiguo.
+  it('GET /api/orders devuelve la primera página', async () => {
     // Hace la petición y espera un 200.
     const response = await request(app.getHttpServer()).get('/api/orders').expect(200);
-    // Hay 40 pedidos de ejemplo.
-    expect(response.body).toHaveLength(40);
+    // Diez elementos en la página.
+    expect(response.body.items).toHaveLength(10);
+    // Sesenta pedidos en total, seis páginas.
+    expect(response.body).toMatchObject({ total: 60, page: 1, pageSize: 10, pageCount: 6 });
     // El primero es el más reciente.
-    expect(response.body[0].id).toBe('PED-1001');
+    expect(response.body.items[0].id).toBe('PED-1001');
+  // Cierre de la prueba.
+  });
+
+  // El filtro por estado devuelve solo ese estado.
+  it('filtra por estado', async () => {
+    // Pide solo los pedidos enviados.
+    const response = await request(app.getHttpServer()).get('/api/orders?status=enviado&pageSize=100').expect(200);
+    // Uno de cada cinco pedidos está enviado.
+    expect(response.body.total).toBe(12);
+    // Todos tienen el estado pedido.
+    expect(response.body.items.every((o: { status: string }) => o.status === 'enviado')).toBe(true);
+  // Cierre de la prueba.
+  });
+
+  // La búsqueda no distingue mayúsculas.
+  it('busca por cliente', async () => {
+    // Busca «café» en minúsculas.
+    const response = await request(app.getHttpServer()).get('/api/orders?q=caf%C3%A9&pageSize=100').expect(200);
+    // Uno de cada seis pedidos es de ese cliente.
+    expect(response.body.total).toBe(10);
+  // Cierre de la prueba.
+  });
+
+  // Ordena por total de menor a mayor.
+  it('ordena por total ascendente', async () => {
+    // Pide el orden por total.
+    const response = await request(app.getHttpServer()).get('/api/orders?sortBy=total&sortDir=asc').expect(200);
+    // Extrae los totales.
+    const totals = response.body.items.map((o: { total: number }) => o.total);
+    // Comprueba que ya están ordenados.
+    expect(totals).toEqual([...totals].sort((a: number, b: number) => a - b));
+  // Cierre de la prueba.
+  });
+
+  // Un parámetro inválido responde 400 y no llega al servicio.
+  it('responde 400 con una página inválida', async () => {
+    // La página 0 no existe.
+    await request(app.getHttpServer()).get('/api/orders?page=0').expect(400);
   // Cierre de la prueba.
   });
 

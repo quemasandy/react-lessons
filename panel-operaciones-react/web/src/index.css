@@ -189,3 +189,80 @@ button:disabled {
   cursor: not-allowed;
 /* Cierre de botones desactivados. */
 }
+
+/* Fila de filtros sobre la tabla. */
+.filters {
+  /* Coloca los campos en fila. */
+  display: flex;
+  /* Espacio entre campos. */
+  gap: 1rem;
+  /* Separación con lo que sigue. */
+  margin-bottom: 1rem;
+  /* En pantallas estrechas los campos bajan de línea. */
+  flex-wrap: wrap;
+/* Cierre de los filtros. */
+}
+
+/* Cada etiqueta apila su texto y su campo. */
+.filters label {
+  /* Columna. */
+  display: flex;
+  /* Vertical. */
+  flex-direction: column;
+  /* Espacio entre texto y campo. */
+  gap: 0.25rem;
+  /* Texto de la etiqueta más pequeño. */
+  font-size: 0.85rem;
+/* Cierre de las etiquetas. */
+}
+
+/* Campos de texto y selectores. */
+.filters input,
+.filters select {
+  /* Espacio interior. */
+  padding: 0.4rem 0.6rem;
+  /* Borde suave. */
+  border: 1px solid var(--border);
+  /* Esquinas redondeadas. */
+  border-radius: 6px;
+  /* Mismo tamaño de letra que el resto. */
+  font: inherit;
+/* Cierre de los campos. */
+}
+
+/* Botón de los encabezados ordenables: parece texto, no un botón azul. */
+.sort-button {
+  /* Sin fondo. */
+  background: none;
+  /* Mismo color que el texto. */
+  color: inherit;
+  /* Sin espacio interior. */
+  padding: 0;
+  /* Mismo peso y tamaño que el encabezado. */
+  font: inherit;
+  /* Negrita como el resto de encabezados. */
+  font-weight: 600;
+/* Cierre del botón de orden. */
+}
+
+/* Resultados mientras llegan datos nuevos. */
+.results.is-stale {
+  /* Atenúa la tabla anterior. */
+  opacity: 0.6;
+  /* Transición suave. */
+  transition: opacity 0.2s;
+/* Cierre del estado atenuado. */
+}
+
+/* Paginación debajo de la tabla. */
+.pagination {
+  /* Fila. */
+  display: flex;
+  /* Centrado vertical. */
+  align-items: center;
+  /* Elementos repartidos a los extremos. */
+  justify-content: space-between;
+  /* Separación con la tabla. */
+  margin-top: 0.75rem;
+/* Cierre de la paginación. */
+}
