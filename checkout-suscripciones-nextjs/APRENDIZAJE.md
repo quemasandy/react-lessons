@@ -73,7 +73,8 @@ muestra "Confirmando tu pago…" y cambia sola cuando llega el webhook.
   suscripción cancelada. Es una función pura, probada en `tests/`.
 - **Webhooks desordenados.** Los avisos pueden llegar en otro orden del que
   ocurrieron. Cada evento trae `creadoEn` y `aplicarEvento.ts` descarta uno más
-  viejo que el último aplicado, para que un "pago fallido" atrasado no pise un
+  viejo que el último aplicado de su mismo grupo (pagos o actualizaciones), para
+  que un "pago fallido" atrasado no pise un
   pago aprobado después.
 - **Revisar y escribir en la misma transacción.** `cobrarSesionSimulada` en
   `src/lib/pagos/simulado.ts` revisa si la sesión ya se pagó y la cierra en un
