@@ -12,31 +12,41 @@ import AcercaDe from './paginas/AcercaDe'
 import LibrosInicio from './paginas/LibrosInicio'
 // Detalle de un libro.
 import LibroDetalle from './paginas/LibroDetalle'
+// Formulario de alta.
+import NuevoLibro from './paginas/NuevoLibro'
+// Loaders: cargan datos antes de pintar.
+import { cargarLibro, cargarLibros } from './loaders'
+// Actions: reciben los envíos de formularios.
+import { crearLibroAction } from './actions'
 
-// La tabla de rutas: ahora es un árbol, no una lista plana.
+// La tabla de rutas: un árbol con componentes, loaders y actions.
 export const rutas: RouteObject[] = [
   {
-    // PASO 2 · Ruta padre: su componente es el layout y sus hijas se pintan en su <Outlet />.
+    // Ruta padre: su componente es el layout y sus hijas se pintan en su <Outlet />.
     path: '/',
     // Componente que envuelve a todas las hijas.
     Component: LayoutPrincipal,
     // Rutas hijas: sus `path` son relativos al padre (sin "/" al principio).
     children: [
-      // Ruta índice: se pinta en el Outlet cuando la URL es exactamente la del padre ("/").
+      // Ruta índice: se pinta cuando la URL es exactamente "/".
       { index: true, Component: Inicio },
-      // "/acerca" = "/" del padre + "acerca".
+      // "/acerca".
       { path: 'acerca', Component: AcercaDe },
       {
-        // "/libros": otra ruta padre, anidada dentro de la principal.
+        // "/libros": ruta padre anidada.
         path: 'libros',
+        // PASO 4 · loader: se ejecuta antes de pintar LayoutLibros (y otra vez si cambia "?q=").
+        loader: cargarLibros,
         // Su layout se pinta dentro del Outlet de LayoutPrincipal.
         Component: LayoutLibros,
         // Hijas de "/libros".
         children: [
-          // Se pinta en el Outlet de LayoutLibros cuando la URL es exactamente "/libros".
+          // "/libros" exacto.
           { index: true, Component: LibrosInicio },
-          // PASO 3 · Segmento dinámico: ":libroId" acepta cualquier valor ("/libros/1", "/libros/abc"...).
-          { path: ':libroId', Component: LibroDetalle },
+          // PASO 4 · Ruta con action: <Form method="post"> dentro de NuevoLibro llama a crearLibroAction.
+          { path: 'nuevo', action: crearLibroAction, Component: NuevoLibro },
+          // "/libros/:libroId", con su propio loader. Padre e hija cargan en paralelo.
+          { path: ':libroId', loader: cargarLibro, Component: LibroDetalle },
         ],
       },
     ],

@@ -20,11 +20,11 @@ describe('Paso 2 · layouts y rutas anidadas', () => {
   })
 
   // Dos niveles de layout a la vez.
-  it('"/libros" pinta LayoutPrincipal, LayoutLibros y su ruta índice', () => {
+  it('"/libros" pinta LayoutPrincipal, LayoutLibros y su ruta índice', async () => {
     // Abre la app en "/libros".
     renderizarRuta('/libros')
-    // Cabecera del layout anidado.
-    expect(screen.getByRole('heading', { name: 'Libros' })).toBeInTheDocument()
+    // Cabecera del layout anidado (findBy espera: desde el paso 4 hay un loader antes de pintar).
+    expect(await screen.findByRole('heading', { name: 'Libros' })).toBeInTheDocument()
     // Contenido de la ruta índice dentro del Outlet de LayoutLibros.
     expect(screen.getByText(/Elige un libro/)).toBeInTheDocument()
   })

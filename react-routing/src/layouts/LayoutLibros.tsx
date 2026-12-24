@@ -1,16 +1,12 @@
-// Link para enlazar, Outlet para la ruta hija y useSearchParams para leer y escribir "?q=...".
-import { Link, Outlet, useSearchParams } from 'react-router'
-// Función que filtra los libros.
-import { listarLibros } from '../datos/libros'
+// Form envía formularios a través del router; Link enlaza; Outlet pinta la hija; useLoaderData lee el loader.
+import { Form, Link, Outlet, useLoaderData } from 'react-router'
+// Tipo del loader, para que useLoaderData sepa qué devuelve.
+import type { cargarLibros } from '../loaders'
 
 // Layout de "/libros": lista a la izquierda (con buscador) y la ruta hija al lado.
 export default function LayoutLibros() {
-  // PASO 3 · useSearchParams funciona como useState, pero el valor vive en la URL: "/libros?q=borges".
-  const [searchParams, setSearchParams] = useSearchParams()
-  // Lee el parámetro "q"; si no está en la URL, usamos cadena vacía.
-  const busqueda = searchParams.get('q') ?? ''
-  // Libros que coinciden con la búsqueda.
-  const libros = listarLibros(busqueda)
+  // PASO 4 · Los datos ya llegan cargados: el loader corrió antes de pintar, sin useEffect ni useState.
+  const { libros, busqueda } = useLoaderData<typeof cargarLibros>()
 
   // Lista + detalle.
   return (
@@ -18,25 +14,23 @@ export default function LayoutLibros() {
     <section>
       {/* Título que se mantiene mientras navegas entre las rutas hijas de /libros. */}
       <h1>Libros</h1>
-      {/* Etiqueta y campo del buscador. */}
-      <label>
-        {/* Texto de la etiqueta. */}
-        Buscar{' '}
-        {/* El valor sale de la URL; al escribir, cambiamos la URL y React vuelve a pintar. */}
-        <input
-          // Tipo de campo de búsqueda.
-          type="search"
-          // Valor actual, leído de "?q=".
-          value={busqueda}
-          // Al escribir, escribimos "?q=texto" (o lo quitamos si está vacío).
-          onChange={(evento) => {
-            // Texto que escribió el usuario.
-            const texto = evento.target.value
-            // replace: true evita llenar el historial con una entrada por cada letra.
-            setSearchParams(texto ? { q: texto } : {}, { replace: true })
-          }}
-        />
-      </label>
+      {/* Form con method="get" navega a "/libros?q=...": cambia la URL y React Router vuelve a llamar al loader. */}
+      <Form method="get" role="search">
+        {/* Etiqueta y campo del buscador. */}
+        <label>
+          {/* Texto de la etiqueta. */}
+          Buscar{' '}
+          {/* `name="q"` se convierte en "?q=" al enviar; defaultValue muestra la búsqueda actual. */}
+          <input type="search" name="q" defaultValue={busqueda} />
+        </label>{' '}
+        {/* Enviar el formulario dispara la navegación. */}
+        <button type="submit">Buscar</button>
+      </Form>
+      {/* Enlace a la ruta del formulario de alta. */}
+      <p>
+        {/* "/libros/nuevo" gana a "/libros/:libroId" porque un segmento fijo es más específico. */}
+        <Link to="/libros/nuevo">+ Añadir libro</Link>
+      </p>
       {/* Lista de resultados. */}
       <ul>
         {/* Un elemento por libro; `key` ayuda a React a identificar cada fila. */}
@@ -44,7 +38,7 @@ export default function LayoutLibros() {
           // Fila de la lista.
           <li key={libro.id}>
             {/* Enlace con parámetro dinámico; conservamos "?q=" para no perder la búsqueda. */}
-            <Link to={{ pathname: `/libros/${libro.id}`, search: searchParams.toString() }}>
+            <Link to={{ pathname: `/libros/${libro.id}`, search: busqueda ? `?q=${encodeURIComponent(busqueda)}` : '' }}>
               {/* Título del libro. */}
               {libro.titulo}
             </Link>
@@ -53,7 +47,7 @@ export default function LayoutLibros() {
       </ul>
       {/* Aviso cuando la búsqueda no encuentra nada. */}
       {libros.length === 0 && <p>Ningún libro coincide con «{busqueda}».</p>}
-      {/* Aquí se pinta la ruta índice o el detalle del libro. */}
+      {/* Aquí se pinta la ruta índice, el detalle o el formulario de alta. */}
       <Outlet />
     </section>
   )

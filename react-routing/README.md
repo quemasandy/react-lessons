@@ -60,3 +60,20 @@ Vite + React + TypeScript, con Vitest y Testing Library para probar las rutas. T
 - La lista vive en el layout y el detalle en su Outlet: al cambiar de libro, la lista se queda y solo cambia la ficha. Es el patrón "maestro-detalle".
 
 **Pruébalo:** busca «borges», abre *Ficciones* y copia la URL en otra pestaña: llegas a la misma pantalla con el mismo filtro. Eso no pasaría si la búsqueda estuviera en un `useState`. Prueba también `/libros/99`: por ahora solo sale un texto; en el paso 5 será un 404 de verdad.
+
+## Paso 4 · Loaders y actions (el *data router*)
+
+**Qué aprendes:** que en modo datos la ruta no solo dice *qué pintar*, también *qué datos cargar* (`loader`) y *qué hacer con un formulario* (`action`). Se acabó el `useEffect` + `useState` + "cargando" a mano en cada página.
+
+- `src/datos/libros.ts` es una API falsa con un retraso de 400 ms, para que se note la carga.
+- **Loader** (`src/loaders.ts`): una función que React Router llama **antes** de pintar la ruta. `cargarLibros` lee `?q=` de `url.searchParams`; `cargarLibro` recibe `params.libroId`. El componente lee el resultado con `useLoaderData<typeof cargarLibros>()` y ya viene tipado.
+- Al ir a `/libros/2`, el loader de `/libros` y el de `:libroId` corren **en paralelo**, y la página se pinta cuando ambos terminan.
+- **`<Form method="get">`** (buscador en `LayoutLibros`) navega a `/libros?q=...`: cambia la URL y vuelve a llamar al loader. Es un formulario HTML normal, pero sin recargar.
+- **Action** (`src/actions.ts`): recibe los envíos de `<Form method="post">` de su ruta, como un endpoint POST. `crearLibroAction` lee `request.formData()`, valida y:
+  - si hay errores, los **devuelve**; `NuevoLibro` los lee con `useActionData()` y no se navega;
+  - si todo va bien, guarda y **devuelve `redirect('/libros/5')`**.
+- Después de cualquier action, React Router **vuelve a ejecutar los loaders** de la página. Por eso el libro nuevo aparece solo en la lista, sin tocar ningún estado.
+- `useNavigation().state` (`"idle"`, `"loading"`, `"submitting"`) permite mostrar «Cargando…» en `LayoutPrincipal` y «Guardando…» en el botón.
+- `/libros/nuevo` gana a `/libros/:libroId` aunque ambos coincidan: React Router prefiere el segmento fijo, que es más específico. El orden en la lista no importa.
+
+**Pruébalo:** abre la pestaña *Red* y verás que no hay peticiones al servidor de Vite (la API es local), pero sí el «Cargando…» de 400 ms. Añade un libro sin título para ver el error; luego rellénalo bien y mira cómo te lleva a su ficha y aparece en la lista. Recarga la página: el libro desaparece, porque la "base de datos" vive en memoria.

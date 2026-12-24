@@ -10,11 +10,11 @@ import { renderizarRuta } from './renderizarRuta'
 // Pruebas del paso 3: parámetros dinámicos y search params.
 describe('Paso 3 · parámetros dinámicos y search params', () => {
   // ":libroId" se lee con useParams.
-  it('"/libros/2" muestra el libro con id 2', () => {
+  it('"/libros/2" muestra el libro con id 2', async () => {
     // Abre la app directamente en el detalle.
     renderizarRuta('/libros/2')
-    // Se ve el título del libro 2.
-    expect(screen.getByRole('heading', { name: 'Rayuela' })).toBeInTheDocument()
+    // Se ve el título del libro 2 (findBy espera al loader del paso 4).
+    expect(await screen.findByRole('heading', { name: 'Rayuela' })).toBeInTheDocument()
   })
 
   // Pulsar un libro de la lista lleva a su URL.
@@ -22,24 +22,28 @@ describe('Paso 3 · parámetros dinámicos y search params', () => {
     // Abre la lista.
     const router = renderizarRuta('/libros')
     // Pulsa un libro.
-    await userEvent.click(screen.getByRole('link', { name: 'Ficciones' }))
+    await userEvent.click(await screen.findByRole('link', { name: 'Ficciones' }))
     // La URL incluye su id.
     expect(router.state.location.pathname).toBe('/libros/4')
   })
 
-  // La búsqueda vive en la URL.
-  it('"?q=" filtra la lista y se puede escribir desde el buscador', async () => {
+  // La búsqueda vive en la URL (desde el paso 4 la escribe un <Form method="get">; ver paso4.test).
+  it('"?q=" en la URL filtra la lista', async () => {
     // Abre la lista ya filtrada por URL.
-    const router = renderizarRuta('/libros?q=cortázar')
+    renderizarRuta('/libros?q=cortázar')
     // Solo queda Rayuela.
-    expect(screen.getAllByRole('listitem')).toHaveLength(1)
-    // Borra la búsqueda y escribe otra.
-    await userEvent.clear(screen.getByRole('searchbox'))
-    // Escribe "borges".
-    await userEvent.type(screen.getByRole('searchbox'), 'borges')
-    // La URL refleja lo escrito.
+    expect(await screen.findAllByRole('listitem')).toHaveLength(1)
+    // Y es la de Cortázar.
+    expect(screen.getByRole('link', { name: 'Rayuela' })).toBeInTheDocument()
+  })
+
+  // El enlace a un libro conserva la búsqueda.
+  it('abrir un libro conserva "?q=" en la URL', async () => {
+    // Abre la lista filtrada.
+    const router = renderizarRuta('/libros?q=borges')
+    // Pulsa el resultado.
+    await userEvent.click(await screen.findByRole('link', { name: 'Ficciones' }))
+    // El parámetro sigue ahí.
     expect(router.state.location.search).toBe('?q=borges')
-    // Y la lista muestra a Borges.
-    expect(screen.getByRole('link', { name: 'Ficciones' })).toBeInTheDocument()
   })
 })

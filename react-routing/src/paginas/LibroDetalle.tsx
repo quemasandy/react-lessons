@@ -1,14 +1,12 @@
-// useParams lee los segmentos dinámicos de la URL, como ":libroId".
-import { useParams } from 'react-router'
-// Función que busca un libro por id.
-import { obtenerLibro } from '../datos/libros'
+// useLoaderData lee lo que devolvió el loader de esta ruta.
+import { useLoaderData } from 'react-router'
+// Tipo del loader, para que useLoaderData sepa qué devuelve.
+import type { cargarLibro } from '../loaders'
 
 // Detalle de un libro: se pinta en "/libros/:libroId".
 export default function LibroDetalle() {
-  // PASO 3 · Para "/libros/2", useParams() devuelve { libroId: '2' } (siempre texto).
-  const { libroId } = useParams()
-  // Buscamos el libro con ese id.
-  const libro = obtenerLibro(libroId ?? '')
+  // PASO 4 · Ya no buscamos el libro aquí: el loader lo hizo con params.libroId antes de pintar.
+  const { libro, libroId } = useLoaderData<typeof cargarLibro>()
 
   // Si el id no existe, lo decimos (en el paso 5 esto pasa a ser un error 404 de verdad).
   if (!libro) return <p>No hay ningún libro con id «{libroId}».</p>
