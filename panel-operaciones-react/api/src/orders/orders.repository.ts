@@ -30,6 +30,15 @@ export class OrdersRepository {
   // Cierre de findById.
   }
 
+  // Calcula el siguiente id a partir del número más alto que existe.
+  nextId(): string {
+    // Extrae el número de cada id «PED-1234».
+    const numbers = [...this.orders.keys()].map((id) => Number(id.replace('PED-', '')));
+    // El siguiente es el máximo más uno; 1001 si no hay ninguno.
+    return `PED-${Math.max(1000, ...numbers) + 1}`;
+  // Cierre de nextId.
+  }
+
   // Guarda un pedido nuevo o reemplaza uno existente con el mismo id.
   save(order: Order): Order {
     // Escribe en el Map.

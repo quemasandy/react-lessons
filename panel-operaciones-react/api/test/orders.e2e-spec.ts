@@ -18,6 +18,8 @@ describe('Pedidos (e2e)', () => {
   beforeEach(async () => {
     // Sin latencia simulada para que las pruebas sean rápidas.
     process.env.SIMULATED_LATENCY_MS = '0';
+    // Sin pedidos automáticos para que los datos sean predecibles.
+    process.env.SIMULATION_INTERVAL_MS = '0';
     // Compila el módulo raíz igual que en producción.
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     // Crea la aplicación HTTP.

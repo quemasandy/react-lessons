@@ -49,4 +49,6 @@ npm run dev
 ```
 
 - Para ver el estado de error, detén la API y pulsa «Reintentar».
+- La API simula pedidos en vivo: cada 5 segundos entra uno nuevo o avanza uno abierto, y la tabla se actualiza sola. Cambia el ritmo con `SIMULATION_INTERVAL_MS=2000 npm run start:dev` o apágalo con `SIMULATION_INTERVAL_MS=0`.
+- `SIMULATED_LATENCY_MS` (300 por defecto) retrasa cada respuesta para que veas los estados de carga.
 - Comprobaciones en cada carpeta: `npm run lint`, `npm run typecheck` y `npm run build`. En `api`, además, `npm test` y `npm run test:e2e`.
