@@ -77,3 +77,17 @@ Vite + React + TypeScript, con Vitest y Testing Library para probar las rutas. T
 - `/libros/nuevo` gana a `/libros/:libroId` aunque ambos coincidan: React Router prefiere el segmento fijo, que es más específico. El orden en la lista no importa.
 
 **Pruébalo:** abre la pestaña *Red* y verás que no hay peticiones al servidor de Vite (la API es local), pero sí el «Cargando…» de 400 ms. Añade un libro sin título para ver el error; luego rellénalo bien y mira cómo te lleva a su ficha y aparece en la lista. Recarga la página: el libro desaparece, porque la "base de datos" vive en memoria.
+
+## Paso 5 · Manejo de errores y página 404
+
+**Qué aprendes:** que en un data router los errores también se enrutan. Si un loader, una action o un componente **lanza** (`throw`), React Router deja de pintar esa ruta y pinta el `ErrorBoundary` **más cercano** hacia arriba en el árbol.
+
+- `cargarLibro` (en `src/loaders.ts`) ahora hace `throw data('No hay ningún libro…', { status: 404 })` si el id no existe. Así `LibroDetalle` ya no tiene que comprobar `null`: si se pinta, el libro existe.
+- `ErrorLibro` es el `ErrorBoundary` de `:libroId`. Como está en la ruta hija, el error se pinta en el Outlet de `LayoutLibros` y **la lista sigue visible**.
+- `PaginaError` usa `useRouteError()` para leer lo lanzado e `isRouteErrorResponse(error)` para distinguir:
+  - una respuesta con estado (`throw data(..., { status: 404 })`) → muestra `404` y el mensaje;
+  - un `Error` normal (un bug, la red caída) → «Algo salió mal» y su `message`.
+- En `src/rutas.tsx` hay una **ruta sin `path`** que solo tiene `ErrorBoundary` y `children`. Agrupa todas las páginas para que sus errores se pinten *dentro* del layout, con el menú. El `ErrorBoundary` de la raíz queda como último recurso si falla el propio layout.
+- `{ path: '*' }` es el **comodín**: coincide con cualquier URL que no coincida con otra ruta y pinta `NoEncontrada`.
+
+**Pruébalo:** abre `/libros/99` (el 404 aparece en el hueco del detalle y la lista se queda), luego `/esto-no-existe` y `/error-de-prueba` (tienes los enlaces en *Acerca de*). Borra `ErrorBoundary: ErrorLibro` de la ruta `:libroId` y vuelve a `/libros/99`: el error "sube" a la ruta sin path y ahora ocupa toda la página, lista incluida.

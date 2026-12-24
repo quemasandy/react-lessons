@@ -5,11 +5,8 @@ import type { cargarLibro } from '../loaders'
 
 // Detalle de un libro: se pinta en "/libros/:libroId".
 export default function LibroDetalle() {
-  // PASO 4 · Ya no buscamos el libro aquí: el loader lo hizo con params.libroId antes de pintar.
-  const { libro, libroId } = useLoaderData<typeof cargarLibro>()
-
-  // Si el id no existe, lo decimos (en el paso 5 esto pasa a ser un error 404 de verdad).
-  if (!libro) return <p>No hay ningún libro con id «{libroId}».</p>
+  // El loader ya buscó el libro. Desde el paso 5, si no existe ni siquiera llegamos aquí: se pinta ErrorLibro.
+  const { libro } = useLoaderData<typeof cargarLibro>()
 
   // Ficha del libro.
   return (

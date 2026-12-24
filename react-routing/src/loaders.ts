@@ -1,5 +1,5 @@
-// Tipo de los argumentos que React Router pasa a cada loader.
-import type { LoaderFunctionArgs } from 'react-router'
+// data crea una respuesta con estado HTTP; LoaderFunctionArgs tipa los argumentos de cada loader.
+import { data, type LoaderFunctionArgs } from 'react-router'
 // Funciones de la "API" de libros.
 import { listarLibros, obtenerLibro } from './datos/libros'
 
@@ -20,6 +20,14 @@ export async function cargarLibros({ url }: LoaderFunctionArgs) {
 export async function cargarLibro({ params }: LoaderFunctionArgs) {
   // params.libroId es "2" en "/libros/2".
   const libro = await obtenerLibro(params.libroId ?? '')
-  // Devolvemos el libro, o null si no existe (el paso 5 lo convierte en un 404).
-  return { libro: libro ?? null, libroId: params.libroId }
+  // PASO 5 · Si no existe, LANZAMOS (throw) un 404: React Router deja de pintar la ruta y busca un ErrorBoundary.
+  if (!libro) throw data(`No hay ningún libro con id «${params.libroId}».`, { status: 404 })
+  // Si existe, lo devolvemos; el componente ya no tiene que comprobar si es null.
+  return { libro }
+}
+
+// PASO 5 · Loader que falla a propósito con un error inesperado, para ver el ErrorBoundary general.
+export async function cargarErrorDePrueba(): Promise<never> {
+  // Un Error normal (no un 404): simula un fallo de red o un bug.
+  throw new Error('La API de prueba se cayó. Este error es intencionado.')
 }
