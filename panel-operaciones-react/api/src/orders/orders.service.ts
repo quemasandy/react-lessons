@@ -1,7 +1,7 @@
 // Decorador de proveedor y excepciones HTTP 409 y 404 de Nest.
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-// Estados finales y tipos del pedido y de la página.
-import { FINAL_STATUSES, type Order, type OrderStatus, type Page } from './order.js';
+// Tipos del pedido, su estado y la página.
+import type { Order, OrderStatus, Page } from './order.js';
 // Bus de eventos; importación de valor porque se inyecta.
 import { OrdersEvents } from './orders.events.js';
 // Contrato del repositorio; importación de valor porque Nest lo usa como token de inyección.
@@ -52,30 +52,24 @@ export class OrdersService {
   // Cierre de findOne.
   }
 
-  // Cambia el estado de un pedido respetando la regla de estados finales.
+  // Cambia el estado de un pedido; la regla de estados finales la aplica el repositorio de forma atómica.
   async updateStatus(id: string, status: OrderStatus): Promise<Order> {
     // Simula la latencia de la red.
     await simulateLatency();
-    // Busca el pedido.
-    const order = await this.repository.findById(id);
+    // Comprobar y escribir en una sola operación evita que dos peticiones simultáneas se pisen.
+    const result = await this.repository.updateStatus(id, status);
     // 404 si no existe.
-    if (!order) throw new NotFoundException(`No existe el pedido ${id}`);
+    if (result.kind === 'not_found') throw new NotFoundException(`No existe el pedido ${id}`);
     // Un pedido entregado o cancelado no puede pasar a otro estado: 409 Conflict.
-    if (FINAL_STATUSES.includes(order.status) && order.status !== status) {
+    if (result.kind === 'final') {
       // El mensaje llega al cliente en el campo `message` del cuerpo de error.
-      throw new ConflictException(`El pedido ${id} ya está ${order.status} y no se puede cambiar`);
+      throw new ConflictException(`El pedido ${id} ya está ${result.order.status} y no se puede cambiar`);
     // Cierre del if.
     }
-    // Si el estado no cambia, no hay nada que guardar ni avisar.
-    if (order.status === status) return order;
-    // Guarda el estado nuevo.
-    const updated = await this.repository.updateStatus(id, status);
-    // Pudo borrarse entre la lectura y la escritura.
-    if (!updated) throw new NotFoundException(`No existe el pedido ${id}`);
-    // Avisa del cambio; el gateway lo reenviará a los navegadores.
-    this.events.publish({ type: 'order.updated', order: updated });
-    // Devuelve el pedido actualizado.
-    return updated;
+    // Solo se avisa si de verdad cambió algo.
+    if (result.changed) this.events.publish({ type: 'order.updated', order: result.order });
+    // Devuelve el pedido como quedó.
+    return result.order;
   // Cierre de updateStatus.
   }
 
