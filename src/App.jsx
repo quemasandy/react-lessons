@@ -1,19 +1,13 @@
-function App() {
-  const title = 'Apartamento moderno'
-  const city = 'Quito, Ecuador'
-  const price = 75
+import PropertyCard from './components/PropertyCard';
 
+function App() {
   return (
     <main>
       <h1>Platzi Host</h1>
-
-      <article>
-        <h2>{title}</h2>
-        <p>{city}</p>
-        <p>${price} por noche</p>
-      </article>
+      <PropertyCard />
+      <PropertyCard />
     </main>
-  )
+  );
 }
 
-export default App
+export default App;
