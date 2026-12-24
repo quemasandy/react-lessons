@@ -33,5 +33,14 @@ describe('InMemoryOrdersRepository', () => {
     expect(order).toMatchObject({ id: 'PED-1061', status: 'pendiente' });
   // Cierre de la prueba.
   });
+  // Un pedido entregado no se reabre.
+  it('updateStatus no cambia un pedido en estado final', async () => {
+    // PED-1004 empieza entregado en los datos de ejemplo.
+    const result = await new InMemoryOrdersRepository().updateStatus('PED-1004', 'pendiente');
+    // Devuelve «final» con el estado intacto.
+    expect(result).toMatchObject({ kind: 'final', order: { status: 'entregado' } });
+  // Cierre de la prueba.
+  });
+
 // Cierre del grupo.
 });

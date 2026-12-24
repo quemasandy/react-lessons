@@ -7,7 +7,7 @@ import { PrismaClient, type Order as OrderRow, type Prisma } from '../generated/
 // Estados finales y tipos de la API.
 import { FINAL_STATUSES, type Order, type OrderStatus, type Page } from './order.js';
 // Contrato que se implementa y tipo de los datos nuevos.
-import { OrdersRepository, type NewOrder } from './orders.repository.js';
+import { OrdersRepository, type NewOrder, type UpdateStatusResult } from './orders.repository.js';
 // Tipo de los parámetros de la lista.
 import type { ListOrdersQuery } from './orders.schemas.js';
 
@@ -62,8 +62,8 @@ export class PrismaOrdersRepository extends OrdersRepository implements OnModule
 
   // Página de pedidos: WHERE, ORDER BY, OFFSET y LIMIT en una sola ida a la base, más un COUNT.
   async findPage(query: ListOrdersQuery): Promise<Page<Order>> {
-    // Número de pedido si la búsqueda es «PED-1001» o «1001».
-    const searchNumber = query.q ? Number(query.q.replace(/^PED-/i, '')) : NaN;
+    // Números de los pedidos cuyo id «PED-1234» contiene el texto buscado, igual que la versión en memoria.
+    const idMatches = query.q ? await this.findNumbersByIdText(query.q) : [];
     // Condiciones del WHERE, tipadas por Prisma.
     const where: Prisma.OrderWhereInput = {
       // Filtro por estado si viene.
@@ -74,8 +74,8 @@ export class PrismaOrdersRepository extends OrdersRepository implements OnModule
         OR: [
           // ILIKE '%texto%' en PostgreSQL.
           { customer: { contains: query.q, mode: 'insensitive' } },
-          // Número exacto, solo si la búsqueda es un número entero.
-          ...(Number.isInteger(searchNumber) ? [{ number: searchNumber }] : []),
+          // Pedidos cuyo id contiene el texto.
+          { number: { in: idMatches } },
         // Cierre del OR.
         ],
       // Cierre de la búsqueda.
@@ -117,6 +117,17 @@ export class PrismaOrdersRepository extends OrdersRepository implements OnModule
   // Cierre de findPage.
   }
 
+  // Busca por texto dentro del id. El id no es una columna (se arma con el número), así que se usa SQL a mano.
+  private async findNumbersByIdText(text: string): Promise<number[]> {
+    // Escapa los comodines de LIKE (%, _ y \) para que se busquen como caracteres normales.
+    const pattern = `%${text.replace(/[\\%_]/g, '\\$&')}%`;
+    // `$queryRaw` con plantilla etiquetada envía `pattern` como parámetro ($1), nunca pegado al SQL: no hay inyección.
+    const rows = await this.prisma.$queryRaw<{ number: number }[]>`SELECT number FROM orders WHERE ('PED-' || number) ILIKE ${pattern}`;
+    // Solo los números.
+    return rows.map((row) => row.number);
+  // Cierre de findNumbersByIdText.
+  }
+
   // Un pedido por id.
   async findById(id: string): Promise<Order | undefined> {
     // Traduce el id a número.
@@ -139,18 +150,32 @@ export class PrismaOrdersRepository extends OrdersRepository implements OnModule
   // Cierre de findOpen.
   }
 
-  // Cambia el estado con un UPDATE.
-  async updateStatus(id: string, status: OrderStatus): Promise<Order | undefined> {
+  // Cambia el estado con un UPDATE condicional: la regla de estados finales va en el WHERE.
+  // Si dos peticiones llegan a la vez, PostgreSQL bloquea la fila y vuelve a evaluar el WHERE para la segunda,
+  // así que nunca se reabre un pedido que la primera acaba de entregar.
+  async updateStatus(id: string, status: OrderStatus): Promise<UpdateStatusResult> {
     // Traduce el id a número.
     const number = toNumber(id);
     // Un id con otra forma no existe.
-    if (number === null) return undefined;
-    // `updateMany` no lanza error si no hay fila: devuelve cuántas cambió.
-    const { count } = await this.prisma.order.updateMany({ where: { number }, data: { status } });
-    // Sin filas afectadas, el pedido no existe.
-    if (count === 0) return undefined;
-    // Lee el pedido actualizado.
-    return this.findById(id);
+    if (number === null) return { kind: 'not_found' };
+    // UPDATE orders SET status = $1 WHERE number = $2 AND status NOT IN ('entregado', 'cancelado', $1).
+    const { count } = await this.prisma.order.updateMany({
+      // Solo pedidos que no están en un estado final ni ya tienen el estado pedido.
+      where: { number, status: { notIn: [...FINAL_STATUSES, status] } },
+      // Estado nuevo.
+      data: { status },
+    // Cierre de updateMany.
+    });
+    // Lee cómo quedó el pedido.
+    const order = await this.findById(id);
+    // Sin fila, no existe.
+    if (!order) return { kind: 'not_found' };
+    // Una fila afectada: se aplicó el cambio.
+    if (count === 1) return { kind: 'updated', order, changed: true };
+    // Ninguna fila afectada y ya tenía ese estado: no había nada que cambiar.
+    if (order.status === status) return { kind: 'updated', order, changed: false };
+    // Ninguna fila afectada por otra razón: está en un estado final.
+    return { kind: 'final', order };
   // Cierre de updateStatus.
   }
 

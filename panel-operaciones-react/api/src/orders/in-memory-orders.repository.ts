@@ -1,7 +1,7 @@
 // Estados finales y tipos.
 import { FINAL_STATUSES, type Order, type OrderStatus, type Page } from './order.js';
 // Contrato que se implementa y tipo de los datos nuevos.
-import { OrdersRepository, type NewOrder } from './orders.repository.js';
+import { OrdersRepository, type NewOrder, type UpdateStatusResult } from './orders.repository.js';
 // Tipo de los parámetros de la lista.
 import type { ListOrdersQuery } from './orders.schemas.js';
 // Datos iniciales falsos.
@@ -79,18 +79,22 @@ export class InMemoryOrdersRepository extends OrdersRepository {
   // Cierre de findOpen.
   }
 
-  // Reemplaza el pedido por una copia con el estado nuevo.
-  async updateStatus(id: string, status: OrderStatus): Promise<Order | undefined> {
+  // Comprueba y escribe sin ningún `await` en medio: en JavaScript nada puede intercalarse entre las dos cosas.
+  async updateStatus(id: string, status: OrderStatus): Promise<UpdateStatusResult> {
     // Busca el pedido actual.
     const current = this.orders.get(id);
     // Si no existe, no hay nada que actualizar.
-    if (!current) return undefined;
+    if (!current) return { kind: 'not_found' };
+    // Mismo estado: nada que cambiar.
+    if (current.status === status) return { kind: 'updated', order: current, changed: false };
+    // Un pedido final no cambia.
+    if (FINAL_STATUSES.includes(current.status)) return { kind: 'final', order: current };
     // Copia con el estado nuevo; el objeto anterior no se modifica.
     const updated = { ...current, status };
     // Guarda la copia.
     this.orders.set(id, updated);
     // Devuelve lo guardado.
-    return updated;
+    return { kind: 'updated', order: updated, changed: true };
   // Cierre de updateStatus.
   }
 
