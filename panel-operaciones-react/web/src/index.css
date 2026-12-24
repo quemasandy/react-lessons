@@ -423,3 +423,35 @@ button:disabled {
   font-size: 0.85rem;
 /* Cierre de los avisos. */
 }
+
+/* Indicador de conexión en vivo. */
+.live {
+  /* Gris cuando no hay conexión. */
+  color: #9aa5b1;
+  /* Texto pequeño. */
+  font-size: 0.85rem;
+/* Cierre del indicador. */
+}
+
+/* Con conexión, verde. */
+.live--on {
+  /* Verde. */
+  color: #1b7a43;
+/* Cierre del estado conectado. */
+}
+
+/* Fila que acaba de llegar o cambiar: destello amarillo que se desvanece. */
+.orders-table tr.is-recent {
+  /* Animación definida abajo. */
+  animation: flash 3s ease-out;
+/* Cierre de la fila reciente. */
+}
+
+/* Fotogramas del destello. */
+@keyframes flash {
+  /* Empieza amarilla. */
+  from { background: #fff3c4; }
+  /* Termina sin color. */
+  to { background: transparent; }
+/* Cierre de los fotogramas. */
+}

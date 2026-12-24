@@ -14,6 +14,8 @@ import { OrdersTable } from './OrdersTable'
 import { Pagination } from './Pagination'
 // Hook que lee los pedidos con TanStack Query.
 import { useOrders } from './useOrders'
+// Hook que escucha los pedidos en tiempo real.
+import { useOrdersRealtime } from './useOrdersRealtime'
 // Tipos del estado, el orden y la consulta.
 import type { OrderSortField, OrderStatus, OrdersQuery, SortDirection } from './types'
 
@@ -60,6 +62,9 @@ export function OrdersPage() {
     pageSize: PAGE_SIZE,
   // Cierre de la consulta.
   }
+
+  // Conexión en vivo: mantiene la caché al día y dice qué filas resaltar.
+  const { connected, recentIds } = useOrdersRealtime()
 
   // Todo el estado de la petición viene del hook.
   const { data, isPending, isError, error, isFetching, isPlaceholderData, refetch, dataUpdatedAt } = useOrders(query)
@@ -127,6 +132,8 @@ export function OrdersPage() {
           <div className={isPlaceholderData ? 'results is-stale' : 'results'}>
             {/* Barra con la hora de los datos y el botón de actualizar. */}
             <div className="toolbar">
+              {/* Indicador de la conexión en tiempo real. */}
+              <span className={connected ? 'live live--on' : 'live'}>{connected ? '● En vivo' : '○ Sin conexión en vivo'}</span>
               {/* Hora en que llegaron los datos que se ven. */}
               <span className="toolbar__info">Actualizado a las {formatTime(new Date(dataUpdatedAt).toISOString())}</span>
               {/* `isFetching` es verdadero también en refrescos en segundo plano, cuando ya hay datos. */}
@@ -149,6 +156,8 @@ export function OrdersPage() {
               selectedId={selectedId}
               // Abre el detalle.
               onSelect={setSelectedId}
+              // Filas que acaban de llegar o cambiar.
+              highlightIds={recentIds}
             // Cierre de las props de la tabla.
             />
             {/* Paginación con los datos que devolvió la API. */}

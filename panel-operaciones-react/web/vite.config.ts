@@ -13,6 +13,8 @@ export default defineConfig({
     proxy: {
       // Todo lo que empiece por /api va a la API local.
       '/api': 'http://localhost:3000',
+      // Socket.IO usa la ruta /socket.io; `ws: true` permite reenviar también la conexión WebSocket.
+      '/socket.io': { target: 'http://localhost:3000', ws: true },
     // Cierre del proxy.
     },
   // Cierre de server.

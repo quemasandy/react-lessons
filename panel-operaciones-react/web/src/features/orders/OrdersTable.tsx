@@ -19,6 +19,8 @@ type OrdersTableProps = {
   selectedId: string | null
   // Avisa al padre de que se eligió un pedido.
   onSelect: (id: string) => void
+  // Ids de filas que se resaltan por un cambio reciente.
+  highlightIds: string[]
 // Cierre del tipo de props.
 }
 
@@ -60,8 +62,17 @@ function SortableHeader({ label, field, sortBy, sortDir, onSort, className }: So
 // Cierre de SortableHeader.
 }
 
+// Calcula las clases CSS de una fila; devuelve undefined si no lleva ninguna.
+function rowClassName(id: string, selectedId: string | null, highlightIds: string[]): string | undefined {
+  // Lista de clases que aplican.
+  const classes = [id === selectedId && 'is-selected', highlightIds.includes(id) && 'is-recent'].filter(Boolean)
+  // Las une con espacios o no pone atributo.
+  return classes.length > 0 ? classes.join(' ') : undefined
+// Cierre de rowClassName.
+}
+
 // Componente de presentación: recibe datos y devuelve marcado, sin pedir nada al servidor.
-export function OrdersTable({ orders, sortBy, sortDir, onSort, selectedId, onSelect }: OrdersTableProps) {
+export function OrdersTable({ orders, sortBy, sortDir, onSort, selectedId, onSelect, highlightIds }: OrdersTableProps) {
   // Props comunes a los encabezados ordenables; el operador `...` las reparte después.
   const sortProps = { sortBy, sortDir, onSort }
 
@@ -102,8 +113,8 @@ export function OrdersTable({ orders, sortBy, sortDir, onSort, selectedId, onSel
         {/* `map` transforma cada pedido en una fila; es el «for» de JSX. */}
         {orders.map((order) => (
           // `key` le dice a React qué fila es cuál cuando la lista cambie; usa un id estable, no el índice.
-          // La fila abierta en el detalle se resalta con una clase; `aria-current` lo anuncia.
-          <tr key={order.id} className={order.id === selectedId ? 'is-selected' : undefined} aria-current={order.id === selectedId ? 'true' : undefined}>
+          // Clases según si la fila está abierta en el detalle o acaba de cambiar; `aria-current` anuncia la abierta.
+          <tr key={order.id} className={rowClassName(order.id, selectedId, highlightIds)} aria-current={order.id === selectedId ? 'true' : undefined}>
             {/* El id es un botón que abre el detalle; así funciona también con el teclado. */}
             <td><button type="button" className="link-button" onClick={() => onSelect(order.id)}>{order.id}</button></td>
             {/* Nombre del cliente. */}

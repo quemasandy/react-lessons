@@ -4,6 +4,8 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { FINAL_STATUSES, type Order, type OrderStatus, type Page } from './order.js';
 // Repositorio que se inyecta; importación de valor, no `import type`, porque Nest lo lee en tiempo de ejecución.
 import { OrdersRepository } from './orders.repository.js';
+// Bus de eventos; importación de valor porque se inyecta.
+import { OrdersEvents } from './orders.events.js';
 // Tipo de los parámetros de la lista ya validados.
 import type { ListOrdersQuery } from './orders.schemas.js';
 
@@ -30,8 +32,14 @@ function compareBy(field: ListOrdersQuery['sortBy'], a: Order, b: Order): number
 // Servicio: reglas de negocio de pedidos, sin saber nada de HTTP.
 @Injectable()
 export class OrdersService {
-  // Nest crea el repositorio y lo pasa al constructor.
-  constructor(private readonly repository: OrdersRepository) {}
+  // Nest crea el repositorio y el bus de eventos y los pasa al constructor.
+  constructor(
+    // Acceso a los datos.
+    private readonly repository: OrdersRepository,
+    // Canal donde se avisan los cambios.
+    private readonly events: OrdersEvents,
+  // Cierre del constructor.
+  ) {}
 
   // Lista pedidos con filtros, orden y paginación.
   async findPage(query: ListOrdersQuery): Promise<Page<Order>> {
@@ -105,9 +113,40 @@ export class OrdersService {
       throw new ConflictException(`El pedido ${id} ya está ${order.status} y no se puede cambiar`);
     // Cierre del if.
     }
+    // Si el estado no cambia, no hay nada que guardar ni avisar.
+    if (order.status === status) return order;
     // Guarda una copia con el estado nuevo; no se modifica el objeto original.
-    return this.repository.save({ ...order, status });
+    const updated = this.repository.save({ ...order, status });
+    // Avisa del cambio; el gateway lo reenviará a los navegadores.
+    this.events.publish({ type: 'order.updated', order: updated });
+    // Devuelve el pedido actualizado.
+    return updated;
   // Cierre de updateStatus.
+  }
+
+  // Crea un pedido pendiente con la hora actual.
+  async create(input: { customer: string; total: number }): Promise<Order> {
+    // Arma el pedido nuevo.
+    const order: Order = {
+      // Siguiente id libre.
+      id: this.repository.nextId(),
+      // Cliente recibido.
+      customer: input.customer,
+      // Todo pedido empieza pendiente.
+      status: 'pendiente',
+      // Total recibido.
+      total: input.total,
+      // Hora actual en ISO 8601.
+      createdAt: new Date().toISOString(),
+    // Cierre del pedido.
+    };
+    // Lo guarda.
+    this.repository.save(order);
+    // Avisa de que hay un pedido nuevo.
+    this.events.publish({ type: 'order.created', order });
+    // Devuelve el pedido creado.
+    return order;
+  // Cierre de create.
   }
 // Cierre de OrdersService.
 }
