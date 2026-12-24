@@ -99,3 +99,29 @@ test("una actualización más nueva no tapa la confirmación del primer pago", (
   assert.equal(datos.suscripciones[0].estado, "activa");
   assert.equal(datos.suscripciones[0].idEnProveedor, "sub_1");
 });
+
+test("un pago que llega después conserva el periodo real que trajo una actualización", () => {
+  const datos = datosCon("pendiente");
+  aplicarEvento(datos, {
+    id: "evt_act",
+    tipo: "suscripcion.actualizada",
+    suscripcionId: "sus_1",
+    periodoTerminaEn: "2027-01-20T00:00:00.000Z",
+    creadoEn: "2026-12-24T10:00:05Z",
+  });
+  aplicarEvento(datos, { id: "evt_pago", tipo: "pago.completado", suscripcionId: "sus_1", creadoEn: "2026-12-24T10:00:01Z" });
+  assert.equal(datos.suscripciones[0].periodoTerminaEn, "2027-01-20T00:00:00.000Z");
+});
+
+test("acepta la fecha única guardada por la versión anterior", () => {
+  const datos = datosCon("activa");
+  datos.suscripciones[0].ultimoEventoEn = "2026-12-24T10:00:05Z";
+  const r = aplicarEvento(datos, {
+    id: "evt_viejo",
+    tipo: "pago.fallido",
+    suscripcionId: "sus_1",
+    creadoEn: "2026-12-24T10:00:01Z",
+  });
+  assert.equal(r, "desordenado");
+  assert.equal(datos.suscripciones[0].estado, "activa");
+});

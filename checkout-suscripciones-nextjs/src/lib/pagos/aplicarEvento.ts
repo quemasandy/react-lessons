@@ -46,6 +46,10 @@ export function aplicarEvento(datos: Datos, evento: EventoDePago, ahora = new Da
   // tapar la confirmación del primer pago (Stripe puede mandarlas en otro orden).
   // La cancelación no necesita orden: es definitiva.
   const grupo = grupoDe(evento);
+  // Datos guardados por una versión anterior, con una sola fecha para todo.
+  if (typeof s.ultimoEventoEn === "string") {
+    s.ultimoEventoEn = { pago: s.ultimoEventoEn, actualizacion: s.ultimoEventoEn };
+  }
   if (grupo && evento.creadoEn) {
     const ultimo = s.ultimoEventoEn?.[grupo];
     if (ultimo && evento.creadoEn < ultimo) {
@@ -59,7 +63,9 @@ export function aplicarEvento(datos: Datos, evento: EventoDePago, ahora = new Da
     case "pago.completado":
       s.estado = "activa";
       s.idEnProveedor = evento.idEnProveedor ?? s.idEnProveedor;
-      s.periodoTerminaEn = evento.periodoTerminaEn ?? sumarUnMes(ahora);
+      // Si una actualización ya trajo el periodo real del proveedor, se conserva;
+      // el mes calculado aquí es solo para cuando nadie informó uno.
+      s.periodoTerminaEn = evento.periodoTerminaEn ?? s.periodoTerminaEn ?? sumarUnMes(ahora);
       break;
     case "pago.fallido":
       s.estado = "pago_fallido";
