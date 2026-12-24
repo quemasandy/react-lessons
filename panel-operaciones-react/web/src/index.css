@@ -1,0 +1,153 @@
+/* Variables de color y tipografía reutilizables en toda la hoja. */
+:root {
+  /* Tipografía del sistema operativo, rápida y legible. */
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Color del texto principal. */
+  color: #1f2933;
+  /* Fondo general de la página. */
+  background: #f5f7fa;
+  /* Color de bordes y separadores. */
+  --border: #d9e2ec;
+  /* Color de acento para botones. */
+  --accent: #2f6fde;
+/* Cierre de :root. */
+}
+
+/* Quita el margen que el navegador pone por defecto al cuerpo. */
+body {
+  /* Sin margen exterior. */
+  margin: 0;
+/* Cierre de body. */
+}
+
+/* Contenedor principal centrado. */
+.app {
+  /* Ancho máximo para que la tabla no se estire en pantallas grandes. */
+  max-width: 960px;
+  /* Centra el contenedor y deja aire arriba y abajo. */
+  margin: 0 auto;
+  /* Espacio interior. */
+  padding: 2rem 1rem;
+/* Cierre de .app. */
+}
+
+/* Cabecera del panel. */
+.app__header h1 {
+  /* Quita el margen inferior del título. */
+  margin: 0;
+/* Cierre del título. */
+}
+
+/* Subtítulo de la cabecera. */
+.app__header p {
+  /* Color más suave que el título. */
+  color: #52606d;
+  /* Separación con el título. */
+  margin: 0.25rem 0 1.5rem;
+/* Cierre del subtítulo. */
+}
+
+/* Tabla de pedidos. */
+.orders-table {
+  /* Ocupa todo el ancho disponible. */
+  width: 100%;
+  /* Une los bordes de celdas contiguas. */
+  border-collapse: collapse;
+  /* Fondo blanco sobre el gris de la página. */
+  background: #fff;
+  /* Borde exterior. */
+  border: 1px solid var(--border);
+/* Cierre de la tabla. */
+}
+
+/* Celdas de encabezado y de datos. */
+.orders-table th,
+.orders-table td {
+  /* Espacio interior de cada celda. */
+  padding: 0.6rem 0.8rem;
+  /* Línea separadora entre filas. */
+  border-bottom: 1px solid var(--border);
+  /* Texto alineado a la izquierda por defecto. */
+  text-align: left;
+/* Cierre de celdas. */
+}
+
+/* Encabezados de columna. */
+.orders-table th {
+  /* Fondo gris claro para distinguirlos. */
+  background: #eef2f7;
+  /* Texto algo más pequeño. */
+  font-size: 0.85rem;
+/* Cierre de encabezados. */
+}
+
+/* Columnas numéricas como el total. */
+.orders-table .numeric {
+  /* Los números se alinean a la derecha para compararlos. */
+  text-align: right;
+  /* Cifras de igual ancho para que las columnas cuadren. */
+  font-variant-numeric: tabular-nums;
+/* Cierre de columnas numéricas. */
+}
+
+/* Etiqueta de estado. */
+.badge {
+  /* Forma de píldora. */
+  border-radius: 999px;
+  /* Espacio interior. */
+  padding: 0.15rem 0.6rem;
+  /* Texto pequeño. */
+  font-size: 0.8rem;
+  /* Primera letra en mayúscula. */
+  text-transform: capitalize;
+/* Cierre de la etiqueta. */
+}
+
+/* Color del estado pendiente. */
+.badge--pendiente { background: #fff3c4; color: #8d6b00; }
+/* Color del estado preparando. */
+.badge--preparando { background: #dceefb; color: #0b5394; }
+/* Color del estado enviado. */
+.badge--enviado { background: #e6dcfd; color: #5b2bb5; }
+/* Color del estado entregado. */
+.badge--entregado { background: #d6f5e3; color: #1b7a43; }
+/* Color del estado cancelado. */
+.badge--cancelado { background: #fde0e0; color: #a61b1b; }
+
+/* Mensajes de carga y de lista vacía. */
+.loading,
+.empty {
+  /* Texto gris. */
+  color: #52606d;
+/* Cierre de mensajes. */
+}
+
+/* Bloque de error. */
+.error {
+  /* Fondo rojo muy suave. */
+  background: #fde0e0;
+  /* Borde rojo. */
+  border: 1px solid #f5a3a3;
+  /* Espacio interior. */
+  padding: 1rem;
+  /* Esquinas redondeadas. */
+  border-radius: 8px;
+/* Cierre del bloque de error. */
+}
+
+/* Botones. */
+button {
+  /* Color de fondo de acento. */
+  background: var(--accent);
+  /* Texto blanco. */
+  color: #fff;
+  /* Sin borde. */
+  border: none;
+  /* Esquinas redondeadas. */
+  border-radius: 6px;
+  /* Espacio interior. */
+  padding: 0.5rem 1rem;
+  /* Manita al pasar el ratón. */
+  cursor: pointer;
+/* Cierre de botones. */
+}

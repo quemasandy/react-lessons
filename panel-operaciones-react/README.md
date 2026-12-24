@@ -25,3 +25,17 @@ Un tablero interno de pedidos o entregas que se actualiza solo. El frontend en R
 4. Vista de detalle y cambio de estado de un pedido (mutación con actualización optimista).
 5. Eventos en tiempo real por WebSocket: un pedido nuevo o cambiado aparece sin recargar.
 6. Pruebas de los componentes principales y despliegue sencillo.
+
+## Cómo arrancarlo
+
+```bash
+# Entra en la aplicación de React.
+cd panel-operaciones-react/web
+# Instala las dependencias exactas de package-lock.json.
+npm ci
+# Arranca Vite en modo desarrollo y abre la dirección que imprime.
+npm run dev
+```
+
+- Añade `?error` a la dirección del navegador para ver el estado de error.
+- Comprobaciones: `npm run lint`, `npm run typecheck` y `npm run build`.
