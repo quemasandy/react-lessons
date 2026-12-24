@@ -1,11 +1,12 @@
-function PropertyCard({title, city, price}) {
+function PropertyCard({ title, city, price, available }) {
   return (
     <article>
-      <p>{"-".repeat(100)}</p>
       <h2>{title}</h2>
       <p>{city}</p>
-      <p>{price}</p>
-      <p>{"-".repeat(100)}</p>
+      <p>${price} por noche</p>
+      <p>
+        {available ? "Disponible" : "Reservado"}
+      </p>
     </article>
   );
 }
