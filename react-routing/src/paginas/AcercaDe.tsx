@@ -1,7 +1,5 @@
 // useNavigate devuelve una función para navegar desde código (por ejemplo, tras pulsar un botón).
 import { useNavigate } from 'react-router'
-// Menú compartido con los enlaces.
-import Menu from '../componentes/Menu'
 
 // Página de la ruta "/acerca".
 export default function AcercaDe() {
@@ -12,8 +10,6 @@ export default function AcercaDe() {
   return (
     // Fragmento para agrupar sin un div extra.
     <>
-      {/* Enlaces de navegación. */}
-      <Menu />
       {/* Título de la página. */}
       <h1>Acerca de</h1>
       {/* Contexto del ejercicio. */}
