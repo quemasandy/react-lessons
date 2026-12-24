@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { buscarPlan } from "@/data/planes";
+import { urlDeLaApp } from "@/lib/config";
 import { obtenerProveedor } from "@/lib/pagos/proveedor";
 import { crearSuscripcionPendiente, guardarSesionDePago } from "@/lib/suscripciones";
 import { erroresPorCampo, esquemaCheckout } from "@/lib/validaciones";
@@ -37,7 +38,12 @@ export async function iniciarCheckout(
       ...resultado.data,
       proveedor: proveedor.nombre,
     });
-    const sesion = await proveedor.crearSesionDePago({ suscripcion, cliente, plan });
+    const sesion = await proveedor.crearSesionDePago({
+      suscripcion,
+      cliente,
+      plan,
+      urlApp: await urlDeLaApp(),
+    });
     await guardarSesionDePago(suscripcion.id, sesion.id);
     urlDePago = sesion.url;
   } catch (error) {

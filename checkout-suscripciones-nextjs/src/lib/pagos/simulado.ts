@@ -1,12 +1,18 @@
 import "server-only";
 import { buscarPlan } from "@/data/planes";
+import { secretoWebhookSimulado } from "../config";
 import { ahora, consultar, nuevoId, transaccion, type SesionSimulada } from "../db";
+import type { EventoDePago } from "./eventos";
+import { firmar, verificarFirma } from "./firma";
 import type { ProveedorDePagos } from "./proveedor";
+
+const CABECERA_FIRMA = "x-simulado-firma";
 
 // Proveedor simulado: imita a una pasarela con página de pago alojada
 // (como Stripe Checkout) pero todo vive en esta app y nada se cobra.
 export const proveedorSimulado: ProveedorDePagos = {
   nombre: "simulado",
+
   async crearSesionDePago({ suscripcion, plan }) {
     const id = nuevoId("ses_sim");
     await transaccion((datos) => {
@@ -20,7 +26,31 @@ export const proveedorSimulado: ProveedorDePagos = {
     });
     return { id, url: `/pago-simulado/${id}` };
   },
+
+  interpretarWebhook(cuerpo, cabeceras) {
+    verificarFirma(cuerpo, cabeceras.get(CABECERA_FIRMA), secretoWebhookSimulado());
+    // El simulador ya manda los eventos en la forma de la app.
+    return JSON.parse(cuerpo) as EventoDePago;
+  },
 };
+
+type EventoSinId = EventoDePago extends infer E ? (E extends EventoDePago ? Omit<E, "id"> : never) : never;
+
+// Hace lo que hace una pasarela real: avisa a la app por HTTP, con el cuerpo
+// firmado, un momento después del pago. Así se prueba el mismo endpoint
+// /api/webhooks/simulado que usaría un proveedor de verdad.
+export async function emitirWebhookSimulado(urlApp: string, evento: EventoSinId, demoraMs = 1500) {
+  await new Promise((r) => setTimeout(r, demoraMs));
+  const cuerpo = JSON.stringify({ id: nuevoId("evt_sim"), ...evento });
+  const respuesta = await fetch(`${urlApp}/api/webhooks/simulado`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", [CABECERA_FIRMA]: firmar(cuerpo, secretoWebhookSimulado()) },
+    body: cuerpo,
+  });
+  if (!respuesta.ok) {
+    console.error("El webhook simulado falló", respuesta.status, await respuesta.text());
+  }
+}
 
 export async function obtenerSesionSimulada(id: string) {
   return consultar((datos) => {

@@ -1,12 +1,14 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { urlDeLaApp } from "@/lib/config";
 import {
   TARJETA_RECHAZADA,
   cerrarSesionSimulada,
+  emitirWebhookSimulado,
   obtenerSesionSimulada,
 } from "@/lib/pagos/simulado";
-import { activarSuscripcion, marcarPagoFallido } from "@/lib/suscripciones";
 import { erroresPorCampo, esquemaTarjeta } from "@/lib/validaciones";
 
 export type EstadoPago = { errores?: Record<string, string>; mensaje?: string };
@@ -31,17 +33,21 @@ export async function pagarSesionSimulada(
   if (!datos || datos.sesion.estado === "pagada") {
     return { mensaje: "Esta sesión de pago ya no está disponible." };
   }
+  const urlApp = await urlDeLaApp();
+  const suscripcionId = datos.suscripcion.id;
 
   if (resultado.data.numero === TARJETA_RECHAZADA) {
     await cerrarSesionSimulada(sesionId, "rechazada");
-    await marcarPagoFallido(datos.suscripcion.id);
+    after(() => emitirWebhookSimulado(urlApp, { tipo: "pago.fallido", suscripcionId }));
     return { mensaje: "El banco rechazó el pago. Prueba con otra tarjeta." };
   }
 
   await cerrarSesionSimulada(sesionId, "pagada");
-  // Por ahora confirmamos el pago aquí mismo. En la etapa 3 lo confirmará un
-  // webhook, que es como lo hacen los proveedores reales.
-  await activarSuscripcion(datos.suscripcion.id);
+  // after() corre DESPUÉS de enviar la respuesta: el cliente ya ve la página
+  // de "confirmando…" y el aviso llega por webhook, como con una pasarela real.
+  after(() =>
+    emitirWebhookSimulado(urlApp, { tipo: "pago.completado", suscripcionId, idEnProveedor: `sub_sim_${suscripcionId}` }),
+  );
 
   redirect(`/checkout/exito?sesion=${sesionId}`);
 }
