@@ -1,8 +1,8 @@
 // Ciclo de vida, registro en consola y decorador de proveedor.
 import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
-// Estados y estados finales.
-import { FINAL_STATUSES, ORDER_STATUSES } from './order.js';
-// Repositorio para leer pedidos; importación de valor porque se inyecta.
+// Lista ordenada de estados.
+import { ORDER_STATUSES } from './order.js';
+// Contrato del repositorio para leer pedidos; importación de valor porque se inyecta.
 import { OrdersRepository } from './orders.repository.js';
 // Servicio para crear y cambiar pedidos; importación de valor porque se inyecta.
 import { OrdersService } from './orders.service.js';
@@ -55,7 +55,7 @@ export class OrdersSimulator implements OnModuleInit, OnModuleDestroy {
   // Un paso de la simulación.
   private async tick(): Promise<void> {
     // Pedidos que todavía pueden avanzar.
-    const open = this.repository.findAll().filter((order) => !FINAL_STATUSES.includes(order.status));
+    const open = await this.repository.findOpen();
     // Un 40 % de las veces, o si no hay abiertos, entra un pedido nuevo.
     if (open.length === 0 || Math.random() < 0.4) {
       // Cliente al azar.

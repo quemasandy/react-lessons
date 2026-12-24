@@ -1,0 +1,27 @@
+# PostgreSQL local para desarrollo: `docker compose up -d` lo arranca y `docker compose down` lo detiene.
+services:
+  # Servicio de base de datos.
+  db:
+    # Imagen oficial de PostgreSQL 17.
+    image: postgres:17
+    # Variables que la imagen usa para crear el usuario y la base la primera vez.
+    environment:
+      # Usuario de ejemplo, solo para tu equipo.
+      POSTGRES_USER: panel
+      # Contraseña de ejemplo, solo para tu equipo.
+      POSTGRES_PASSWORD: panel
+      # Nombre de la base.
+      POSTGRES_DB: panel
+    # Expone el puerto 5432 de la máquina hacia el contenedor.
+    ports:
+      # Puerto local:puerto del contenedor.
+      - '5432:5432'
+    # Guarda los datos en un volumen para que sobrevivan a un reinicio del contenedor.
+    volumes:
+      # Volumen con nombre montado en la carpeta de datos de PostgreSQL.
+      - panel-db:/var/lib/postgresql/data
+
+# Volúmenes con nombre que Docker gestiona.
+volumes:
+  # Datos de PostgreSQL.
+  panel-db:

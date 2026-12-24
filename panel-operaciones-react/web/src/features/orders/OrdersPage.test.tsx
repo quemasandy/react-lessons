@@ -124,5 +124,29 @@ describe('OrdersPage', () => {
     expect(within(row()).getByText('entregado')).toBeInTheDocument()
   // Cierre de la prueba.
   });
+  // Los filtros de la URL se aplican al abrir la página: se puede recargar o compartir el enlace.
+  it('lee los filtros y el pedido abierto desde la URL', async () => {
+    // Abre la página con estado, orden y pedido en la dirección.
+    renderWithClient(<OrdersPage />, { url: '/?status=entregado&sortBy=total&sortDir=asc&selected=PED-1002' })
+    // La petición lleva esos filtros.
+    await waitFor(() => expect(vi.mocked(fetch)).toHaveBeenCalledWith(expect.stringContaining('status=entregado&sortBy=total&sortDir=asc'), expect.anything()))
+    // El selector muestra el estado de la URL.
+    expect(screen.getByLabelText('Estado')).toHaveValue('entregado')
+    // El detalle del pedido de la URL está abierto.
+    expect(await screen.findByRole('heading', { name: 'Pedido PED-1002' })).toBeInTheDocument()
+  // Cierre de la prueba.
+  });
+
+  // Un valor inventado en la URL no rompe la pantalla: se usa el valor por defecto.
+  it('ignora valores inválidos en la URL', async () => {
+    // Estado y página que no existen.
+    renderWithClient(<OrdersPage />, { url: '/?status=perdido&page=-3' })
+    // Se pide la primera página sin filtro de estado.
+    await waitFor(() => expect(vi.mocked(fetch)).toHaveBeenCalledWith(expect.stringContaining('sortBy=createdAt&sortDir=desc&page=1'), expect.anything()))
+    // Ninguna petición lleva el estado inventado.
+    expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes('perdido'))).toBe(false)
+  // Cierre de la prueba.
+  });
+
 // Cierre del grupo.
 });

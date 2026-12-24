@@ -1,5 +1,3 @@
-// Hook de estado para los filtros de la pantalla.
-import { useState } from 'react'
 // Utilidad para mostrar la hora de la última actualización.
 import { formatTime } from '../../shared/format'
 // Hook que retrasa el texto de búsqueda.
@@ -14,6 +12,8 @@ import { OrdersTable } from './OrdersTable'
 import { Pagination } from './Pagination'
 // Hook que lee los pedidos con TanStack Query.
 import { useOrders } from './useOrders'
+// Filtros guardados en la URL.
+import { useOrdersSearchParams } from './useOrdersSearchParams'
 // Hook que escucha los pedidos en tiempo real.
 import { useOrdersRealtime } from './useOrdersRealtime'
 // Tipos del estado, el orden y la consulta.
@@ -33,31 +33,25 @@ const DEFAULT_DIRECTION: Record<OrderSortField, SortDirection> = {
 // Cierre del objeto.
 }
 
-// Componente contenedor: guarda los filtros y decide qué mostrar según el estado de la consulta.
+// Componente contenedor: lee los filtros de la URL y decide qué mostrar según el estado de la consulta.
 export function OrdersPage() {
-  // Estado elegido en el selector; vacío es «todos».
-  const [status, setStatus] = useState<OrderStatus | ''>('')
-  // Texto tal como se escribe en el buscador.
-  const [search, setSearch] = useState('')
-  // Columna y dirección de orden, juntas porque cambian a la vez.
-  const [sort, setSort] = useState<{ sortBy: OrderSortField; sortDir: SortDirection }>({ sortBy: 'createdAt', sortDir: 'desc' })
-  // Página actual.
-  const [page, setPage] = useState(1)
-  // Pedido abierto en el panel de detalle; null si no hay ninguno.
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  // Filtros, orden, página y pedido abierto, todos guardados en la URL.
+  const { view, update } = useOrdersSearchParams()
   // El buscador espera 300 ms sin teclear antes de pedir datos.
-  const debouncedSearch = useDebouncedValue(search.trim())
+  const debouncedSearch = useDebouncedValue(view.q.trim())
 
-  // Consulta derivada del estado: se calcula en cada render, no se guarda aparte.
+  // Consulta derivada de la URL: se calcula en cada render, no se guarda aparte.
   const query: OrdersQuery = {
     // Solo envía el estado si hay uno elegido.
-    status: status || undefined,
+    status: view.status || undefined,
     // Solo envía la búsqueda si tiene texto.
     q: debouncedSearch || undefined,
-    // Columna y dirección.
-    ...sort,
+    // Columna de orden.
+    sortBy: view.sortBy,
+    // Dirección del orden.
+    sortDir: view.sortDir,
     // Página actual.
-    page,
+    page: view.page,
     // Tamaño de página.
     pageSize: PAGE_SIZE,
   // Cierre de la consulta.
@@ -71,47 +65,35 @@ export function OrdersPage() {
 
   // Cambiar un filtro vuelve a la página 1, en el mismo evento; no hace falta un useEffect.
   function handleStatusChange(next: OrderStatus | '') {
-    // Guarda el nuevo estado.
-    setStatus(next)
-    // Vuelve al principio.
-    setPage(1)
+    // Nuevo estado y primera página; esto sí queda en el historial.
+    update({ status: next, page: 1 })
   // Cierre de handleStatusChange.
   }
 
-  // Igual para la búsqueda.
+  // Igual para la búsqueda, pero sin una entrada de historial por cada tecla.
   function handleSearchChange(next: string) {
-    // Guarda el texto.
-    setSearch(next)
-    // Vuelve al principio.
-    setPage(1)
+    // Nuevo texto y primera página.
+    update({ q: next, page: 1 }, { replace: true })
   // Cierre de handleSearchChange.
   }
 
   // Pulsar una columna: si ya era la activa invierte la dirección; si no, empieza con su dirección por defecto.
   function handleSort(field: OrderSortField) {
-    // Actualiza a partir del valor anterior.
-    setSort((current) =>
-      // ¿Misma columna?
-      current.sortBy === field
-        // Invierte la dirección.
-        ? { sortBy: field, sortDir: current.sortDir === 'asc' ? 'desc' : 'asc' }
-        // Nueva columna con su dirección inicial.
-        : { sortBy: field, sortDir: DEFAULT_DIRECTION[field] },
-    // Cierre de setSort.
-    )
-    // Vuelve al principio.
-    setPage(1)
+    // ¿Misma columna?
+    const sortDir = view.sortBy === field ? (view.sortDir === 'asc' ? 'desc' : 'asc') : DEFAULT_DIRECTION[field]
+    // Nuevo orden y primera página.
+    update({ sortBy: field, sortDir, page: 1 })
   // Cierre de handleSort.
   }
 
   // Los filtros se muestran siempre, también mientras carga o si hay error.
   return (
     // Rejilla de dos columnas: lista a la izquierda y detalle a la derecha cuando hay uno abierto.
-    <div className={selectedId ? 'layout layout--with-detail' : 'layout'}>
+    <div className={view.selected ? 'layout layout--with-detail' : 'layout'}>
       {/* Columna de la lista. */}
       <section aria-label="Lista de pedidos">
         {/* Formulario de filtros controlado por este componente. */}
-        <OrdersFilters status={status} search={search} onStatusChange={handleStatusChange} onSearchChange={handleSearchChange} />
+        <OrdersFilters status={view.status} search={view.q} onStatusChange={handleStatusChange} onSearchChange={handleSearchChange} />
         {/* Primera carga: todavía no hay datos de ninguna lista. */}
         {isPending && <p role="status" className="loading">Cargando pedidos…</p>}
         {/* Error tras el reintento automático. */}
@@ -147,21 +129,21 @@ export function OrdersPage() {
               // Pedidos de la página actual.
               orders={data.items}
               // Columna de orden.
-              sortBy={sort.sortBy}
+              sortBy={view.sortBy}
               // Dirección del orden.
-              sortDir={sort.sortDir}
+              sortDir={view.sortDir}
               // Cambia el orden.
               onSort={handleSort}
               // Fila resaltada.
-              selectedId={selectedId}
+              selectedId={view.selected}
               // Abre el detalle.
-              onSelect={setSelectedId}
+              onSelect={(id) => update({ selected: id })}
               // Filas que acaban de llegar o cambiar.
               highlightIds={recentIds}
             // Cierre de las props de la tabla.
             />
             {/* Paginación con los datos que devolvió la API. */}
-            <Pagination page={data.page} pageCount={data.pageCount} total={data.total} onPageChange={setPage} />
+            <Pagination page={data.page} pageCount={data.pageCount} total={data.total} onPageChange={(page) => update({ page })} />
           {/* Cierre del contenedor de resultados. */}
           </div>
         // Cierre del bloque condicional.
@@ -169,7 +151,7 @@ export function OrdersPage() {
       {/* Cierre de la columna de la lista. */}
       </section>
       {/* Detalle del pedido elegido; `key` hace que el panel empiece de cero al cambiar de pedido. */}
-      {selectedId && <OrderDetail key={selectedId} orderId={selectedId} onClose={() => setSelectedId(null)} />}
+      {view.selected && <OrderDetail key={view.selected} orderId={view.selected} onClose={() => update({ selected: null })} />}
     {/* Cierre de la rejilla. */}
     </div>
   // Cierre del JSX.

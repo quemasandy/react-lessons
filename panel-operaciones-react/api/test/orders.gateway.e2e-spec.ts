@@ -20,6 +20,8 @@ describe('Eventos de pedidos por WebSocket (e2e)', () => {
   beforeEach(async () => {
     // Sin latencia simulada.
     process.env.SIMULATED_LATENCY_MS = '0';
+    // Repositorio en memoria.
+    delete process.env.DATABASE_URL;
     // Sin simulador automático.
     process.env.SIMULATION_INTERVAL_MS = '0';
     // Compila el módulo raíz.
