@@ -26,6 +26,9 @@ export default defineConfig({
     env: {
       // Valores solo para las pruebas: modo simulado y datos en una carpeta aparte.
       PAGOS_PROVEEDOR: "simulado",
+      // Los webhooks simulados van a este mismo servidor, aunque .env.local
+      // tenga otra APP_URL (las variables del proceso ganan a los archivos .env).
+      APP_URL: `http://localhost:${puerto}`,
       SESSION_SECRET: "secreto-solo-para-las-pruebas-e2e",
       DATA_DIR: ".data/e2e",
     },
