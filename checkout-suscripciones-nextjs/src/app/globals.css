@@ -1,0 +1,104 @@
+:root {
+  --fondo: #f7f7f8;
+  --superficie: #ffffff;
+  --texto: #18181b;
+  --texto-suave: #52525b;
+  --borde: #e4e4e7;
+  --acento: #4f46e5;
+  --acento-texto: #ffffff;
+  --peligro: #b91c1c;
+  --exito: #15803d;
+  --radio: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #0b0b0f;
+    --superficie: #17171c;
+    --texto: #f4f4f5;
+    --texto-suave: #a1a1aa;
+    --borde: #2e2e36;
+    --acento: #818cf8;
+    --acento-texto: #0b0b0f;
+    --peligro: #f87171;
+    --exito: #4ade80;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+a {
+  color: inherit;
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+h1 {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.suave {
+  color: var(--texto-suave);
+}
+
+.boton {
+  display: inline-block;
+  padding: 0.65rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--acento);
+  background: var(--acento);
+  color: var(--acento-texto);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.boton:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.boton-secundario {
+  background: transparent;
+  color: var(--acento);
+}
+
+.boton-peligro {
+  background: transparent;
+  border-color: var(--peligro);
+  color: var(--peligro);
+}
+
+.tarjeta {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 1.5rem;
+}
+
+.pila > * + * {
+  margin-top: 1rem;
+}

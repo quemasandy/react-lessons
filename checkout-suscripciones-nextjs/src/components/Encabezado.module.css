@@ -1,0 +1,32 @@
+.encabezado {
+  border-bottom: 1px solid var(--borde);
+  background: var(--superficie);
+}
+
+.nav {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0.9rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.marca {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.enlaces {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.enlaces a {
+  text-decoration: none;
+  color: var(--texto-suave);
+}
+
+.enlaces a:hover {
+  color: var(--texto);
+}
