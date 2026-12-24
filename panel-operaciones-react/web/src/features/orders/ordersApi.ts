@@ -1,33 +1,23 @@
-// Importa el generador de datos falsos.
-import { createMockOrders } from './mockOrders'
 // Importa el tipo del pedido.
 import type { Order } from './types'
 
-// Este módulo es la única puerta a los datos de pedidos.
-// Hoy responde con datos falsos; en el paso 2 lo cambiaremos por un `fetch` a tu API de NestJS
-// y ningún componente tendrá que cambiar, porque todos llaman a `fetchOrders`.
+// Este módulo es la única puerta a los datos de pedidos: los componentes llaman a estas funciones
+// y no saben si los datos vienen de NestJS, de un mock o de otro servidor.
 
-// Retraso artificial en milisegundos para ver el estado de carga.
-const FAKE_LATENCY_MS = 800
+// Ruta base de la API; el proxy de Vite (vite.config.ts) la reenvía a NestJS en el puerto 3000.
+const API_URL = '/api'
 
-// Espera `ms` milisegundos; envuelve `setTimeout` en una promesa para poder usar `await`.
-function wait(ms: number): Promise<void> {
-  // Resuelve la promesa cuando termina el temporizador.
-  return new Promise((resolve) => setTimeout(resolve, ms))
-// Cierre de wait.
-}
-
-// Devuelve los pedidos como lo haría una API real: de forma asíncrona y pudiendo fallar.
+// Pide la lista de pedidos a la API de NestJS.
 export async function fetchOrders(): Promise<Order[]> {
-  // Simula el tiempo de red.
-  await wait(FAKE_LATENCY_MS)
-  // Con `?error` en la dirección del navegador simulamos una caída del servidor.
-  if (new URLSearchParams(window.location.search).has('error')) {
-    // Lanzar un error equivale a que la promesa se rechace.
-    throw new Error('El servidor de pedidos no respondió (error simulado).')
+  // `fetch` devuelve la respuesta en cuanto llegan las cabeceras.
+  const response = await fetch(`${API_URL}/orders`)
+  // `fetch` no lanza error con un 404 o un 500; hay que revisar `ok` a mano.
+  if (!response.ok) {
+    // Convertimos la respuesta fallida en un error para que la pantalla muestre su estado de error.
+    throw new Error(`La API respondió ${response.status} ${response.statusText}`)
   // Cierre del if.
   }
-  // Responde con la lista de pedidos falsos.
-  return createMockOrders()
+  // Lee el cuerpo como JSON; el tipo es una promesa nuestra, TypeScript no lo comprueba en ejecución.
+  return (await response.json()) as Order[]
 // Cierre de fetchOrders.
 }

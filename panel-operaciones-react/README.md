@@ -28,14 +28,25 @@ Un tablero interno de pedidos o entregas que se actualiza solo. El frontend en R
 
 ## Cómo arrancarlo
 
+Necesitas dos terminales: una para la API y otra para la interfaz.
+
 ```bash
-# Entra en la aplicación de React.
+# Terminal 1: entra en la API de NestJS.
+cd panel-operaciones-react/api
+# Instala las dependencias exactas de package-lock.json.
+npm ci
+# Arranca la API en http://localhost:3000 y la reinicia al guardar.
+npm run start:dev
+```
+
+```bash
+# Terminal 2: entra en la aplicación de React.
 cd panel-operaciones-react/web
 # Instala las dependencias exactas de package-lock.json.
 npm ci
-# Arranca Vite en modo desarrollo y abre la dirección que imprime.
+# Arranca Vite; reenvía las peticiones /api a la API de la terminal 1.
 npm run dev
 ```
 
-- Añade `?error` a la dirección del navegador para ver el estado de error.
-- Comprobaciones: `npm run lint`, `npm run typecheck` y `npm run build`.
+- Para ver el estado de error, detén la API y pulsa «Reintentar».
+- Comprobaciones en cada carpeta: `npm run lint`, `npm run typecheck` y `npm run build`. En `api`, además, `npm test` y `npm run test:e2e`.

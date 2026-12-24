@@ -7,5 +7,15 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   // Activa el soporte de React.
   plugins: [react()],
+  // Opciones del servidor de desarrollo.
+  server: {
+    // Reglas de proxy: el navegador habla con Vite y Vite reenvía a NestJS, así no hace falta CORS.
+    proxy: {
+      // Todo lo que empiece por /api va a la API local.
+      '/api': 'http://localhost:3000',
+    // Cierre del proxy.
+    },
+  // Cierre de server.
+  },
 // Cierre de la configuración.
 })
