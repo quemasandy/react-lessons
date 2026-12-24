@@ -1,0 +1,42 @@
+.rejilla {
+  list-style: none;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  margin-top: 1.5rem;
+}
+
+.plan {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  position: relative;
+}
+
+.destacado {
+  border-color: var(--acento);
+  border-width: 2px;
+}
+
+.etiqueta {
+  position: absolute;
+  top: -0.75rem;
+  right: 1rem;
+  background: var(--acento);
+  color: var(--acento-texto);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+}
+
+.precio {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.caracteristicas {
+  padding-left: 1.1rem;
+  flex: 1;
+}
