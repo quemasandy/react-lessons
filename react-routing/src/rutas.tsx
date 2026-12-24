@@ -20,16 +20,41 @@ import PaginaError from './paginas/PaginaError'
 import ErrorLibro from './paginas/ErrorLibro'
 // Página 404 para URLs desconocidas.
 import NoEncontrada from './paginas/NoEncontrada'
-// Loaders: cargan datos antes de pintar.
-import { cargarErrorDePrueba, cargarLibro, cargarLibros } from './loaders'
+// Página de login simulado.
+import Login from './paginas/Login'
+// Página protegida.
+import Admin from './paginas/Admin'
+// Loaders: cargan datos antes de pintar (o redirigen).
+import {
+  // Loader protegido de "/admin".
+  cargarAdmin,
+  // Loader que falla a propósito.
+  cargarErrorDePrueba,
+  // Loader del detalle.
+  cargarLibro,
+  // Loader de la lista.
+  cargarLibros,
+  // Loader de "/login".
+  cargarLogin,
+  // Loader de la raíz.
+  cargarSesion,
+  // Redirección de URLs antiguas.
+  redirigirBooks,
+} from './loaders'
 // Actions: reciben los envíos de formularios.
-import { crearLibroAction } from './actions'
+import { crearLibroAction, loginAction, logoutAction } from './actions'
+// Middleware que exige sesión.
+import { exigirSesion } from './middleware'
 
 // La tabla de rutas: un árbol con componentes, loaders y actions.
 export const rutas: RouteObject[] = [
   {
     // Ruta padre: su componente es el layout y sus hijas se pintan en su <Outlet />.
     path: '/',
+    // PASO 6 · Loader de la raíz: el menú necesita saber si hay sesión.
+    loader: cargarSesion,
+    // Lo que se ve mientras corre el primer loader al abrir la app.
+    HydrateFallback: () => <p>Cargando…</p>,
     // Componente que envuelve a todas las hijas.
     Component: LayoutPrincipal,
     // PASO 5 · Último recurso: si falla el propio layout, se pinta esto en su lugar (sin menú).
@@ -73,6 +98,23 @@ export const rutas: RouteObject[] = [
           },
           // PASO 5 · Ruta cuyo loader siempre falla, para ver PaginaError con el menú visible.
           { path: 'error-de-prueba', loader: cargarErrorDePrueba },
+          // PASO 6 · Redirecciones por loader: las URLs antiguas en inglés llevan a las nuevas.
+          { path: 'books', loader: redirigirBooks },
+          // Igual, conservando el id.
+          { path: 'books/:libroId', loader: redirigirBooks },
+          // PASO 6 · Login simulado: el loader redirige si ya entraste; la action inicia la sesión.
+          { path: 'login', loader: cargarLogin, action: loginAction, Component: Login },
+          // PASO 6 · Ruta solo con action: recibe el POST de «Salir».
+          { path: 'logout', action: logoutAction },
+          {
+            // PASO 6 · Grupo protegido: ruta sin path cuyo middleware vigila a todas sus hijas.
+            middleware: [exigirSesion],
+            // Rutas que exigen sesión (añade aquí más páginas privadas).
+            children: [
+              // "/admin": su loader solo corre si el middleware no redirigió.
+              { path: 'admin', loader: cargarAdmin, Component: Admin },
+            ],
+          },
           // PASO 5 · Comodín: coincide con cualquier URL que no coincida con otra ruta.
           { path: '*', Component: NoEncontrada },
         ],

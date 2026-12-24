@@ -10,11 +10,11 @@ import { renderizarRuta } from './renderizarRuta'
 // Pruebas del paso 2: layouts, rutas anidadas y NavLink.
 describe('Paso 2 · layouts y rutas anidadas', () => {
   // El layout principal pinta el menú en cualquier página.
-  it('el menú del layout aparece en todas las rutas', () => {
+  it('el menú del layout aparece en todas las rutas', async () => {
     // Abre la app en "/acerca".
     renderizarRuta('/acerca')
     // El menú está presente aunque AcercaDe ya no lo incluya.
-    expect(screen.getByRole('navigation')).toBeInTheDocument()
+    expect(await screen.findByRole('navigation')).toBeInTheDocument()
     // Y la página hija también se ve.
     expect(screen.getByRole('heading', { name: 'Acerca de' })).toBeInTheDocument()
   })
@@ -34,7 +34,7 @@ describe('Paso 2 · layouts y rutas anidadas', () => {
     // Abre la app en "/".
     renderizarRuta('/')
     // En "/", Inicio está activo.
-    expect(screen.getByRole('link', { name: 'Inicio' })).toHaveClass('active')
+    expect(await screen.findByRole('link', { name: 'Inicio' })).toHaveClass('active')
     // Navega a Libros.
     await userEvent.click(screen.getByRole('link', { name: 'Libros' }))
     // Ahora Libros está activo...

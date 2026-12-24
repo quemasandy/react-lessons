@@ -2,6 +2,10 @@
 import { redirect, type ActionFunctionArgs } from 'react-router'
 // Función que guarda un libro.
 import { crearLibro } from './datos/libros'
+// Funciones de la sesión simulada.
+import { cerrarSesion, iniciarSesion } from './datos/sesion'
+// Validación de la URL de vuelta tras el login.
+import { destinoSeguro } from './destinoSeguro'
 
 // Errores de validación por campo del formulario.
 export type ErroresLibro = Partial<Record<'titulo' | 'autor' | 'anio', string>>
@@ -33,4 +37,28 @@ export async function crearLibroAction({ request }: ActionFunctionArgs) {
   const libro = await crearLibro({ titulo, autor, anio })
   // Y mandamos al usuario a su detalle. Después de una action, React Router vuelve a ejecutar los loaders.
   return redirect(`/libros/${libro.id}`)
+}
+
+// PASO 6 · Action de "/login": "inicia sesión" y vuelve a donde el usuario quería ir.
+export async function loginAction({ request }: ActionFunctionArgs) {
+  // Campos del formulario.
+  const formulario = await request.formData()
+  // Nombre escrito.
+  const nombre = String(formulario.get('nombre') ?? '').trim()
+  // Destino guardado en un campo oculto.
+  const redirigirA = destinoSeguro(String(formulario.get('redirigirA') ?? ''))
+  // El nombre es obligatorio.
+  if (!nombre) return { error: 'Escribe tu nombre para entrar.' }
+  // Guardamos la sesión simulada.
+  iniciarSesion(nombre)
+  // Y redirigimos al destino.
+  return redirect(redirigirA)
+}
+
+// PASO 6 · Action de "/logout": no tiene componente, solo recibe el POST del botón «Salir».
+export async function logoutAction() {
+  // Borramos la sesión.
+  cerrarSesion()
+  // Volvemos al inicio; el loader de la raíz se vuelve a ejecutar y el menú cambia a «Entrar».
+  return redirect('/')
 }

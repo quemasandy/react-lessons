@@ -91,3 +91,48 @@ Vite + React + TypeScript, con Vitest y Testing Library para probar las rutas. T
 - `{ path: '*' }` es el **comodín**: coincide con cualquier URL que no coincida con otra ruta y pinta `NoEncontrada`.
 
 **Pruébalo:** abre `/libros/99` (el 404 aparece en el hueco del detalle y la lista se queda), luego `/esto-no-existe` y `/error-de-prueba` (tienes los enlaces en *Acerca de*). Borra `ErrorBoundary: ErrorLibro` de la ruta `:libroId` y vuelve a `/libros/99`: el error "sube" a la ruta sin path y ahora ocupa toda la página, lista incluida.
+
+## Paso 6 · Redirecciones y rutas protegidas
+
+**Qué aprendes:** las tres formas de redirigir y cómo proteger un grupo de rutas con **middleware**, que en React Router 8 viene activado por defecto.
+
+**Redirecciones**
+
+- **Desde un loader** (`redirigirBooks` en `src/loaders.ts`): `/books/2` devuelve `redirect('/libros/2')` antes de pintar nada. Útil para URLs antiguas.
+- **Desde una action**: ya la usaste en el paso 4 (`redirect('/libros/5')` tras guardar). El login y el logout de este paso hacen lo mismo.
+- **Con un componente** (`<Navigate to="/" replace />` en `AcercaDe`): redirige al pintarse. Sirve cuando la decisión depende de algo que solo sabe el componente; si puedes decidir en un loader, es mejor, porque no llega a pintarse la página equivocada. Pruébalo con `/acerca?ir=inicio`.
+
+**Ruta protegida**
+
+1. `src/datos/sesion.ts` simula una sesión con `sessionStorage` (solo un nombre, sin contraseña ni servidor).
+2. En `src/rutas.tsx` hay una **ruta sin path** con `middleware: [exigirSesion]` y, dentro, `/admin`. Cualquier página privada nueva se añade como hija y queda protegida sin repetir código.
+3. `exigirSesion` (en `src/middleware.ts`) corre **antes** que los loaders del grupo. Si no hay sesión, hace `throw redirect('/login?redirigirA=%2Fadmin')`, así que el loader de `/admin` ni se ejecuta. Si hay sesión, deja al usuario en un **contexto** (`context.set(usuarioContext, usuario)`) y `cargarAdmin` lo lee con `context.get(usuarioContext)`.
+4. `/login` lee `?redirigirA=` en su loader, lo pasa al formulario en un campo oculto, y `loginAction` inicia la sesión y redirige ahí. `destinoSeguro` solo acepta rutas internas: sin eso, un enlace como `/login?redirigirA=//sitio-falso.com` mandaría al usuario fuera tras entrar.
+5. La raíz tiene un loader (`cargarSesion`) para que el menú sepa si mostrar «Entrar» o «Salir». Como login y logout son actions, React Router vuelve a ejecutar ese loader y el menú cambia solo.
+6. «Salir» es un `<Form method="post" action="/logout">`: una ruta que solo tiene action, sin componente.
+
+¿Por qué middleware y no comprobar la sesión en el loader de `/admin`? Funciona, pero tendrías que repetirlo en cada loader privado, y los loaders de padre e hijas corren **en paralelo**: un loader padre que redirige no impide que el hijo ya haya pedido sus datos. El middleware corre primero y corta a todas.
+
+`HydrateFallback` en la raíz es lo que se ve durante el primer loader al abrir la app (antes, la raíz no tenía loader y se pintaba al instante).
+
+**Pruébalo:** pulsa «Admin» sin haber entrado: acabas en `/login?redirigirA=%2Fadmin`. Entra con cualquier nombre y vuelves a `/admin`, con «Salir (tu nombre)» en el menú. Pulsa «Salir» y vuelve a probar «Admin». Prueba también `/books/1` y `/login?redirigirA=//google.com`.
+
+## Mapa final de rutas
+
+| URL | Qué pasa | Conceptos |
+| --- | --- | --- |
+| `/` | Inicio | ruta índice, layout |
+| `/acerca` | Acerca de | `useNavigate`, `<Navigate>` |
+| `/libros?q=` | Lista con búsqueda | loader, `<Form method="get">`, search params |
+| `/libros/nuevo` | Alta de libro | action, `useActionData`, `redirect` |
+| `/libros/:libroId` | Detalle | parámetro dinámico, loader, `ErrorBoundary` con 404 |
+| `/books/:libroId` | Redirige a `/libros/:libroId` | `redirect` en loader |
+| `/login` | Login simulado | loader + action, destino seguro |
+| `/logout` | Solo action | `<Form action>` |
+| `/admin` | Panel privado | middleware, contexto |
+| `/error-de-prueba` | Fallo intencionado | `ErrorBoundary`, `useRouteError` |
+| cualquier otra | 404 | ruta comodín `*` |
+
+## Pruebas
+
+`src/pruebas/pasoN.test.tsx` comprueba cada paso con un router en memoria (`createMemoryRouter`) y las mismas rutas de la app. Es una buena forma de repasar: lee la prueba de un paso y busca en el código qué la hace pasar.
