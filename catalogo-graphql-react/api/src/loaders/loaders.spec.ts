@@ -23,12 +23,12 @@ describe('productById loader', () => {
       loaders.productById.load('p1'),
       // No existe.
       loaders.productById.load('p3'),
-    ]);
+    ]); // Cierra el bloque.
     // Una única consulta a la base...
     expect(findMany).toHaveBeenCalledTimes(1);
     // ...con los ids sin repetir.
     expect(findMany).toHaveBeenCalledWith({ where: { id: { in: ['p1', 'p2', 'p3'] } } });
     // Cada load() recibe su producto, en orden, y null para el que falta.
     expect(result.map((product) => product?.id ?? null)).toEqual(['p1', 'p2', 'p1', null]);
-  });
-});
+  }); // Cierra el bloque.
+}); // Cierra el bloque.

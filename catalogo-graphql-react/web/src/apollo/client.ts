@@ -21,11 +21,11 @@ export function createCache(): InMemoryCache {
           // products se pagina con cursores; keyArgs dice que cada filtro es una lista distinta,
           // y `after` no cuenta: las páginas del mismo filtro se juntan en una sola lista.
           products: relayStylePagination(['filter']),
-        },
-      },
-    },
-  });
-}
+        }, // Cierra el bloque.
+      }, // Cierra el bloque.
+    }, // Cierra el bloque.
+  }); // Cierra el bloque.
+} // Cierra el bloque.
 
 // Cliente único de la aplicación.
 export const client = new ApolloClient({
@@ -33,4 +33,4 @@ export const client = new ApolloClient({
   link: new HttpLink({ uri: GRAPHQL_URL }),
   // Caché normalizada.
   cache: createCache(),
-});
+}); // Cierra el bloque.

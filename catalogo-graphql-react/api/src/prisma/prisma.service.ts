@@ -22,26 +22,26 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
       adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
       // Si PRISMA_LOG_QUERIES=1, Prisma emite un evento por cada consulta SQL.
       log: process.env.PRISMA_LOG_QUERIES === '1' ? [{ emit: 'event', level: 'query' }] : [],
-    });
+    }); // Cierra el bloque.
     // Escuchamos esos eventos para ver en la terminal cuántas consultas hace cada petición (útil para ver el N+1).
     if (process.env.PRISMA_LOG_QUERIES === '1') {
       // $on('query') recibe cada consulta con su SQL y su duración.
       (this as unknown as PrismaClient<'query'>).$on('query', (event) => {
         // Imprime el SQL y cuánto tardó.
         this.logger.debug(`${event.query} (${event.duration} ms)`);
-      });
-    }
-  }
+      }); // Cierra el bloque.
+    } // Cierra el bloque.
+  } // Cierra el bloque.
 
   // NestJS llama a este método al arrancar el módulo: abrimos la conexión pronto para fallar rápido si la base no responde.
   async onModuleInit(): Promise<void> {
     // Conecta con PostgreSQL.
     await this.$connect();
-  }
+  } // Cierra el bloque.
 
   // NestJS lo llama al apagar la app: cerramos las conexiones con orden.
   async onModuleDestroy(): Promise<void> {
     // Desconecta de PostgreSQL.
     await this.$disconnect();
-  }
-}
+  } // Cierra el bloque.
+} // Cierra el bloque.

@@ -13,7 +13,7 @@ export type StockShortage = {
   requested: number;
   // Unidades disponibles.
   available: number;
-};
+}; // Cierra el bloque.
 
 // Forma que usan los componentes.
 export type UiError = {
@@ -25,7 +25,7 @@ export type UiError = {
   fields: Record<string, string>;
   // Líneas sin stock suficiente.
   shortages: StockShortage[];
-};
+}; // Cierra el bloque.
 
 // Convierte el error en UiError.
 export function toUiError(error: unknown): UiError {
@@ -46,20 +46,20 @@ export function toUiError(error: unknown): UiError {
     const shortages = (first?.extensions?.shortages as StockShortage[] | undefined) ?? [];
     // Devolvemos el mensaje del servidor, que ya está en español.
     return { code, message: first?.message ?? base.message, fields, shortages };
-  }
+  } // Cierra el bloque.
 
   // El servidor respondió con un estado HTTP de error (500, 502...).
   if (ServerError.is(error)) {
     // Mensaje genérico.
     return { ...base, code: 'SERVER_ERROR', message: `El servidor respondió con un error (${error.statusCode}).` };
-  }
+  } // Cierra el bloque.
 
   // fetch no pudo conectar: la API está apagada o la URL es incorrecta.
   if (error instanceof TypeError) {
     // Pista útil en desarrollo.
     return { ...base, code: 'NETWORK_ERROR', message: 'No pudimos conectar con la API. ¿Está corriendo en el puerto 4000?' };
-  }
+  } // Cierra el bloque.
 
   // Cualquier otra cosa.
   return base;
-}
+} // Cierra el bloque.

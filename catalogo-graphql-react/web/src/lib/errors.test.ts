@@ -15,14 +15,14 @@ describe('toUiError', () => {
     const error = new CombinedGraphQLErrors({ data: null }, [
       // Un único error con dos campos.
       { message: 'Revisa los datos del formulario.', extensions: { code: 'BAD_USER_INPUT', fields: [{ field: 'customerEmail', messages: ['Escribe un correo válido.'] }] } },
-    ]);
+    ]); // Cierra el bloque.
     // Resultado esperado.
     expect(toUiError(error)).toMatchObject({ code: 'BAD_USER_INPUT', fields: { customerEmail: 'Escribe un correo válido.' } });
-  });
+  }); // Cierra el bloque.
 
   // Error de red.
   it('reconoce cuando la API no responde', () => {
     // fetch lanza TypeError cuando no puede conectar.
     expect(toUiError(new TypeError('Failed to fetch')).code).toBe('NETWORK_ERROR');
-  });
-});
+  }); // Cierra el bloque.
+}); // Cierra el bloque.

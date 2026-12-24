@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 // Consultas y usuario simulado.
 import { screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import userEvent from '@testing-library/user-event'; // Importa userEvent.
 // Utilidad de render.
 import { renderWithProviders } from '../test/render';
 // Operaciones.
@@ -36,8 +36,8 @@ function order(status: string, allowedTransitions: string[]) {
     allowedTransitions,
     // Líneas.
     items: [{ __typename: 'OrderItem', id: 'i1', quantity: 1, unitPriceCents: 1450, subtotalCents: 1450, product: { __typename: 'Product', id: 'p1', name: 'Café de Loja', stock: 4, inStock: true } }],
-  };
-}
+  }; // Cierra el bloque.
+} // Cierra el bloque.
 
 // Grupo de pruebas.
 describe('OrderPage', () => {
@@ -51,7 +51,7 @@ describe('OrderPage', () => {
       { request: { query: ORDER_QUERY, variables: { id: 'o1' } }, result: { data: { order: order('PENDING', ['CONFIRMED', 'CANCELLED']) } } },
       // Confirmación.
       { request: { query: UPDATE_ORDER_STATUS_MUTATION, variables: { input: { orderId: 'o1', status: 'CONFIRMED' } } }, result: { data: { updateOrderStatus: order('CONFIRMED', ['SHIPPED', 'CANCELLED']) } } },
-    ];
+    ]; // Cierra el bloque.
     // Pintamos el detalle.
     renderWithProviders(<OrderPage />, { mocks, route: '/detalle/o1', path: '/detalle/:id' });
     // Estado inicial.
@@ -64,7 +64,7 @@ describe('OrderPage', () => {
     expect(await screen.findByText('Confirmado')).toBeInTheDocument();
     // Aparece el siguiente paso.
     expect(screen.getByRole('button', { name: 'Marcar como enviado' })).toBeInTheDocument();
-  });
+  }); // Cierra el bloque.
 
   // Error de transición.
   it('muestra el error si la API rechaza el cambio', async () => {
@@ -80,13 +80,13 @@ describe('OrderPage', () => {
         request: { query: UPDATE_ORDER_STATUS_MUTATION, variables: { input: { orderId: 'o1', status: 'CONFIRMED' } } },
         // Error.
         result: { data: null, errors: [{ message: 'Un pedido en CANCELLED no puede pasar a CONFIRMED.', extensions: { code: 'INVALID_STATUS_TRANSITION' } }] },
-      },
-    ];
+      }, // Cierra el bloque.
+    ]; // Cierra el bloque.
     // Pintamos.
     renderWithProviders(<OrderPage />, { mocks, route: '/detalle/o1', path: '/detalle/:id' });
     // Confirmamos.
     await user.click(await screen.findByRole('button', { name: 'Confirmar pedido' }));
     // Aparece el mensaje del servidor.
     expect(await screen.findByRole('alert')).toHaveTextContent('no puede pasar a CONFIRMED');
-  });
-});
+  }); // Cierra el bloque.
+}); // Cierra el bloque.

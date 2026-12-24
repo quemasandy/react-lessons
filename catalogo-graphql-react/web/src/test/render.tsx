@@ -12,7 +12,7 @@ import type { ReactElement } from 'react';
 import { createCache } from '../apollo/client';
 // Carrito.
 import { CartProvider } from '../cart/CartContext';
-import type { CartState } from '../cart/cart-reducer';
+import type { CartState } from '../cart/cart-reducer'; // Importa CartState.
 
 // Opciones de la utilidad.
 type Options = {
@@ -24,7 +24,7 @@ type Options = {
   path?: string;
   // Carrito inicial.
   cart?: CartState;
-};
+}; // Cierra el bloque.
 
 // Pinta `ui` dentro de los providers.
 export function renderWithProviders(ui: ReactElement, { mocks = [], route = '/', path = '/', cart }: Options = {}) {
@@ -36,14 +36,20 @@ export function renderWithProviders(ui: ReactElement, { mocks = [], route = '/',
       <MemoryRouter initialEntries={[route]}>
         {/* Carrito. */}
         <CartProvider initialCart={cart}>
+          {/* Contenedor de rutas. */}
           <Routes>
             {/* La pantalla en su ruta. */}
             <Route path={path} element={ui} />
             {/* Destino de navegaciones para comprobarlas. */}
             <Route path="/pedidos/:id" element={<p>Página del pedido</p>} />
+          {/* Cierra <Routes>. */}
           </Routes>
+        {/* Cierra <CartProvider>. */}
         </CartProvider>
+      {/* Cierra <MemoryRouter>. */}
       </MemoryRouter>
+    {/* Cierra <MockedProvider>. */}
     </MockedProvider>,
+  // Cierra el paréntesis.
   );
-}
+} // Cierra el bloque.

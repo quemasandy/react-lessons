@@ -6,14 +6,15 @@ import { Route, Routes } from 'react-router';
 import { Layout } from './components/Layout';
 // Páginas.
 import { CartPage } from './pages/CartPage';
-import { CatalogPage } from './pages/CatalogPage';
-import { OrderPage } from './pages/OrderPage';
-import { OrdersPage } from './pages/OrdersPage';
+import { CatalogPage } from './pages/CatalogPage'; // Importa CatalogPage.
+import { OrderPage } from './pages/OrderPage'; // Importa OrderPage.
+import { OrdersPage } from './pages/OrdersPage'; // Importa OrdersPage.
 
 // Componente raíz de rutas.
 export default function App() {
   // Árbol de rutas.
   return (
+    // Contenedor de rutas.
     <Routes>
       {/* Todas las páginas comparten el Layout. */}
       <Route element={<Layout />}>
@@ -27,7 +28,10 @@ export default function App() {
         <Route path="pedidos/:id" element={<OrderPage />} />
         {/* Cualquier otra URL. */}
         <Route path="*" element={<p>Página no encontrada.</p>} />
+      {/* Cierra <Route>. */}
       </Route>
+    {/* Cierra <Routes>. */}
     </Routes>
+  // Cierra el paréntesis.
   );
-}
+} // Cierra el bloque.

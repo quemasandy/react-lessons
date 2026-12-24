@@ -15,23 +15,23 @@ describe('máquina de estados del pedido', () => {
     expect(canTransition(OrderStatus.CONFIRMED, OrderStatus.SHIPPED)).toBe(true);
     // Tercer paso.
     expect(canTransition(OrderStatus.SHIPPED, OrderStatus.DELIVERED)).toBe(true);
-  });
+  }); // Cierra el bloque.
 
   // No se puede saltar pasos.
   it('impide saltar de PENDING a DELIVERED', () => {
     // Salto prohibido.
     expect(canTransition(OrderStatus.PENDING, OrderStatus.DELIVERED)).toBe(false);
-  });
+  }); // Cierra el bloque.
 
   // Un pedido enviado ya no se cancela.
   it('impide cancelar un pedido enviado', () => {
     // Cancelación tardía.
     expect(canTransition(OrderStatus.SHIPPED, OrderStatus.CANCELLED)).toBe(false);
-  });
+  }); // Cierra el bloque.
 
   // Los estados finales no tienen salida.
   it.each([OrderStatus.DELIVERED, OrderStatus.CANCELLED])('%s es un estado final', (status) => {
     // Lista vacía.
     expect(allowedTransitions(status)).toEqual([]);
-  });
-});
+  }); // Cierra el bloque.
+}); // Cierra el bloque.

@@ -11,7 +11,7 @@ export function mergeItems(items: readonly ItemLine[]): ItemLine[] {
   for (const item of items) {
     // Sumamos a lo que ya hubiera.
     totals.set(item.productId, (totals.get(item.productId) ?? 0) + item.quantity);
-  }
+  } // Cierra el bloque.
   // Ordenar por id hace que dos pedidos simultáneos bloqueen las filas en el mismo orden y no se bloqueen entre sí (deadlock).
   return [...totals.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([productId, quantity]) => ({ productId, quantity }));
-}
+} // Cierra el bloque.

@@ -4,4 +4,4 @@
 interface ImportMetaEnv {
   // URL de la API GraphQL.
   readonly VITE_GRAPHQL_URL?: string;
-}
+} // Cierra el bloque.

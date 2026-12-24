@@ -13,4 +13,4 @@ afterEach(() => {
   cleanup();
   // Borra el carrito guardado.
   localStorage.clear();
-});
+}); // Cierra el bloque.

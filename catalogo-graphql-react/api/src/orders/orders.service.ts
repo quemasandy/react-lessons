@@ -18,7 +18,7 @@ const withItems = { items: { orderBy: { id: 'asc' } } } as const;
 
 // Servicio de pedidos.
 @Injectable()
-export class OrdersService {
+export class OrdersService { // Declaración de la clase OrdersService.
   // Inyectamos Prisma.
   constructor(private readonly prisma: PrismaService) {}
 
@@ -34,14 +34,14 @@ export class OrdersService {
       take,
       // Incluimos las líneas.
       include: withItems,
-    });
-  }
+    }); // Cierra el bloque.
+  } // Cierra el bloque.
 
   // Un pedido por id, o null.
   findById(id: string) {
     // Búsqueda por clave primaria con sus líneas.
     return this.prisma.order.findUnique({ where: { id }, include: withItems });
-  }
+  } // Cierra el bloque.
 
   // Crea un pedido y descuenta el stock. O se hace todo, o no se hace nada.
   async create(input: CreateOrderInput) {
@@ -51,7 +51,7 @@ export class OrdersService {
     if (customerName.length < 2) {
       // Avisamos del campo concreto.
       throw new BadUserInputError('Revisa los datos del formulario.', [{ field: 'customerName', messages: ['Escribe tu nombre (mínimo 2 caracteres).'] }]);
-    }
+    } // Cierra el bloque.
     // Normalizamos el correo.
     const customerEmail = input.customerEmail.trim().toLowerCase();
     // Juntamos líneas repetidas del mismo producto.
@@ -79,7 +79,7 @@ export class OrdersService {
           const product = byId.get(item.productId)!;
           // Datos para el cliente.
           return { productId: product.id, productName: product.name, requested: item.quantity, available: product.stock };
-        });
+        }); // Cierra el bloque.
       // Si alguna no alcanza, cancelamos con el detalle completo.
       if (shortages.length > 0) throw new InsufficientStockError(shortages);
 
@@ -92,15 +92,15 @@ export class OrdersService {
           where: { id: item.productId, stock: { gte: item.quantity } },
           // Resta en la propia base, sin leer y escribir desde Node.
           data: { stock: { decrement: item.quantity } },
-        });
+        }); // Cierra el bloque.
         // count 0 significa que otra compra ganó la carrera.
         if (count === 0) {
           // Leemos el stock actual para informar con datos reales.
           const current = await tx.product.findUniqueOrThrow({ where: { id: item.productId } });
           // Error de stock insuficiente; el throw deshace la transacción.
           throw new InsufficientStockError([{ productId: current.id, productName: current.name, requested: item.quantity, available: current.stock }]);
-        }
-      }
+        } // Cierra el bloque.
+      } // Cierra el bloque.
 
       // El total lo calcula el servidor con los precios de la base, nunca el cliente.
       const totalCents = items.reduce((sum, item) => sum + byId.get(item.productId)!.priceCents * item.quantity, 0);
@@ -117,12 +117,12 @@ export class OrdersService {
           totalCents,
           // Líneas, cada una con el precio congelado.
           items: { create: items.map((item) => ({ productId: item.productId, quantity: item.quantity, unitPriceCents: byId.get(item.productId)!.priceCents })) },
-        },
+        }, // Cierra el bloque.
         // Devolvemos el pedido con sus líneas.
         include: withItems,
-      });
-    });
-  }
+      }); // Cierra el bloque.
+    }); // Cierra el bloque.
+  } // Cierra el bloque.
 
   // Cambia el estado de un pedido respetando la máquina de estados.
   async updateStatus({ orderId, status }: UpdateOrderStatusInput) {
@@ -143,7 +143,7 @@ export class OrdersService {
         const fresh = await tx.order.findUniqueOrThrow({ where: { id: orderId } });
         // Error con el estado real.
         throw new InvalidStatusTransitionError(fresh.status, status, allowedTransitions(fresh.status));
-      }
+      } // Cierra el bloque.
 
       // Al cancelar, las unidades vuelven al catálogo.
       if (status === OrderStatus.CANCELLED) {
@@ -151,11 +151,11 @@ export class OrdersService {
         for (const item of order.items) {
           // Suma las unidades devueltas.
           await tx.product.update({ where: { id: item.productId }, data: { stock: { increment: item.quantity } } });
-        }
-      }
+        } // Cierra el bloque.
+      } // Cierra el bloque.
 
       // Devolvemos el pedido actualizado.
       return tx.order.findUniqueOrThrow({ where: { id: orderId }, include: withItems });
-    });
-  }
-}
+    }); // Cierra el bloque.
+  } // Cierra el bloque.
+} // Cierra el bloque.

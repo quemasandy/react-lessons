@@ -11,12 +11,12 @@ import { OrderStatus } from './order-status';
 
 // Una línea que el cliente quiere comprar.
 @InputType()
-export class OrderItemInput {
+export class OrderItemInput { // Declaración de la clase OrderItemInput.
   // Producto a comprar.
   @Field(() => ID)
   // Debe ser un UUID.
   @IsUUID('all', { message: 'El producto no tiene un id válido.' })
-  productId: string;
+  productId: string; // Tipo TypeScript del campo.
 
   // Unidades.
   @Field(() => Int)
@@ -26,25 +26,25 @@ export class OrderItemInput {
   @Min(1, { message: 'La cantidad mínima es 1.' })
   // Límite razonable por línea.
   @Max(99, { message: 'La cantidad máxima por producto es 99.' })
-  quantity: number;
-}
+  quantity: number; // Tipo TypeScript del campo.
+} // Cierra el bloque.
 
 // Datos para crear un pedido.
 @InputType()
-export class CreateOrderInput {
+export class CreateOrderInput { // Declaración de la clase CreateOrderInput.
   // Nombre del cliente.
   @Field()
   // Al menos dos letras, sin contar espacios de los extremos (lo recortamos en el servicio).
   @MinLength(2, { message: 'Escribe tu nombre (mínimo 2 caracteres).' })
   // Máximo 80.
   @MaxLength(80, { message: 'El nombre admite hasta 80 caracteres.' })
-  customerName: string;
+  customerName: string; // Tipo TypeScript del campo.
 
   // Correo del cliente.
   @Field()
   // Debe tener formato de correo.
   @IsEmail({}, { message: 'Escribe un correo válido.' })
-  customerEmail: string;
+  customerEmail: string; // Tipo TypeScript del campo.
 
   // Líneas del pedido.
   @Field(() => [OrderItemInput])
@@ -56,21 +56,21 @@ export class CreateOrderInput {
   @ValidateNested({ each: true })
   // Indica a class-transformer la clase de cada elemento.
   @Type(() => OrderItemInput)
-  items: OrderItemInput[];
-}
+  items: OrderItemInput[]; // Tipo TypeScript del campo.
+} // Cierra el bloque.
 
 // Datos para cambiar el estado de un pedido.
 @InputType()
-export class UpdateOrderStatusInput {
+export class UpdateOrderStatusInput { // Declaración de la clase UpdateOrderStatusInput.
   // Pedido a modificar.
   @Field(() => ID)
   // Debe ser un UUID.
   @IsUUID('all', { message: 'El pedido no tiene un id válido.' })
-  orderId: string;
+  orderId: string; // Tipo TypeScript del campo.
 
   // Estado nuevo.
   @Field(() => OrderStatus)
   // Debe ser un valor del enum.
   @IsEnum(OrderStatus)
-  status: OrderStatus;
-}
+  status: OrderStatus; // Tipo TypeScript del campo.
+} // Cierra el bloque.

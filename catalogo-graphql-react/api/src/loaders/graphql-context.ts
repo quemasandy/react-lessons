@@ -11,4 +11,4 @@ export type GraphQLContext = {
   req: Request;
   // Loaders recién creados para esta petición.
   loaders: Loaders;
-};
+}; // Cierra el bloque.

@@ -9,4 +9,4 @@ import { STATUS_LABEL } from '../lib/order-status';
 export function StatusBadge({ status }: { status: OrderStatus }) {
   // La clase CSS cambia el color según el estado.
   return <span className={`status status-${status.toLowerCase()}`}>{STATUS_LABEL[status]}</span>;
-}
+} // Cierra el bloque.

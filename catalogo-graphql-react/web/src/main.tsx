@@ -29,8 +29,13 @@ createRoot(document.getElementById('root')!).render(
         <CartProvider>
           {/* Rutas. */}
           <App />
+        {/* Cierra <CartProvider>. */}
         </CartProvider>
+      {/* Cierra <BrowserRouter>. */}
       </BrowserRouter>
+    {/* Cierra <ApolloProvider>. */}
     </ApolloProvider>
+  {/* Cierra <StrictMode>. */}
   </StrictMode>,
+// Cierra el paréntesis.
 );

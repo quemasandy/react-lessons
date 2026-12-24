@@ -7,18 +7,18 @@ import { OrderStatus } from './order-status';
 
 // Línea de pedido.
 @ObjectType({ description: 'Línea de un pedido.' })
-export class OrderItem {
+export class OrderItem { // Declaración de la clase OrderItem.
   // Id de la línea.
   @Field(() => ID)
-  id: string;
+  id: string; // Tipo TypeScript del campo.
 
   // Unidades compradas.
   @Field(() => Int)
-  quantity: number;
+  quantity: number; // Tipo TypeScript del campo.
 
   // Precio unitario congelado al comprar.
   @Field(() => Int, { description: 'Precio unitario en centavos en el momento de la compra.' })
-  unitPriceCents: number;
+  unitPriceCents: number; // Tipo TypeScript del campo.
 
   // Id del producto; no se expone, lo usa el resolver de `product`.
   productId: string;
@@ -28,38 +28,38 @@ export class OrderItem {
 
 // Pedido.
 @ObjectType({ description: 'Pedido de un cliente.' })
-export class Order {
+export class Order { // Declaración de la clase Order.
   // Id del pedido.
   @Field(() => ID)
-  id: string;
+  id: string; // Tipo TypeScript del campo.
 
   // Nombre del cliente.
   @Field()
-  customerName: string;
+  customerName: string; // Tipo TypeScript del campo.
 
   // Correo del cliente.
   @Field()
-  customerEmail: string;
+  customerEmail: string; // Tipo TypeScript del campo.
 
   // Estado actual.
   @Field(() => OrderStatus)
-  status: OrderStatus;
+  status: OrderStatus; // Tipo TypeScript del campo.
 
   // Total en centavos calculado por el servidor.
   @Field(() => Int)
-  totalCents: number;
+  totalCents: number; // Tipo TypeScript del campo.
 
   // Fecha de creación.
   @Field()
-  createdAt: Date;
+  createdAt: Date; // Tipo TypeScript del campo.
 
   // Fecha de la última modificación.
   @Field()
-  updatedAt: Date;
+  updatedAt: Date; // Tipo TypeScript del campo.
 
   // Líneas del pedido (el servicio las trae con `include`).
   @Field(() => [OrderItem])
-  items: OrderItem[];
+  items: OrderItem[]; // Tipo TypeScript del campo.
 
   // `allowedTransitions` se resuelve en OrdersResolver a partir del estado.
 }

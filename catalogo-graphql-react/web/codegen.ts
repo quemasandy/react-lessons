@@ -21,7 +21,7 @@ const config: CodegenConfig = {
       presetConfig: {
         // Sin enmascarado de fragmentos para mantener el ejemplo simple.
         fragmentMasking: false,
-      },
+      }, // Cierra el bloque.
       // Opciones de los tipos.
       config: {
         // import type en el código generado (lo exige verbatimModuleSyntax).
@@ -30,10 +30,10 @@ const config: CodegenConfig = {
         scalars: { DateTime: 'string' },
         // Enums como uniones de texto ('PENDING' | ...), compatibles con erasableSyntaxOnly.
         enumsAsTypes: true,
-      },
-    },
-  },
-};
+      }, // Cierra el bloque.
+    }, // Cierra el bloque.
+  }, // Cierra el bloque.
+}; // Cierra el bloque.
 
 // Exportamos la configuración.
 export default config;

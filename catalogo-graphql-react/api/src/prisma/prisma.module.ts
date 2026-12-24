@@ -13,6 +13,6 @@ import { PrismaService } from './prisma.service';
   providers: [PrismaService],
   // Y la deja disponible para otros módulos.
   exports: [PrismaService],
-})
+}) // Cierra el bloque.
 // Clase vacía: la configuración está en el decorador.
 export class PrismaModule {}

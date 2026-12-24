@@ -19,8 +19,8 @@ export function flattenValidationErrors(errors: ValidationError[], parent = ''):
     const children = flattenValidationErrors(error.children ?? [], field);
     // Devolvemos los propios seguidos de los de los hijos.
     return [...own, ...children];
-  });
-}
+  }); // Cierra el bloque.
+} // Cierra el bloque.
 
 // Crea el ValidationPipe global de la aplicación.
 export function createValidationPipe(): ValidationPipe {
@@ -32,5 +32,5 @@ export function createValidationPipe(): ValidationPipe {
     whitelist: true,
     // Cuando hay errores, lanzamos nuestro error en lugar de una excepción HTTP 400.
     exceptionFactory: (errors) => new BadUserInputError('Revisa los datos del formulario.', flattenValidationErrors(errors)),
-  });
-}
+  }); // Cierra el bloque.
+} // Cierra el bloque.

@@ -11,7 +11,7 @@ import { PrismaClient } from '../src/generated/prisma/client';
 const prisma = new PrismaClient({
   // El adaptador recibe la cadena de conexión de PostgreSQL.
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
-});
+}); // Cierra el bloque.
 
 // Tipo de cada producto de ejemplo: los mismos campos que pide la tabla Product.
 type SeedProduct = {
@@ -25,7 +25,7 @@ type SeedProduct = {
   priceCents: number;
   // Unidades disponibles.
   stock: number;
-};
+}; // Cierra el bloque.
 
 // Lista de productos ficticios de una tienda de café.
 const products: SeedProduct[] = [
@@ -57,7 +57,7 @@ const products: SeedProduct[] = [
   { name: 'Hierbaluisa y menta 50 g', description: 'Mezcla relajante para la tarde.', category: 'Té e infusiones', priceCents: 620, stock: 22 },
   // Otro té.
   { name: 'Chai especiado 120 g', description: 'Té negro con canela, cardamomo y jengibre.', category: 'Té e infusiones', priceCents: 1150, stock: 9 },
-];
+]; // Cierra el bloque.
 
 // Función principal del seed.
 async function main(): Promise<void> {
@@ -71,11 +71,11 @@ async function main(): Promise<void> {
       update: product,
       // Si no existe, lo creamos.
       create: product,
-    });
-  }
+    }); // Cierra el bloque.
+  } // Cierra el bloque.
   // Informamos cuántos productos quedaron cargados.
   console.log(`Seed listo: ${products.length} productos.`);
-}
+} // Cierra el bloque.
 
 // Ejecutamos el seed.
 main()
@@ -85,6 +85,6 @@ main()
     console.error(error);
     // Marca el proceso como fallido.
     process.exitCode = 1;
-  })
+  }) // Cierra el bloque.
   // Pase lo que pase, cerramos la conexión con la base.
   .finally(() => prisma.$disconnect());

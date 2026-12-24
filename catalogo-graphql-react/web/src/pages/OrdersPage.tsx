@@ -6,14 +6,14 @@ import { useQuery } from '@apollo/client/react';
 import { Link, useSearchParams } from 'react-router';
 // Componentes.
 import { ErrorMessage } from '../components/ErrorMessage';
-import { StatusBadge } from '../components/StatusBadge';
+import { StatusBadge } from '../components/StatusBadge'; // Importa StatusBadge.
 // Consulta tipada y tipos.
 import { ORDERS_QUERY } from '../graphql/operations';
-import type { OrderStatus } from '../gql/graphql';
+import type { OrderStatus } from '../gql/graphql'; // Importa OrderStatus.
 // Utilidades.
 import { toUiError } from '../lib/errors';
-import { formatCents } from '../lib/money';
-import { STATUS_LABEL } from '../lib/order-status';
+import { formatCents } from '../lib/money'; // Importa formatCents.
+import { STATUS_LABEL } from '../lib/order-status'; // Importa STATUS_LABEL.
 
 // Estados en el orden del ciclo de vida.
 const STATUSES: OrderStatus[] = ['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED'];
@@ -43,11 +43,17 @@ export function OrdersPage() {
           <option value="">Todos</option>
           {/* Una opción por estado. */}
           {STATUSES.map((value) => (
+            // Opción del desplegable.
             <option key={value} value={value}>
+              {/* Muestra el valor en pantalla. */}
               {STATUS_LABEL[value]}
+            {/* Cierra <option>. */}
             </option>
+          // Cierra el bloque.
           ))}
+        {/* Cierra <select>. */}
         </select>
+      {/* Cierra <label>. */}
       </label>
       {/* Error. */}
       {error && <ErrorMessage error={toUiError(error)} onRetry={() => void refetch()} />}
@@ -57,6 +63,7 @@ export function OrdersPage() {
       {data && data.orders.length === 0 && <p>Todavía no hay pedidos con ese estado.</p>}
       {/* Lista. */}
       <ul className="order-list">
+        {/* Recorre la lista y pinta un elemento por cada valor. */}
         {data?.orders.map((order) => (
           // Un elemento por pedido.
           <li key={order.id}>
@@ -64,16 +71,24 @@ export function OrdersPage() {
             <Link to={`/pedidos/${order.id}`}>
               {/* Cliente y fecha. */}
               <span>
+                {/* Muestra el valor en pantalla. */}
                 {order.customerName} · {new Date(order.createdAt).toLocaleString('es-EC')}
+              {/* Cierra <span>. */}
               </span>
               {/* Total. */}
               <strong>{formatCents(order.totalCents)}</strong>
               {/* Estado. */}
               <StatusBadge status={order.status} />
+            {/* Cierra <Link>. */}
             </Link>
+          {/* Cierra <li>. */}
           </li>
+        // Cierra el bloque.
         ))}
+      {/* Cierra <ul>. */}
       </ul>
+    {/* Cierra <section>. */}
     </section>
+  // Cierra el paréntesis.
   );
-}
+} // Cierra el bloque.

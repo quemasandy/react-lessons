@@ -29,7 +29,7 @@ export function ProductCard({ product }: ProductCardProps) {
     dispatch({ type: 'add', product: { productId: product.id, name: product.name, priceCents: product.priceCents, stock: product.stock }, quantity });
     // Volvemos a 1 para la próxima vez.
     setQuantity(1);
-  }
+  } // Cierra el bloque.
 
   // Marcado de la tarjeta.
   return (
@@ -37,7 +37,9 @@ export function ProductCard({ product }: ProductCardProps) {
     <article className="card" aria-label={product.name}>
       {/* Imagen, o una inicial si no hay. */}
       <div className="card-image" aria-hidden="true">
+        {/* Muestra el valor en pantalla. */}
         {product.imageUrl ? <img src={product.imageUrl} alt="" /> : product.name.charAt(0)}
+      {/* Cierra <div>. */}
       </div>
       {/* Categoría. */}
       <p className="muted">{product.category}</p>
@@ -51,6 +53,7 @@ export function ProductCard({ product }: ProductCardProps) {
         <strong>{formatCents(product.priceCents)}</strong>
         {/* Stock: inStock lo calcula la API. */}
         <span className={product.inStock ? 'muted' : 'danger'}>{product.inStock ? `${product.stock} disponibles` : 'Agotado'}</span>
+      {/* Cierra <p>. */}
       </p>
       {/* Controles para añadir. */}
       <div className="card-actions">
@@ -72,14 +75,20 @@ export function ProductCard({ product }: ProductCardProps) {
             onChange={(event) => setQuantity(Number(event.target.value) || 1)}
             // Deshabilitado si no queda nada que añadir.
             disabled={remaining === 0}
+          // Cierra la etiqueta.
           />
+        {/* Cierra <label>. */}
         </label>
         {/* Botón de añadir. */}
         <button type="button" className="button" onClick={handleAdd} disabled={remaining === 0}>
           {/* Texto según el caso. */}
           {product.inStock ? (remaining === 0 ? 'Todo en el carrito' : 'Añadir') : 'Sin stock'}
+        {/* Cierra <button>. */}
         </button>
+      {/* Cierra <div>. */}
       </div>
+    {/* Cierra <article>. */}
     </article>
+  // Cierra el paréntesis.
   );
-}
+} // Cierra el bloque.

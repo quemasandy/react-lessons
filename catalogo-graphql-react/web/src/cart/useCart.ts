@@ -13,4 +13,4 @@ export function useCart(): CartContextValue {
   if (!value) throw new Error('useCart debe usarse dentro de <CartProvider>.');
   // Devolvemos el valor.
   return value;
-}
+} // Cierra el bloque.

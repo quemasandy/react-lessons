@@ -14,8 +14,8 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 // Los resolvers que forman el esquema.
 import { OrderItemResolver } from './orders/order-item.resolver';
-import { OrdersResolver } from './orders/orders.resolver';
-import { ProductsResolver } from './products/products.resolver';
+import { OrdersResolver } from './orders/orders.resolver'; // Importa OrdersResolver.
+import { ProductsResolver } from './products/products.resolver'; // Importa ProductsResolver.
 
 // Función principal.
 async function main(): Promise<void> {
@@ -31,7 +31,7 @@ async function main(): Promise<void> {
   await app.close();
   // Aviso en la terminal.
   console.log('schema.gql actualizado');
-}
+} // Cierra el bloque.
 
 // Ejecutamos.
 void main();

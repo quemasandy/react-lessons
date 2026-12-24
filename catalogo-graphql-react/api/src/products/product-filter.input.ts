@@ -17,7 +17,7 @@ export class ProductFilter {
   @IsString()
   // Limitamos el largo para evitar búsquedas abusivas.
   @MaxLength(80, { message: 'La búsqueda admite hasta 80 caracteres.' })
-  search?: string;
+  search?: string; // Tipo TypeScript del campo.
 
   // Categoría exacta.
   @Field({ nullable: true })
@@ -25,7 +25,7 @@ export class ProductFilter {
   @IsOptional()
   // Debe ser texto.
   @IsString()
-  category?: string;
+  category?: string; // Tipo TypeScript del campo.
 
   // Si es true, solo productos con stock.
   @Field({ nullable: true, description: 'Si es true, oculta los productos agotados.' })
@@ -33,5 +33,5 @@ export class ProductFilter {
   @IsOptional()
   // Debe ser booleano.
   @IsBoolean()
-  inStockOnly?: boolean;
-}
+  inStockOnly?: boolean; // Tipo TypeScript del campo.
+} // Cierra el bloque.

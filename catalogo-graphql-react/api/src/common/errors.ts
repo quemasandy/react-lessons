@@ -15,7 +15,7 @@ export enum ErrorCode {
   INVALID_STATUS_TRANSITION = 'INVALID_STATUS_TRANSITION',
   // Fallo inesperado del servidor; el mensaje real se oculta al cliente.
   INTERNAL_SERVER_ERROR = 'INTERNAL_SERVER_ERROR',
-}
+} // Cierra el bloque.
 
 // Lista de códigos que nosotros lanzamos a propósito y que es seguro mostrar al cliente.
 export const PUBLIC_ERROR_CODES: ReadonlySet<string> = new Set([
@@ -27,7 +27,7 @@ export const PUBLIC_ERROR_CODES: ReadonlySet<string> = new Set([
   ErrorCode.INSUFFICIENT_STOCK,
   // Cambio de estado prohibido.
   ErrorCode.INVALID_STATUS_TRANSITION,
-]);
+]); // Cierra el bloque.
 
 // Detalle de un campo inválido: qué campo y qué falló.
 export type FieldError = {
@@ -35,7 +35,7 @@ export type FieldError = {
   field: string;
   // Mensajes en español para ese campo.
   messages: string[];
-};
+}; // Cierra el bloque.
 
 // Detalle de un producto sin stock suficiente.
 export type StockShortage = {
@@ -47,7 +47,7 @@ export type StockShortage = {
   requested: number;
   // Unidades que quedan.
   available: number;
-};
+}; // Cierra el bloque.
 
 // Clase base: todos nuestros errores llevan un código y, opcionalmente, datos extra.
 export class AppError extends GraphQLError {
@@ -55,8 +55,8 @@ export class AppError extends GraphQLError {
   constructor(message: string, code: ErrorCode, details: Record<string, unknown> = {}) {
     // Guardamos el código y los datos en extensions, que Apollo envía tal cual al cliente.
     super(message, { extensions: { code, ...details } });
-  }
-}
+  } // Cierra el bloque.
+} // Cierra el bloque.
 
 // Error de validación de entrada con la lista de campos que fallaron.
 export class BadUserInputError extends AppError {
@@ -64,8 +64,8 @@ export class BadUserInputError extends AppError {
   constructor(message: string, fields: FieldError[] = []) {
     // Código BAD_USER_INPUT con los campos en extensions.fields.
     super(message, ErrorCode.BAD_USER_INPUT, { fields });
-  }
-}
+  } // Cierra el bloque.
+} // Cierra el bloque.
 
 // Error de recurso inexistente.
 export class NotFoundError extends AppError {
@@ -73,8 +73,8 @@ export class NotFoundError extends AppError {
   constructor(resource: 'Product' | 'Order', id: string) {
     // Mensaje legible y datos para que el cliente sepa qué falta.
     super(`${resource === 'Product' ? 'El producto' : 'El pedido'} ${id} no existe.`, ErrorCode.NOT_FOUND, { resource, id });
-  }
-}
+  } // Cierra el bloque.
+} // Cierra el bloque.
 
 // Error de stock insuficiente con todas las líneas que no alcanzan.
 export class InsufficientStockError extends AppError {
@@ -84,8 +84,8 @@ export class InsufficientStockError extends AppError {
     const detail = shortages.map((s) => `«${s.productName}» (pediste ${s.requested}, quedan ${s.available})`).join(', ');
     // Código INSUFFICIENT_STOCK con el detalle en extensions.shortages.
     super(`No hay stock suficiente para: ${detail}.`, ErrorCode.INSUFFICIENT_STOCK, { shortages });
-  }
-}
+  } // Cierra el bloque.
+} // Cierra el bloque.
 
 // Error de transición de estado no permitida.
 export class InvalidStatusTransitionError extends AppError {
@@ -93,5 +93,5 @@ export class InvalidStatusTransitionError extends AppError {
   constructor(from: string, to: string, allowed: readonly string[]) {
     // Mensaje con los estados y la lista de opciones válidas.
     super(`Un pedido en ${from} no puede pasar a ${to}.`, ErrorCode.INVALID_STATUS_TRANSITION, { from, to, allowed });
-  }
-}
+  } // Cierra el bloque.
+} // Cierra el bloque.

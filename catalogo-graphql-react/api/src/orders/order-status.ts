@@ -11,7 +11,7 @@ registerEnumType(OrderStatus, {
   name: 'OrderStatus',
   // Descripción visible en Apollo Sandbox.
   description: 'Estado del ciclo de vida de un pedido.',
-});
+}); // Cierra el bloque.
 
 // Re-exportamos el enum para importarlo desde aquí.
 export { OrderStatus };
@@ -28,16 +28,16 @@ export const ORDER_TRANSITIONS: Readonly<Record<OrderStatus, readonly OrderStatu
   DELIVERED: [],
   // Cancelado: final.
   CANCELLED: [],
-};
+}; // Cierra el bloque.
 
 // Devuelve los estados a los que se puede pasar desde `from`.
 export function allowedTransitions(from: OrderStatus): readonly OrderStatus[] {
   // Consulta directa a la tabla de transiciones.
   return ORDER_TRANSITIONS[from];
-}
+} // Cierra el bloque.
 
 // Indica si el cambio `from → to` está permitido.
 export function canTransition(from: OrderStatus, to: OrderStatus): boolean {
   // Está permitido si `to` aparece en la lista de `from`.
   return ORDER_TRANSITIONS[from].includes(to);
-}
+} // Cierra el bloque.

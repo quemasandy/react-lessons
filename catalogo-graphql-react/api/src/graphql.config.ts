@@ -34,5 +34,5 @@ export function createGraphQLConfig(prisma: PrismaService): Omit<ApolloDriverCon
     formatError,
     // Se ejecuta en cada petición: loaders nuevos para que su caché no se comparta entre peticiones.
     context: ({ req }: { req: unknown }) => ({ req, loaders: createLoaders(prisma) }),
-  };
-}
+  }; // Cierra el bloque.
+} // Cierra el bloque.

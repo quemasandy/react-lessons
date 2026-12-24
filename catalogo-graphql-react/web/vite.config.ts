@@ -19,5 +19,5 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     // Dónde buscar pruebas.
     include: ['src/**/*.test.{ts,tsx}'],
-  },
-});
+  }, // Cierra el bloque.
+}); // Cierra el bloque.

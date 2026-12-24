@@ -25,7 +25,7 @@ async function bootstrap(): Promise<void> {
   await app.listen(port);
   // Mensaje con la URL del Sandbox.
   console.log(`API GraphQL lista en http://localhost:${port}/graphql`);
-}
+} // Cierra el bloque.
 
 // Ejecutamos el arranque.
 void bootstrap();

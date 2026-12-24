@@ -13,14 +13,14 @@ export default function setup(): void {
   if (!existsSync('.env.test')) {
     // Explicamos cómo arreglarlo.
     throw new Error('Falta api/.env.test. Copia .env.test.example y levanta PostgreSQL con `docker compose up -d`.');
-  }
+  } // Cierra el bloque.
   // Cargamos DATABASE_URL de pruebas, sobrescribiendo la de .env si la hubiera.
   config({ path: '.env.test', override: true, quiet: true });
   // Protección: la URL debe apuntar a una base cuyo nombre termine en _test.
   if (!/\/\w+_test(\?|$)/.test(process.env.DATABASE_URL ?? '')) {
     // Si no, paramos antes de borrar datos.
     throw new Error('DATABASE_URL de .env.test debe apuntar a una base que termine en _test.');
-  }
+  } // Cierra el bloque.
   // Aplicamos las migraciones pendientes a la base de pruebas.
   execSync('npx prisma migrate deploy', { stdio: 'inherit', env: process.env });
-}
+} // Cierra el bloque.

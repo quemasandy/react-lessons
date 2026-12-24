@@ -4,7 +4,7 @@
 import { Module } from '@nestjs/common';
 // Piezas del módulo.
 import { ProductsResolver } from './products.resolver';
-import { ProductsService } from './products.service';
+import { ProductsService } from './products.service'; // Importa ProductsService.
 
 // Registramos el resolver y el servicio.
 @Module({
@@ -12,6 +12,6 @@ import { ProductsService } from './products.service';
   providers: [ProductsResolver, ProductsService],
   // Exportamos el servicio por si otro módulo lo necesita.
   exports: [ProductsService],
-})
+}) // Cierra el bloque.
 // Clase del módulo.
 export class ProductsModule {}

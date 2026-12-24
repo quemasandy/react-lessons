@@ -23,7 +23,7 @@ export function formatError(formatted: GraphQLFormattedError, error: unknown): G
     const { stacktrace: _stacktrace, ...extensions } = formatted.extensions ?? {};
     // Devolvemos el mensaje, la ruta y las extensiones públicas.
     return { ...formatted, extensions: { ...extensions, code } };
-  }
+  } // Cierra el bloque.
   // Cualquier otro error es inesperado: lo registramos completo en el servidor...
   logger.error(formatted.message, error instanceof Error ? error.stack : undefined);
   // ...y al cliente solo le mandamos un mensaje genérico, sin detalles de la base ni del código.
@@ -34,5 +34,5 @@ export function formatError(formatted: GraphQLFormattedError, error: unknown): G
     path: formatted.path,
     // Código estable para el frontend.
     extensions: { code: ErrorCode.INTERNAL_SERVER_ERROR },
-  };
-}
+  }; // Cierra el bloque.
+} // Cierra el bloque.

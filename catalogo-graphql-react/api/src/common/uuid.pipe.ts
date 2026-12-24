@@ -17,8 +17,8 @@ export class UuidPipe implements PipeTransform<string, string> {
     if (!isUUID(value)) {
       // Error con el campo id marcado.
       throw new BadUserInputError('El id no tiene un formato válido.', [{ field: 'id', messages: ['Debe ser un UUID.'] }]);
-    }
+    } // Cierra el bloque.
     // Si es válido, sigue hacia el resolver.
     return value;
-  }
-}
+  } // Cierra el bloque.
+} // Cierra el bloque.

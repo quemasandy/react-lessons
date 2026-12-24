@@ -13,12 +13,12 @@ import { Product } from './product.model';
 export class ProductEdge {
   // Cursor de este elemento.
   @Field()
-  cursor: string;
+  cursor: string; // Tipo TypeScript del campo.
 
   // El producto en sí.
   @Field(() => Product)
-  node: Product;
-}
+  node: Product; // Tipo TypeScript del campo.
+} // Cierra el bloque.
 
 // La página completa.
 @ObjectType({ description: 'Página de productos con cursores.' })
@@ -26,13 +26,13 @@ export class ProductEdge {
 export class ProductConnection {
   // Elementos de esta página.
   @Field(() => [ProductEdge])
-  edges: ProductEdge[];
+  edges: ProductEdge[]; // Tipo TypeScript del campo.
 
   // Datos para pedir la página siguiente.
   @Field(() => PageInfo)
-  pageInfo: PageInfo;
+  pageInfo: PageInfo; // Tipo TypeScript del campo.
 
   // Total de productos que cumplen el filtro (útil para mostrar "14 productos").
   @Field(() => Int)
-  totalCount: number;
-}
+  totalCount: number; // Tipo TypeScript del campo.
+} // Cierra el bloque.

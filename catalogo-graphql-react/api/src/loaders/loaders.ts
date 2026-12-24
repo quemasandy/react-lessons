@@ -15,7 +15,7 @@ export type ProductReader = { product: { findMany: PrismaService['product']['fin
 export type Loaders = {
   // Busca productos por id en lote.
   productById: DataLoader<string, Product | null>;
-};
+}; // Cierra el bloque.
 
 // Crea loaders nuevos. Se llama una vez POR PETICIÓN para que la caché no mezcle datos de distintos usuarios.
 export function createLoaders(prisma: ProductReader): Loaders {
@@ -29,6 +29,6 @@ export function createLoaders(prisma: ProductReader): Loaders {
       const byId = new Map(rows.map((row) => [row.id, row]));
       // Respetamos el orden de los ids pedidos; null si alguno no existe.
       return ids.map((id) => byId.get(id) ?? null);
-    }),
-  };
-}
+    }), // Cierra el bloque.
+  }; // Cierra el bloque.
+} // Cierra el bloque.

@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 // Consultas y usuario simulado.
 import { screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import userEvent from '@testing-library/user-event'; // Importa userEvent.
 // Utilidad de render.
 import { renderWithProviders } from '../test/render';
 // Mutación.
@@ -26,7 +26,7 @@ async function fillAndSubmit(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText('Correo'), 'ana@example.com');
   // Enviar.
   await user.click(screen.getByRole('button', { name: 'Confirmar pedido' }));
-}
+} // Cierra el bloque.
 
 // Grupo de pruebas.
 describe('CartPage', () => {
@@ -36,7 +36,7 @@ describe('CartPage', () => {
     const user = userEvent.setup();
     // La API responde con INSUFFICIENT_STOCK.
     const mocks = [
-      {
+      { // Abre el objeto.
         // Petición esperada.
         request: { query: CREATE_ORDER_MUTATION, variables },
         // Respuesta con error de negocio.
@@ -45,16 +45,16 @@ describe('CartPage', () => {
           data: null,
           // El error tal como lo formatea la API.
           errors: [
-            {
+            { // Abre el objeto.
               // Mensaje del servidor.
               message: 'No hay stock suficiente para: «Café de Zaruma» (pediste 3, quedan 1).',
               // Código y detalle.
               extensions: { code: 'INSUFFICIENT_STOCK', shortages: [{ productId: 'p1', productName: 'Café de Zaruma', requested: 3, available: 1 }] },
-            },
-          ],
-        },
-      },
-    ];
+            }, // Cierra el bloque.
+          ], // Cierra el bloque.
+        }, // Cierra el bloque.
+      }, // Cierra el bloque.
+    ]; // Cierra el bloque.
     // Pintamos el carrito.
     renderWithProviders(<CartPage />, { mocks, cart, route: '/carrito', path: '/carrito' });
     // Enviamos.
@@ -65,7 +65,7 @@ describe('CartPage', () => {
     await user.click(screen.getByRole('button', { name: 'Ajustar cantidades al stock disponible' }));
     // La cantidad bajó a 1.
     expect(screen.getByLabelText('Cantidad de Café de Zaruma')).toHaveValue(1);
-  });
+  }); // Cierra el bloque.
 
   // Errores de campo.
   it('marca los campos que la API rechaza', async () => {
@@ -73,13 +73,13 @@ describe('CartPage', () => {
     const user = userEvent.setup();
     // La API responde con BAD_USER_INPUT.
     const mocks = [
-      {
+      { // Abre el objeto.
         // Petición esperada.
         request: { query: CREATE_ORDER_MUTATION, variables },
         // Error de validación.
         result: { data: null, errors: [{ message: 'Revisa los datos del formulario.', extensions: { code: 'BAD_USER_INPUT', fields: [{ field: 'customerEmail', messages: ['Escribe un correo válido.'] }] } }] },
-      },
-    ];
+      }, // Cierra el bloque.
+    ]; // Cierra el bloque.
     // Pintamos el carrito.
     renderWithProviders(<CartPage />, { mocks, cart, route: '/carrito', path: '/carrito' });
     // Enviamos.
@@ -88,7 +88,7 @@ describe('CartPage', () => {
     expect(await screen.findByText('Escribe un correo válido.')).toBeInTheDocument();
     // ...y el campo queda marcado como inválido.
     expect(screen.getByLabelText('Correo')).toHaveAttribute('aria-invalid', 'true');
-  });
+  }); // Cierra el bloque.
 
   // Camino feliz.
   it('crea el pedido, vacía el carrito y navega al detalle', async () => {
@@ -116,7 +116,7 @@ describe('CartPage', () => {
       allowedTransitions: ['CONFIRMED', 'CANCELLED'] as const,
       // Líneas.
       items: [{ __typename: 'OrderItem' as const, id: 'i1', quantity: 3, unitPriceCents: 1890, subtotalCents: 5670, product: { __typename: 'Product' as const, id: 'p1', name: 'Café de Zaruma', stock: 0, inStock: false } }],
-    };
+    }; // Cierra el bloque.
     // Respuesta exitosa.
     const mocks = [{ request: { query: CREATE_ORDER_MUTATION, variables }, result: { data: { createOrder: order } } }];
     // Pintamos el carrito.
@@ -127,5 +127,5 @@ describe('CartPage', () => {
     expect(await screen.findByText('Página del pedido')).toBeInTheDocument();
     // El carrito guardado quedó vacío.
     expect(JSON.parse(localStorage.getItem('catalogo-graphql.cart') ?? '{}')).toEqual({ lines: [] });
-  });
-});
+  }); // Cierra el bloque.
+}); // Cierra el bloque.

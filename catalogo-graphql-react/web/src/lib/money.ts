@@ -7,4 +7,4 @@ const formatter = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 
 export function formatCents(cents: number): string {
   // Dividimos entre 100 solo al mostrar; los cálculos siguen en enteros.
   return formatter.format(cents / 100);
-}
+} // Cierra el bloque.

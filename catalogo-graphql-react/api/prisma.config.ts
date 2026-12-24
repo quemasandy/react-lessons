@@ -15,10 +15,10 @@ export default defineConfig({
     path: 'prisma/migrations',
     // Comando que ejecuta `prisma db seed` para cargar datos de ejemplo.
     seed: 'tsx prisma/seed.ts',
-  },
+  }, // Cierra el bloque.
   // Conexión que usan la CLI y las migraciones.
   datasource: {
     // URL de PostgreSQL tomada de DATABASE_URL. Si falta, `prisma generate` funciona igual (no necesita base) y las migraciones fallan con un aviso claro.
     url: process.env.DATABASE_URL ?? '',
-  },
-});
+  }, // Cierra el bloque.
+}); // Cierra el bloque.

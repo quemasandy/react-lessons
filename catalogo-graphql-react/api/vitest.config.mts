@@ -9,7 +9,7 @@ export default defineConfig({
   test: {
     // Dos proyectos que se eligen con --project.
     projects: [
-      {
+      { // Abre el objeto.
         // Proyecto de pruebas unitarias: no necesitan base de datos.
         test: {
           // Nombre del proyecto.
@@ -18,9 +18,9 @@ export default defineConfig({
           include: ['src/**/*.spec.ts'],
           // Se ejecutan en Node.js.
           environment: 'node',
-        },
-      },
-      {
+        }, // Cierra el bloque.
+      }, // Cierra el bloque.
+      { // Abre el objeto.
         // Proyecto e2e: levanta la API completa contra una base PostgreSQL de pruebas.
         test: {
           // Nombre del proyecto.
@@ -35,8 +35,8 @@ export default defineConfig({
           fileParallelism: false,
           // Arrancar Nest y migrar puede tardar más que el límite por defecto.
           hookTimeout: 60_000,
-        },
-      },
-    ],
-  },
-});
+        }, // Cierra el bloque.
+      }, // Cierra el bloque.
+    ], // Cierra el bloque.
+  }, // Cierra el bloque.
+}); // Cierra el bloque.

@@ -12,7 +12,7 @@ export type CartLine = {
   quantity: number;
   // Stock conocido; limita cuánto se puede añadir.
   stock: number;
-};
+}; // Cierra el bloque.
 
 // Estado completo: las líneas en el orden en que se añadieron.
 export type CartState = { lines: CartLine[] };
@@ -37,7 +37,7 @@ export const EMPTY_CART: CartState = { lines: [] };
 function clamp(value: number, min: number, max: number): number {
   // Primero el máximo, luego el mínimo.
   return Math.max(min, Math.min(max, value));
-}
+} // Cierra el bloque.
 
 // El reducer recibe el estado actual y una acción, y devuelve el estado nuevo SIN modificar el anterior.
 export function cartReducer(state: CartState, action: CartAction): CartState {
@@ -59,14 +59,14 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
               ? { ...line, ...action.product, quantity: clamp(line.quantity + action.quantity, 1, action.product.stock) }
               // Las demás quedan igual.
               : line,
-          ),
-        };
-      }
+          ), // Cierra el paréntesis.
+        }; // Cierra el bloque.
+      } // Cierra el bloque.
       // Sin stock no se añade nada.
       if (action.product.stock < 1) return state;
       // Línea nueva al final.
       return { lines: [...state.lines, { ...action.product, quantity: clamp(action.quantity, 1, action.product.stock) }] };
-    }
+    } // Cierra el bloque.
     // Cambiar cantidad.
     case 'setQuantity':
       // Ajustamos solo esa línea, entre 1 y su stock.
@@ -87,23 +87,23 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
           .map((line) => (available.has(line.productId) ? { ...line, stock: available.get(line.productId)!, quantity: Math.min(line.quantity, available.get(line.productId)!) } : line))
           // Quitamos las que quedaron en cero.
           .filter((line) => line.quantity > 0),
-      };
-    }
+      }; // Cierra el bloque.
+    } // Cierra el bloque.
     // Vaciar.
     case 'clear':
       // Estado inicial.
       return EMPTY_CART;
-  }
-}
+  } // Cierra el bloque.
+} // Cierra el bloque.
 
 // Total del carrito en centavos (solo informativo).
 export function cartTotalCents(state: CartState): number {
   // Suma de precio por cantidad.
   return state.lines.reduce((sum, line) => sum + line.priceCents * line.quantity, 0);
-}
+} // Cierra el bloque.
 
 // Número de unidades en el carrito.
 export function cartCount(state: CartState): number {
   // Suma de cantidades.
   return state.lines.reduce((sum, line) => sum + line.quantity, 0);
-}
+} // Cierra el bloque.

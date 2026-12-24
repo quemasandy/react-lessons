@@ -18,9 +18,14 @@ export function ErrorMessage({ error, onRetry }: ErrorMessageProps) {
       {onRetry && (
         // Al pulsar, se vuelve a intentar.
         <button type="button" className="button secondary" onClick={onRetry}>
+          {/* Texto visible. */}
           Reintentar
+        {/* Cierra <button>. */}
         </button>
+      // Cierra la expresión de JSX.
       )}
+    {/* Cierra <div>. */}
     </div>
+  // Cierra el paréntesis.
   );
-}
+} // Cierra el bloque.

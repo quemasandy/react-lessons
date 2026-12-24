@@ -15,7 +15,7 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
   DELIVERED: 'Entregado',
   // Anulado.
   CANCELLED: 'Cancelado',
-};
+}; // Cierra el bloque.
 
 // Texto del botón que lleva a cada estado.
 export const STATUS_ACTION: Record<OrderStatus, string> = {
@@ -29,4 +29,4 @@ export const STATUS_ACTION: Record<OrderStatus, string> = {
   DELIVERED: 'Marcar como entregado',
   // Cancelar.
   CANCELLED: 'Cancelar pedido',
-};
+}; // Cierra el bloque.

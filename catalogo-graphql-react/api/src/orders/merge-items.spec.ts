@@ -13,5 +13,5 @@ describe('mergeItems', () => {
     const result = mergeItems([{ productId: 'b', quantity: 1 }, { productId: 'a', quantity: 2 }, { productId: 'b', quantity: 3 }]);
     // "b" queda con 4 y todo ordenado por id.
     expect(result).toEqual([{ productId: 'a', quantity: 2 }, { productId: 'b', quantity: 4 }]);
-  });
-});
+  }); // Cierra el bloque.
+}); // Cierra el bloque.

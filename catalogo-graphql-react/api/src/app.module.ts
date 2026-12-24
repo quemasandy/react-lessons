@@ -14,10 +14,10 @@ import { AppErrorFilter } from './common/graphql-error.filter';
 import { createGraphQLConfig } from './graphql.config';
 // Módulos de negocio.
 import { OrdersModule } from './orders/orders.module';
-import { ProductsModule } from './products/products.module';
+import { ProductsModule } from './products/products.module'; // Importa ProductsModule.
 // Módulo y servicio de Prisma.
 import { PrismaModule } from './prisma/prisma.module';
-import { PrismaService } from './prisma/prisma.service';
+import { PrismaService } from './prisma/prisma.service'; // Importa PrismaService.
 
 // Declaramos el módulo raíz.
 @Module({
@@ -33,17 +33,17 @@ import { PrismaService } from './prisma/prisma.service';
       inject: [PrismaService],
       // La fábrica devuelve la configuración.
       useFactory: (prisma: PrismaService) => createGraphQLConfig(prisma),
-    }),
+    }), // Cierra el bloque.
     // Catálogo.
     ProductsModule,
     // Pedidos.
     OrdersModule,
-  ],
+  ], // Cierra el bloque.
   // Proveedores globales del módulo raíz.
   providers: [
     // Filtro de errores de negocio para todos los resolvers.
     { provide: APP_FILTER, useClass: AppErrorFilter },
-  ],
-})
+  ], // Cierra el bloque.
+}) // Cierra el bloque.
 // Clase del módulo raíz.
 export class AppModule {}

@@ -18,7 +18,7 @@ describe('formatError', () => {
     const result = formatError({ message: 'Sin stock', extensions: { code: 'INSUFFICIENT_STOCK', shortages: [], stacktrace: ['...'] } }, null);
     // Conserva mensaje, código y datos, pero no la traza.
     expect(result).toEqual({ message: 'Sin stock', extensions: { code: 'INSUFFICIENT_STOCK', shortages: [] } });
-  });
+  }); // Cierra el bloque.
 
   // Los errores inesperados se ocultan.
   it('oculta el mensaje de un error inesperado', () => {
@@ -26,5 +26,5 @@ describe('formatError', () => {
     const result = formatError({ message: 'connection refused 10.0.0.5:5432', path: ['products'], extensions: { code: 'INTERNAL_SERVER_ERROR' } }, new Error('x'));
     // El cliente solo ve el mensaje genérico.
     expect(result).toEqual({ message: 'Ocurrió un error inesperado. Inténtalo de nuevo.', path: ['products'], extensions: { code: 'INTERNAL_SERVER_ERROR' } });
-  });
-});
+  }); // Cierra el bloque.
+}); // Cierra el bloque.

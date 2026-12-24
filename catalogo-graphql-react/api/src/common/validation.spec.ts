@@ -19,9 +19,9 @@ describe('flattenValidationErrors', () => {
         property: 'items',
         // Hijos: el índice 0.
         children: [{ property: '0', children: [{ property: 'quantity', constraints: { min: 'La cantidad mínima es 1.' }, children: [] }] }],
-      },
-    ] as ValidationError[];
+      }, // Cierra el bloque.
+    ] as ValidationError[]; // Cierra la lista y le indica a TypeScript su tipo.
     // Resultado plano.
     expect(flattenValidationErrors(errors)).toEqual([{ field: 'items.0.quantity', messages: ['La cantidad mínima es 1.'] }]);
-  });
-});
+  }); // Cierra el bloque.
+}); // Cierra el bloque.

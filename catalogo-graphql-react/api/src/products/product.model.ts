@@ -9,33 +9,33 @@ import { Field, ID, Int, ObjectType } from '@nestjs/graphql';
 export class Product {
   // ID es el tipo de GraphQL para identificadores; Apollo Client lo usa para la caché.
   @Field(() => ID)
-  id: string;
+  id: string; // Tipo TypeScript del campo.
 
   // Nombre visible.
   @Field()
-  name: string;
+  name: string; // Tipo TypeScript del campo.
 
   // Descripción corta.
   @Field()
-  description: string;
+  description: string; // Tipo TypeScript del campo.
 
   // Categoría del producto.
   @Field()
-  category: string;
+  category: string; // Tipo TypeScript del campo.
 
   // Precio en centavos; Int evita que GraphQL lo trate como decimal.
   @Field(() => Int, { description: 'Precio en centavos de dólar.' })
-  priceCents: number;
+  priceCents: number; // Tipo TypeScript del campo.
 
   // Unidades disponibles en este momento.
   @Field(() => Int)
-  stock: number;
+  stock: number; // Tipo TypeScript del campo.
 
   // Imagen opcional; nullable hace que el campo pueda llegar como null.
   @Field(() => String, { nullable: true })
-  imageUrl: string | null;
+  imageUrl: string | null; // Tipo TypeScript del campo.
 
   // Fecha de alta; GraphQL la expone como el escalar DateTime.
   @Field()
-  createdAt: Date;
-}
+  createdAt: Date; // Tipo TypeScript del campo.
+} // Cierra el bloque.

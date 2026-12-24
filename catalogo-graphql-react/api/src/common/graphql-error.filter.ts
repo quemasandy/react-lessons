@@ -9,10 +9,10 @@ import { AppError } from './errors';
 
 // Solo atiende AppError; el resto sigue el camino normal (y formatError lo oculta).
 @Catch(AppError)
-export class AppErrorFilter implements GqlExceptionFilter {
+export class AppErrorFilter implements GqlExceptionFilter { // Declaración de la clase AppErrorFilter.
   // Devolver el error hace que Apollo lo ponga en "errors" de la respuesta.
   catch(exception: AppError): AppError {
     // Un stock insuficiente es una respuesta esperada, no un incidente: no lo imprimimos como ERROR.
     return exception;
-  }
-}
+  } // Cierra el bloque.
+} // Cierra el bloque.

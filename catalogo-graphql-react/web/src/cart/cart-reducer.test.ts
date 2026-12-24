@@ -18,7 +18,7 @@ describe('cartReducer', () => {
     const twice = cartReducer(once, { type: 'add', product: cafe, quantity: 2 });
     // Queda en 3.
     expect(twice.lines[0].quantity).toBe(3);
-  });
+  }); // Cierra el bloque.
 
   // No añade productos agotados.
   it('ignora productos sin stock', () => {
@@ -26,7 +26,7 @@ describe('cartReducer', () => {
     const state = cartReducer(EMPTY_CART, { type: 'add', product: { ...cafe, stock: 0 }, quantity: 1 });
     // Carrito vacío.
     expect(state.lines).toHaveLength(0);
-  });
+  }); // Cierra el bloque.
 
   // Ajusta al stock que informó la API y quita los agotados.
   it('aplica el stock real y elimina las líneas agotadas', () => {
@@ -36,7 +36,7 @@ describe('cartReducer', () => {
     const next = cartReducer(state, { type: 'applyStock', stock: [{ productId: 'p1', available: 1 }, { productId: 'p2', available: 0 }] });
     // Solo queda el café, con 1 unidad.
     expect(next.lines).toEqual([{ ...cafe, stock: 1, quantity: 1 }]);
-  });
+  }); // Cierra el bloque.
 
   // Totales.
   it('calcula total y unidades', () => {
@@ -46,5 +46,5 @@ describe('cartReducer', () => {
     expect(cartTotalCents(state)).toBe(2000);
     // 2 unidades.
     expect(cartCount(state)).toBe(2);
-  });
-});
+  }); // Cierra el bloque.
+}); // Cierra el bloque.
