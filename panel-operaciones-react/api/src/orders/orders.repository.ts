@@ -29,5 +29,14 @@ export class OrdersRepository {
     return this.orders.get(id);
   // Cierre de findById.
   }
+
+  // Guarda un pedido nuevo o reemplaza uno existente con el mismo id.
+  save(order: Order): Order {
+    // Escribe en el Map.
+    this.orders.set(order.id, order);
+    // Devuelve lo guardado, como haría un ORM.
+    return order;
+  // Cierre de save.
+  }
 // Cierre de OrdersRepository.
 }

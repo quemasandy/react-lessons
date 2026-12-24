@@ -1,7 +1,7 @@
-// Decorador de proveedor y excepción HTTP 404 de Nest.
-import { Injectable, NotFoundException } from '@nestjs/common';
-// Tipos del pedido y de la página.
-import type { Order, Page } from './order.js';
+// Decorador de proveedor y excepciones HTTP 409 y 404 de Nest.
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+// Estados finales y tipos del pedido y de la página.
+import { FINAL_STATUSES, type Order, type OrderStatus, type Page } from './order.js';
 // Repositorio que se inyecta; importación de valor, no `import type`, porque Nest lo lee en tiempo de ejecución.
 import { OrdersRepository } from './orders.repository.js';
 // Tipo de los parámetros de la lista ya validados.
@@ -89,6 +89,25 @@ export class OrdersService {
     // Devuelve el pedido encontrado.
     return order;
   // Cierre de findOne.
+  }
+
+  // Cambia el estado de un pedido respetando la regla de estados finales.
+  async updateStatus(id: string, status: OrderStatus): Promise<Order> {
+    // Simula la latencia de una base de datos.
+    await simulateLatency();
+    // Busca el pedido.
+    const order = this.repository.findById(id);
+    // 404 si no existe.
+    if (!order) throw new NotFoundException(`No existe el pedido ${id}`);
+    // Un pedido entregado o cancelado no puede pasar a otro estado: 409 Conflict.
+    if (FINAL_STATUSES.includes(order.status) && order.status !== status) {
+      // El mensaje llega al cliente en el campo `message` del cuerpo de error.
+      throw new ConflictException(`El pedido ${id} ya está ${order.status} y no se puede cambiar`);
+    // Cierre del if.
+    }
+    // Guarda una copia con el estado nuevo; no se modifica el objeto original.
+    return this.repository.save({ ...order, status });
+  // Cierre de updateStatus.
   }
 // Cierre de OrdersService.
 }

@@ -93,5 +93,32 @@ describe('Pedidos (e2e)', () => {
     await request(app.getHttpServer()).get('/api/orders/PED-9999').expect(404);
   // Cierre de la prueba.
   });
+  // Cambiar el estado de un pedido pendiente funciona y queda guardado.
+  it('PATCH /api/orders/:id/status cambia el estado', async () => {
+    // PED-1001 empieza pendiente.
+    const response = await request(app.getHttpServer()).patch('/api/orders/PED-1001/status').send({ status: 'preparando' }).expect(200);
+    // La respuesta trae el estado nuevo.
+    expect(response.body.status).toBe('preparando');
+    // Una lectura posterior también.
+    const read = await request(app.getHttpServer()).get('/api/orders/PED-1001').expect(200);
+    // El cambio se guardó.
+    expect(read.body.status).toBe('preparando');
+  // Cierre de la prueba.
+  });
+
+  // Un pedido entregado no puede cambiar.
+  it('responde 409 al cambiar un pedido entregado', async () => {
+    // PED-1004 empieza entregado.
+    await request(app.getHttpServer()).patch('/api/orders/PED-1004/status').send({ status: 'pendiente' }).expect(409);
+  // Cierre de la prueba.
+  });
+
+  // Un estado que no existe responde 400.
+  it('responde 400 con un estado desconocido', async () => {
+    // «perdido» no está en la lista.
+    await request(app.getHttpServer()).patch('/api/orders/PED-1001/status').send({ status: 'perdido' }).expect(400);
+  // Cierre de la prueba.
+  });
+
 // Cierre del grupo.
 });

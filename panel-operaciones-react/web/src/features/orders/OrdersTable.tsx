@@ -15,6 +15,10 @@ type OrdersTableProps = {
   sortDir: SortDirection
   // Avisa al padre de que se pulsó una columna.
   onSort: (field: OrderSortField) => void
+  // Pedido abierto en el detalle, si hay uno.
+  selectedId: string | null
+  // Avisa al padre de que se eligió un pedido.
+  onSelect: (id: string) => void
 // Cierre del tipo de props.
 }
 
@@ -57,7 +61,7 @@ function SortableHeader({ label, field, sortBy, sortDir, onSort, className }: So
 }
 
 // Componente de presentación: recibe datos y devuelve marcado, sin pedir nada al servidor.
-export function OrdersTable({ orders, sortBy, sortDir, onSort }: OrdersTableProps) {
+export function OrdersTable({ orders, sortBy, sortDir, onSort, selectedId, onSelect }: OrdersTableProps) {
   // Props comunes a los encabezados ordenables; el operador `...` las reparte después.
   const sortProps = { sortBy, sortDir, onSort }
 
@@ -98,9 +102,10 @@ export function OrdersTable({ orders, sortBy, sortDir, onSort }: OrdersTableProp
         {/* `map` transforma cada pedido en una fila; es el «for» de JSX. */}
         {orders.map((order) => (
           // `key` le dice a React qué fila es cuál cuando la lista cambie; usa un id estable, no el índice.
-          <tr key={order.id}>
-            {/* Identificador del pedido. */}
-            <td>{order.id}</td>
+          // La fila abierta en el detalle se resalta con una clase; `aria-current` lo anuncia.
+          <tr key={order.id} className={order.id === selectedId ? 'is-selected' : undefined} aria-current={order.id === selectedId ? 'true' : undefined}>
+            {/* El id es un botón que abre el detalle; así funciona también con el teclado. */}
+            <td><button type="button" className="link-button" onClick={() => onSelect(order.id)}>{order.id}</button></td>
             {/* Nombre del cliente. */}
             <td>{order.customer}</td>
             {/* Estado con su etiqueta de color; le pasamos la prop `status`. */}

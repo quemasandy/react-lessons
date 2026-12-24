@@ -1,9 +1,19 @@
 // Decoradores de rutas HTTP de Nest.
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
 // Tipos del pedido y de la página.
 import type { Order, Page } from './order.js';
-// Esquema y tipo de los parámetros de la lista.
-import { listOrdersQuerySchema, type ListOrdersQuery } from './orders.schemas.js';
+// Esquemas y tipos de la lista y del cambio de estado.
+import {
+  // Esquema de los parámetros de la lista.
+  listOrdersQuerySchema,
+  // Esquema del cuerpo del cambio de estado.
+  updateOrderStatusSchema,
+  // Tipo de los parámetros de la lista.
+  type ListOrdersQuery,
+  // Tipo del cuerpo del cambio de estado.
+  type UpdateOrderStatus,
+// Cierre de la importación.
+} from './orders.schemas.js';
 // Servicio que se inyecta; importación de valor para que la inyección funcione.
 import { OrdersService } from './orders.service.js';
 
@@ -29,6 +39,15 @@ export class OrdersController {
     // Una sola llamada al servicio.
     return this.orders.findOne(id);
   // Cierre de findOne.
+  }
+
+  // PATCH /api/orders/:id/status con cuerpo { "status": "enviado" }: cambia el estado.
+  @Patch(':id/status')
+  // El cuerpo se valida con Zod; un estado desconocido responde 400.
+  updateStatus(@Param('id') id: string, @Body({ schema: updateOrderStatusSchema }) body: UpdateOrderStatus): Promise<Order> {
+    // Una sola llamada al servicio.
+    return this.orders.updateStatus(id, body.status);
+  // Cierre de updateStatus.
   }
 // Cierre de OrdersController.
 }

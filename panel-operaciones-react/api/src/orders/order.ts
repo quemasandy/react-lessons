@@ -1,6 +1,9 @@
 // Estados posibles de un pedido; el cliente de React usa la misma lista.
 export const ORDER_STATUSES = ['pendiente', 'preparando', 'enviado', 'entregado', 'cancelado'] as const;
 
+// Estados finales: un pedido entregado o cancelado ya no cambia.
+export const FINAL_STATUSES: readonly OrderStatus[] = ['entregado', 'cancelado'];
+
 // Tipo derivado de la lista: 'pendiente' | 'preparando' | ...; así la lista y el tipo nunca se separan.
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
