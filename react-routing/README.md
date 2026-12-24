@@ -48,3 +48,15 @@ Vite + React + TypeScript, con Vitest y Testing Library para probar las rutas. T
 - `<NavLink>` es un `Link` que añade la clase `active` cuando su ruta coincide. `end` en el de Inicio evita que `/` esté activo en todas partes, porque todas las URLs empiezan por `/`.
 
 **Pruébalo:** navega entre Inicio, Libros y Acerca de. El menú y el pie no se vuelven a montar; solo cambia lo de en medio, y el enlace activo se pone en negrita. Quita `end` del NavLink de Inicio y verás que queda activo siempre.
+
+## Paso 3 · Parámetros dinámicos y *search params*
+
+**Qué aprendes:** dos formas de meter datos en la URL. Un **segmento dinámico** (`/libros/:libroId`) identifica *qué* recurso ver; los **search params** (`?q=borges`) describen *cómo* verlo (filtros, orden, página).
+
+- En `src/rutas.tsx`, `{ path: ':libroId' }` acepta cualquier valor en esa posición. `src/paginas/LibroDetalle.tsx` lo lee con `useParams()`: para `/libros/2` devuelve `{ libroId: '2' }`. Ojo: siempre es texto.
+- `src/layouts/LayoutLibros.tsx` usa `useSearchParams()`, que funciona como `useState` pero guarda el valor en la URL. Escribir en el buscador cambia `?q=` y la lista se vuelve a calcular.
+- `{ replace: true }` en `setSearchParams` sustituye la entrada del historial en vez de añadir una por cada letra; así «Atrás» no deshace letra a letra.
+- Los enlaces de la lista conservan `?q=` (`search: searchParams.toString()`), así que al abrir un libro no pierdes el filtro.
+- La lista vive en el layout y el detalle en su Outlet: al cambiar de libro, la lista se queda y solo cambia la ficha. Es el patrón "maestro-detalle".
+
+**Pruébalo:** busca «borges», abre *Ficciones* y copia la URL en otra pestaña: llegas a la misma pantalla con el mismo filtro. Eso no pasaría si la búsqueda estuviera en un `useState`. Prueba también `/libros/99`: por ahora solo sale un texto; en el paso 5 será un 404 de verdad.

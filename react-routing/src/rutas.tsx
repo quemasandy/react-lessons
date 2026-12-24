@@ -10,6 +10,8 @@ import Inicio from './paginas/Inicio'
 import AcercaDe from './paginas/AcercaDe'
 // Página índice de "/libros".
 import LibrosInicio from './paginas/LibrosInicio'
+// Detalle de un libro.
+import LibroDetalle from './paginas/LibroDetalle'
 
 // La tabla de rutas: ahora es un árbol, no una lista plana.
 export const rutas: RouteObject[] = [
@@ -33,6 +35,8 @@ export const rutas: RouteObject[] = [
         children: [
           // Se pinta en el Outlet de LayoutLibros cuando la URL es exactamente "/libros".
           { index: true, Component: LibrosInicio },
+          // PASO 3 · Segmento dinámico: ":libroId" acepta cualquier valor ("/libros/1", "/libros/abc"...).
+          { path: ':libroId', Component: LibroDetalle },
         ],
       },
     ],

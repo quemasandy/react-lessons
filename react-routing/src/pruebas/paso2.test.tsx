@@ -26,7 +26,7 @@ describe('Paso 2 · layouts y rutas anidadas', () => {
     // Cabecera del layout anidado.
     expect(screen.getByRole('heading', { name: 'Libros' })).toBeInTheDocument()
     // Contenido de la ruta índice dentro del Outlet de LayoutLibros.
-    expect(screen.getByText(/ruta índice de \/libros/)).toBeInTheDocument()
+    expect(screen.getByText(/Elige un libro/)).toBeInTheDocument()
   })
 
   // NavLink marca el enlace activo.

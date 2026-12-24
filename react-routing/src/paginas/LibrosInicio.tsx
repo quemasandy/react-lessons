@@ -1,5 +1,5 @@
-// Ruta índice de "/libros": lo que se ve cuando la URL es exactamente "/libros".
+// Ruta índice de "/libros": lo que se ve cuando no has elegido ningún libro.
 export default function LibrosInicio() {
-  // Mensaje provisional; el paso 3 añade la lista y el detalle.
-  return <p>Esta es la ruta índice de /libros. En el paso 3 aquí aparece la lista.</p>
+  // Invitación a elegir.
+  return <p>Elige un libro de la lista para ver su detalle.</p>
 }
