@@ -18,3 +18,18 @@ export type Order = {
   createdAt: string;
 // Cierre del tipo Order.
 };
+
+// Respuesta de una lista paginada: una página de elementos y los datos para navegar.
+export type Page<T> = {
+  // Elementos de la página actual.
+  items: T[];
+  // Total de elementos que cumplen el filtro, en todas las páginas.
+  total: number;
+  // Número de página actual, empezando en 1.
+  page: number;
+  // Elementos por página.
+  pageSize: number;
+  // Número total de páginas.
+  pageCount: number;
+// Cierre del tipo Page.
+};
