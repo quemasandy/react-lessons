@@ -133,6 +133,37 @@ volver a entrar está `/cuenta/ingresar`.
   pagar otro (`src/app/checkout/acciones.ts`); los cambios llegan siempre por
   webhook, igual que con un proveedor real.
 
+## Pruebas de punta a punta
+
+`e2e/checkout.spec.ts` usa Playwright para abrir un navegador real y recorrer
+el flujo como un cliente: portada y planes, validación del formulario, pago
+rechazado y reintento aprobado, cambio de plan (el clic con `useOptimistic`),
+cancelación al final del periodo, reanudación, bloqueo de un segundo plan,
+cancelación inmediata, cierre de sesión y entrada con el correo.
+
+- **`webServer` en `playwright.config.ts`.** Playwright compila y arranca la
+  app antes de las pruebas, con variables solo para ellas (modo simulado y
+  datos en `.data/e2e`).
+- **Buscar como lo haría una persona.** Las pruebas encuentran los elementos
+  por su rol y su texto (`getByRole`, `getByLabel`), no por clases CSS. Por eso
+  dependen de que los formularios sean accesibles (`src/components/Campo.tsx`).
+- **Esperas automáticas.** `expect(...).toBeVisible()` reintenta hasta que el
+  texto aparece; así se espera el webhook sin `sleep`.
+- **CI.** `.github/workflows/checkout-suscripciones.yml` corre lint, pruebas
+  unitarias y Playwright en GitHub Actions en cada cambio de esta carpeta.
+
+```bash
+npx playwright install chromium   # una vez, descarga el navegador
+npm run e2e
+```
+
+## Qué no está probado
+
+- **Stripe.** El adaptador `src/lib/pagos/stripe.ts` nunca se ha ejecutado
+  contra Stripe, porque no hay claves de prueba en este proyecto. Para probarlo
+  hace falta una cuenta de Stripe en modo de prueba y las variables `STRIPE_*`
+  de `.env.example`. Todo lo demás corre en modo simulado.
+
 ## Cómo correrlo
 
 ```bash

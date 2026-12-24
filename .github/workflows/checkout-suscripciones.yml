@@ -1,0 +1,79 @@
+# Comprobaciones automáticas del checkout con suscripciones en cada push y pull request.
+name: Checkout con suscripciones
+
+# Cuándo se ejecuta.
+on:
+  # En cada push que toque la carpeta del checkout o este archivo.
+  push:
+    # Rutas que disparan el flujo.
+    paths:
+      # Código del checkout.
+      - 'checkout-suscripciones-nextjs/**'
+      # Este flujo.
+      - '.github/workflows/checkout-suscripciones.yml'
+  # En cada pull request con cambios en las mismas rutas.
+  pull_request:
+    # Rutas que disparan el flujo.
+    paths:
+      # Código del checkout.
+      - 'checkout-suscripciones-nextjs/**'
+      # Este flujo.
+      - '.github/workflows/checkout-suscripciones.yml'
+
+# Permisos mínimos: solo leer el código.
+permissions:
+  # Lectura del repositorio.
+  contents: read
+
+# Trabajos del flujo.
+jobs:
+  # Lint, pruebas unitarias y pruebas de punta a punta.
+  check:
+    # Nombre visible en GitHub.
+    name: checkout
+    # Máquina Linux de GitHub.
+    runs-on: ubuntu-latest
+    # Carpeta de trabajo por defecto.
+    defaults:
+      # Para los pasos de shell.
+      run:
+        # Entra en la carpeta del checkout.
+        working-directory: checkout-suscripciones-nextjs
+    # Pasos del trabajo.
+    steps:
+      # Descarga el código.
+      - uses: actions/checkout@v4
+      # Instala Node con caché de npm.
+      - uses: actions/setup-node@v4
+        # Opciones de Node.
+        with:
+          # Versión de Node.
+          node-version: 22
+          # Guarda la caché de npm entre ejecuciones.
+          cache: npm
+          # Archivo de dependencias para la caché.
+          cache-dependency-path: checkout-suscripciones-nextjs/package-lock.json
+      # Instala las dependencias exactas del lockfile.
+      - run: npm ci
+      # Revisa el estilo y errores comunes.
+      - run: npm run lint
+      # Pruebas unitarias (firma, eventos, validaciones).
+      - run: npm test
+      # Descarga Chromium y sus dependencias del sistema para Playwright.
+      - run: npx playwright install --with-deps chromium
+      # Compila la app, la arranca y recorre el flujo en el navegador.
+      - run: npm run e2e
+      # Guarda el informe de Playwright si algo falla, para revisarlo.
+      - uses: actions/upload-artifact@v4
+        # Solo cuando un paso anterior falló.
+        if: failure()
+        # Opciones del artefacto.
+        with:
+          # Nombre del artefacto.
+          name: playwright-report
+          # Carpeta del informe y de las trazas.
+          path: |
+            checkout-suscripciones-nextjs/playwright-report
+            checkout-suscripciones-nextjs/test-results
+          # Días que se guarda.
+          retention-days: 7
