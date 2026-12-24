@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { formatearPrecio, type Plan } from "@/data/planes";
 import styles from "./planes.module.css";
 
@@ -20,6 +21,12 @@ export function TarjetaPlan({ plan }: { plan: Plan }) {
           <li key={c}>{c}</li>
         ))}
       </ul>
+      <Link
+        href={`/checkout/${plan.id}`}
+        className={`boton ${plan.destacado ? "" : "boton-secundario"}`}
+      >
+        Elegir {plan.nombre}
+      </Link>
     </article>
   );
 }
