@@ -16,6 +16,12 @@ export function sumarUnMes(desde: Date) {
   return fin.toISOString();
 }
 
+function grupoDe(evento: EventoDePago) {
+  if (evento.tipo === "pago.completado" || evento.tipo === "pago.fallido") return "pago";
+  if (evento.tipo === "suscripcion.actualizada") return "actualizacion";
+  return null;
+}
+
 // Función pura: recibe los datos y un evento, y los modifica. No sabe de HTTP,
 // de firmas ni de archivos, así que se prueba fácil (tests/aplicarEvento.test.ts).
 //
@@ -33,13 +39,21 @@ export function aplicarEvento(datos: Datos, evento: EventoDePago, ahora = new Da
     return "ignorado";
   }
 
-  // Un evento más viejo que el último aplicado llegó tarde: si lo aplicáramos,
-  // un "pago fallido" antiguo podría pisar un pago aprobado después.
-  if (evento.creadoEn && s.ultimoEventoEn && evento.creadoEn < s.ultimoEventoEn) {
-    datos.eventosProcesados.push(evento.id);
-    return "desordenado";
+  // Un evento más viejo que el último aplicado DE SU MISMO GRUPO llegó tarde:
+  // si lo aplicáramos, un "pago fallido" antiguo podría pisar un pago aprobado
+  // después. El orden se compara por grupo porque los eventos de pago y los de
+  // actualización cambian datos distintos: una actualización más nueva no debe
+  // tapar la confirmación del primer pago (Stripe puede mandarlas en otro orden).
+  // La cancelación no necesita orden: es definitiva.
+  const grupo = grupoDe(evento);
+  if (grupo && evento.creadoEn) {
+    const ultimo = s.ultimoEventoEn?.[grupo];
+    if (ultimo && evento.creadoEn < ultimo) {
+      datos.eventosProcesados.push(evento.id);
+      return "desordenado";
+    }
+    s.ultimoEventoEn = { ...s.ultimoEventoEn, [grupo]: evento.creadoEn };
   }
-  if (evento.creadoEn) s.ultimoEventoEn = evento.creadoEn;
 
   switch (evento.tipo) {
     case "pago.completado":

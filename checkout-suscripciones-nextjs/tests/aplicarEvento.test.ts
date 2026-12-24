@@ -78,3 +78,24 @@ test("un evento que llega tarde no pisa a uno más nuevo", () => {
   assert.equal(r, "desordenado");
   assert.equal(datos.suscripciones[0].estado, "activa");
 });
+
+test("una actualización más nueva no tapa la confirmación del primer pago", () => {
+  const datos = datosCon("pendiente");
+  aplicarEvento(datos, {
+    id: "evt_act",
+    tipo: "suscripcion.actualizada",
+    suscripcionId: "sus_1",
+    cancelarAlFinalDelPeriodo: false,
+    creadoEn: "2026-12-24T10:00:05Z",
+  });
+  const r = aplicarEvento(datos, {
+    id: "evt_pago",
+    tipo: "pago.completado",
+    suscripcionId: "sus_1",
+    idEnProveedor: "sub_1",
+    creadoEn: "2026-12-24T10:00:01Z",
+  });
+  assert.equal(r, "aplicado");
+  assert.equal(datos.suscripciones[0].estado, "activa");
+  assert.equal(datos.suscripciones[0].idEnProveedor, "sub_1");
+});
