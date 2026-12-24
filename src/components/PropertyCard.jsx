@@ -1,7 +1,11 @@
-function PropertyCard(props) {
+function PropertyCard({title, city, price}) {
   return (
     <article>
-      <h2>{props.title}</h2>
+      <p>{"-".repeat(100)}</p>
+      <h2>{title}</h2>
+      <p>{city}</p>
+      <p>{price}</p>
+      <p>{"-".repeat(100)}</p>
     </article>
   );
 }
