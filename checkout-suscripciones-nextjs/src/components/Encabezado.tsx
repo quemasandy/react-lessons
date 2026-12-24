@@ -12,6 +12,7 @@ export function Encabezado() {
         </Link>
         <div className={styles.enlaces}>
           <Link href="/planes">Planes</Link>
+          <Link href="/cuenta">Mi cuenta</Link>
         </div>
       </nav>
     </header>

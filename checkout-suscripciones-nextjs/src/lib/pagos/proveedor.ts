@@ -21,6 +21,15 @@ export interface ProveedorDePagos {
   // Devuelve null si es un tipo de evento que no nos interesa.
   // Lanza ErrorDeFirma si la firma no es válida.
   interpretarWebhook(cuerpo: string, cabeceras: Headers): EventoDePago | null;
+  // Cambios sobre una suscripción ya pagada. El resultado llega por webhook,
+  // así que estos métodos solo piden el cambio al proveedor.
+  cambiarPlan(entrada: { suscripcion: Suscripcion; planNuevo: Plan; urlApp: string }): Promise<void>;
+  programarCancelacion(entrada: {
+    suscripcion: Suscripcion;
+    alFinalDelPeriodo: boolean;
+    urlApp: string;
+  }): Promise<void>;
+  cancelarAhora(entrada: { suscripcion: Suscripcion; urlApp: string }): Promise<void>;
 }
 
 const proveedores = { simulado: proveedorSimulado, stripe: proveedorStripe };

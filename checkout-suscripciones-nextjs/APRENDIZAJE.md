@@ -96,10 +96,45 @@ de `.env.example`. Los webhooks se reenvían a tu máquina con
 `stripe listen --forward-to localhost:3000/api/webhooks/stripe`.
 La app se niega a arrancar un pago con una clave que no empiece por `sk_test_`.
 
+## Etapa 4: cuenta del cliente
+
+`/cuenta` muestra el plan, permite cambiarlo, cancelarlo al final del periodo
+(o reanudarlo) y cancelarlo de inmediato. Al pagar ya quedas con sesión; para
+volver a entrar está `/cuenta/ingresar`.
+
+- **Cookies en el servidor.** `src/lib/sesion.ts` escribe una cookie
+  `httpOnly` firmada con HMAC. Solo se puede escribir desde una Server Action o
+  un Route Handler (por eso `iniciarSesion` se llama en
+  `src/app/checkout/acciones.ts`), y se lee con `cookies()` al renderizar.
+  Entrar solo con el correo es una simplificación de la demo, no un patrón
+  para producción.
+- **Autorización en el servidor.** En `src/app/cuenta/acciones.ts`, las
+  acciones nunca reciben un id de suscripción del navegador: lo buscan a partir
+  de la cookie, así nadie toca la suscripción de otra persona.
+- **`useOptimistic`.** `src/app/cuenta/CambiarPlan.tsx` marca el plan nuevo
+  como actual en cuanto haces clic; si el servidor falla, vuelve solo al valor
+  real. El costo: como la acción va envuelta en una función del cliente, ese
+  formulario necesita JavaScript (los demás funcionan sin él).
+- **`useState` para UI local.** `src/app/cuenta/Cancelacion.tsx` pide
+  confirmación antes de "Cancelar ahora" sin ir al servidor.
+- **`refresh()`.** Después de cada cambio, la acción llama a `refresh()` de
+  `next/cache` para volver a renderizar la página con los datos nuevos.
+- **`redirect()` dentro de `<Suspense>`.** `src/app/cuenta/page.tsx` manda a
+  `/cuenta/ingresar` si no hay sesión.
+- **Reglas de negocio en un solo sitio.** Un correo con plan activo no puede
+  pagar otro (`src/app/checkout/acciones.ts`); los cambios llegan siempre por
+  webhook, igual que con un proveedor real.
+
 ## Cómo correrlo
 
 ```bash
 npm install
-npm run dev
-# abre http://localhost:3000
+npm run dev          # http://localhost:3000, modo simulado, sin claves
+npm test             # pruebas unitarias
+npm run lint
+npm run build
 ```
+
+Para `npm run build && npm start` (modo producción) hace falta
+`SESSION_SECRET` en `.env.local`; copia `.env.example` como punto de partida.
+Los datos se guardan en `.data/db.json`; bórralo para empezar de cero.

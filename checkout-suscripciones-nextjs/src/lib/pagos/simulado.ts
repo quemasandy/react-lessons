@@ -32,6 +32,31 @@ export const proveedorSimulado: ProveedorDePagos = {
     // El simulador ya manda los eventos en la forma de la app.
     return JSON.parse(cuerpo) as EventoDePago;
   },
+
+  // El simulador aplica los cambios al instante y avisa por webhook sin demora.
+  async cambiarPlan({ suscripcion, planNuevo, urlApp }) {
+    await emitirWebhookSimulado(
+      urlApp,
+      { tipo: "suscripcion.actualizada", suscripcionId: suscripcion.id, planId: planNuevo.id },
+      0,
+    );
+  },
+
+  async programarCancelacion({ suscripcion, alFinalDelPeriodo, urlApp }) {
+    await emitirWebhookSimulado(
+      urlApp,
+      {
+        tipo: "suscripcion.actualizada",
+        suscripcionId: suscripcion.id,
+        cancelarAlFinalDelPeriodo: alFinalDelPeriodo,
+      },
+      0,
+    );
+  },
+
+  async cancelarAhora({ suscripcion, urlApp }) {
+    await emitirWebhookSimulado(urlApp, { tipo: "suscripcion.cancelada", suscripcionId: suscripcion.id }, 0);
+  },
 };
 
 type EventoSinId = EventoDePago extends infer E ? (E extends EventoDePago ? Omit<E, "id"> : never) : never;
@@ -48,7 +73,7 @@ export async function emitirWebhookSimulado(urlApp: string, evento: EventoSinId,
     body: cuerpo,
   });
   if (!respuesta.ok) {
-    console.error("El webhook simulado falló", respuesta.status, await respuesta.text());
+    throw new Error(`El webhook simulado falló: ${respuesta.status} ${await respuesta.text()}`);
   }
 }
 

@@ -32,7 +32,9 @@ async function EstadoDelPago({ searchParams }: Pick<PageProps<"/checkout/exito">
           <h1>¡Listo, {cliente.nombre}!</h1>
           <Aviso tipo="exito">Tu plan {plan.nombre} está activo.</Aviso>
           <p>
-            <Link href="/planes">Volver a los planes</Link>
+            <Link href="/cuenta" className="boton">
+              Ir a mi cuenta
+            </Link>
           </p>
         </>
       );
