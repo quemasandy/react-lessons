@@ -1,0 +1,104 @@
+// Esquema de la base de datos: Prisma lo convierte en tablas de PostgreSQL y en un cliente tipado.
+
+// Generador del cliente de Prisma: produce código TypeScript dentro de src/generated.
+generator client {
+  // "prisma-client" es el generador nuevo de Prisma 7, que escribe el cliente en tu proyecto.
+  provider            = "prisma-client"
+  // Carpeta donde se escribe el cliente generado (está en .gitignore porque se regenera).
+  output              = "../src/generated/prisma"
+  // NestJS compila a CommonJS, así que pedimos el cliente en ese formato de módulos.
+  moduleFormat        = "cjs"
+  // Las importaciones internas del cliente terminan en .js para que funcionen una vez compiladas a dist/.
+  importFileExtension = "js"
+}
+
+// Fuente de datos: la URL de conexión vive en prisma.config.ts, no aquí.
+datasource db {
+  // Motor de base de datos que usamos.
+  provider = "postgresql"
+}
+
+// Estados por los que pasa un pedido; PostgreSQL los guarda como un tipo ENUM.
+enum OrderStatus {
+  // Recién creado: el stock ya está reservado.
+  PENDING
+  // La tienda aceptó el pedido.
+  CONFIRMED
+  // Salió hacia el cliente.
+  SHIPPED
+  // El cliente lo recibió: estado final.
+  DELIVERED
+  // Anulado: el stock vuelve al catálogo. Estado final.
+  CANCELLED
+}
+
+// Producto del catálogo.
+model Product {
+  // Identificador UUID generado por la base de datos.
+  id          String      @id @default(uuid()) @db.Uuid
+  // Nombre visible del producto; es único para que el seed pueda repetirse sin duplicar.
+  name        String      @unique
+  // Descripción corta para la tarjeta del catálogo.
+  description String
+  // Categoría simple en texto (por ejemplo "Café" o "Accesorios").
+  category    String
+  // Precio en centavos: los enteros evitan errores de redondeo con decimales.
+  priceCents  Int
+  // Unidades disponibles; un CHECK en la migración impide que baje de cero.
+  stock       Int
+  // Imagen opcional del producto.
+  imageUrl    String?
+  // Fecha de alta, útil para ordenar y paginar.
+  createdAt   DateTime    @default(now())
+  // Relación inversa: líneas de pedido que mencionan este producto.
+  orderItems  OrderItem[]
+
+  // Índice para filtrar por categoría sin recorrer toda la tabla.
+  @@index([category])
+}
+
+// Pedido de un cliente.
+model Order {
+  // Identificador UUID del pedido.
+  id            String      @id @default(uuid()) @db.Uuid
+  // Nombre de quien compra.
+  customerName  String
+  // Correo de quien compra.
+  customerEmail String
+  // Estado actual; empieza en PENDING.
+  status        OrderStatus @default(PENDING)
+  // Total en centavos calculado por el servidor (nunca confiamos en el cliente para esto).
+  totalCents    Int
+  // Fecha de creación.
+  createdAt     DateTime    @default(now())
+  // Fecha de la última modificación; Prisma la actualiza sola.
+  updatedAt     DateTime    @updatedAt
+  // Líneas del pedido.
+  items         OrderItem[]
+
+  // Índice para listar pedidos por estado.
+  @@index([status])
+}
+
+// Línea de pedido: qué producto, cuántas unidades y a qué precio.
+model OrderItem {
+  // Identificador UUID de la línea.
+  id             String  @id @default(uuid()) @db.Uuid
+  // Pedido al que pertenece la línea.
+  orderId        String  @db.Uuid
+  // Producto comprado.
+  productId      String  @db.Uuid
+  // Unidades compradas; un CHECK en la migración exige que sea mayor que cero.
+  quantity       Int
+  // Precio unitario congelado al comprar: si el producto cambia de precio, el pedido no cambia.
+  unitPriceCents Int
+  // Relación con el pedido; si se borra el pedido se borran sus líneas.
+  order          Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  // Relación con el producto; no se puede borrar un producto que ya se vendió.
+  product        Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  // Un producto aparece una sola vez por pedido (las cantidades se suman antes de guardar).
+  @@unique([orderId, productId])
+  // Índice para buscar las líneas de un producto.
+  @@index([productId])
+}

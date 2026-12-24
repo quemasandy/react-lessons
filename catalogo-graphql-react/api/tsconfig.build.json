@@ -1,0 +1,12 @@
+{
+  // Compilación de producción: hereda la base y solo incluye src.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // En la build, la raíz es src para que salga dist/main.js.
+    "rootDir": "./src"
+  },
+  // Solo el código de la aplicación.
+  "include": ["src"],
+  // Deja fuera las pruebas unitarias.
+  "exclude": ["node_modules", "dist", "**/*.spec.ts"]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "catalogo-graphql-react",
+  "private": true,
+  "description": "Catálogo con pedidos: PostgreSQL + Prisma + NestJS GraphQL + React con Apollo Client",
+  "scripts": {
+    "install:all": "npm --prefix api install && npm --prefix web install",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "env:init": "node -e \"const fs=require('fs');for(const [from,to] of [['api/.env.example','api/.env'],['api/.env.test.example','api/.env.test'],['web/.env.example','web/.env']]) if(!fs.existsSync(to)) fs.copyFileSync(from,to)\"",
+    "setup": "npm run env:init && npm run install:all && npm run db:up && npm --prefix api run db:migrate && npm --prefix api run db:seed",
+    "dev": "concurrently -n api,web -c blue,green \"npm --prefix api run dev\" \"npm --prefix web run dev\"",
+    "codegen": "npm --prefix api run schema:print && npm --prefix web run codegen",
+    "test": "npm --prefix api test && npm --prefix api run test:e2e && npm --prefix web test",
+    "build": "npm --prefix api run build && npm --prefix web run build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
