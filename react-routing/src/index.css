@@ -1,0 +1,65 @@
+/* Estilos mínimos para que el ejercicio se lea bien; no son parte de lo que se aprende. */
+:root {
+  /* Fuente del sistema, sin descargas. */
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  /* Altura de línea cómoda para leer. */
+  line-height: 1.5;
+  /* Respeta el modo claro u oscuro del sistema. */
+  color-scheme: light dark;
+}
+
+/* El cuerpo de la página centra el contenido con un ancho máximo. */
+body {
+  /* Ancho máximo legible. */
+  max-width: 760px;
+  /* Centra horizontalmente y deja aire arriba. */
+  margin: 2rem auto;
+  /* Margen interior para pantallas estrechas. */
+  padding: 0 1rem;
+}
+
+/* Barra de navegación horizontal. */
+nav {
+  /* Coloca los enlaces en fila. */
+  display: flex;
+  /* Espacio entre enlaces. */
+  gap: 1rem;
+  /* Permite saltar de línea en móviles. */
+  flex-wrap: wrap;
+  /* Separa la barra del contenido. */
+  padding-bottom: 0.75rem;
+  /* Línea divisoria bajo la barra. */
+  border-bottom: 1px solid #8884;
+  /* Espacio debajo de la línea. */
+  margin-bottom: 1.5rem;
+}
+
+/* NavLink añade la clase `active` al enlace de la ruta actual (paso 2). */
+nav a.active {
+  /* Resalta el enlace activo. */
+  font-weight: bold;
+  /* Lo subraya para que no dependa solo del grosor. */
+  text-decoration: underline;
+}
+
+/* Mensaje de carga mientras corren los loaders (paso 4). */
+.cargando {
+  /* Atenúa el contenido mientras se espera. */
+  opacity: 0.5;
+}
+
+/* Errores de validación de formularios (paso 4). */
+.error {
+  /* Color rojo para avisos. */
+  color: #d33;
+}
+
+/* Campos de formulario apilados. */
+form p {
+  /* Etiqueta arriba y campo abajo. */
+  display: flex;
+  /* Apila verticalmente. */
+  flex-direction: column;
+  /* Ancho máximo del campo. */
+  max-width: 320px;
+}
