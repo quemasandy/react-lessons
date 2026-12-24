@@ -54,6 +54,48 @@ Flujo: `/planes` → `/checkout/pro` (nombre y correo) → `/pago-simulado/<sesi
 - **La "base de datos".** `src/lib/db.ts` guarda todo en `.data/db.json`
   (ignorado por git), con escrituras en fila para no pisarse.
 
+## Etapa 3: webhooks
+
+Ahora la app ya no se cree el "pago aprobado" del navegador: espera el aviso
+firmado del proveedor, como en producción. Al pagar, la página de estado
+muestra "Confirmando tu pago…" y cambia sola cuando llega el webhook.
+
+- **Route Handlers.** `src/app/api/webhooks/[proveedor]/route.ts` exporta
+  `POST`: es un endpoint HTTP normal que cualquier sistema externo puede
+  llamar. Las Server Actions, en cambio, solo las llama tu propia UI.
+- **El cuerpo crudo.** El handler lee `await request.text()` antes de nada,
+  porque la firma se calcula sobre el texto exacto que llegó.
+- **Firma HMAC con marca de tiempo.** `src/lib/pagos/firma.ts` usa el mismo
+  esquema que Stripe (`t=...,v1=...`), compara con `timingSafeEqual` y
+  rechaza firmas de más de 5 minutos.
+- **Idempotencia.** `src/lib/pagos/aplicarEvento.ts` guarda el id de cada
+  evento y no lo aplica dos veces; un evento atrasado no revive una
+  suscripción cancelada. Es una función pura, probada en `tests/`.
+- **Adaptadores.** Cada proveedor traduce sus webhooks a `EventoDePago`
+  (`src/lib/pagos/eventos.ts`). `simulado.ts` firma y envía sus eventos por
+  HTTP a la propia app; `stripe.ts` traduce los eventos reales de Stripe.
+- **`after()`.** En `src/app/pago-simulado/[sesionId]/acciones.ts`, el envío
+  del webhook corre después de responder al navegador.
+- **Variables de entorno.** `.env.example` lista todas, con valores ficticios.
+  Copia a `.env.local`, que git ignora.
+
+Para probar a mano:
+
+```bash
+npm test                                                  # pruebas unitarias
+npm run webhook -- <suscripcionId> pago.fallido           # evento firmado
+npm run webhook -- <suscripcionId> pago.fallido --firma-mala   # responde 400
+```
+
+### Stripe en modo de prueba (opcional)
+
+El modo simulado no necesita nada. Para probar con Stripe de verdad, en modo de
+prueba y sin cobros: crea una cuenta de Stripe, tres precios mensuales en el
+modo de prueba, y llena `PAGOS_PROVEEDOR=stripe` y las variables `STRIPE_*`
+de `.env.example`. Los webhooks se reenvían a tu máquina con
+`stripe listen --forward-to localhost:3000/api/webhooks/stripe`.
+La app se niega a arrancar un pago con una clave que no empiece por `sk_test_`.
+
 ## Cómo correrlo
 
 ```bash

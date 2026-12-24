@@ -55,33 +55,3 @@ export async function suscripcionPorSesionDePago(idSesionPago: string) {
     return { suscripcion, cliente, plan: buscarPlan(suscripcion.planId)! };
   });
 }
-
-function sumarUnMes(desde = new Date()) {
-  const fin = new Date(desde);
-  fin.setMonth(fin.getMonth() + 1);
-  return fin.toISOString();
-}
-
-// El proveedor confirmó el pago: la suscripción pasa a activa.
-export async function activarSuscripcion(
-  suscripcionId: string,
-  datosProveedor: { idEnProveedor?: string; periodoTerminaEn?: string } = {},
-) {
-  await transaccion((datos) => {
-    const s = datos.suscripciones.find((x) => x.id === suscripcionId);
-    if (!s || s.estado === "cancelada") return;
-    s.estado = "activa";
-    s.idEnProveedor = datosProveedor.idEnProveedor ?? s.idEnProveedor;
-    s.periodoTerminaEn = datosProveedor.periodoTerminaEn ?? sumarUnMes();
-    s.actualizadaEn = ahora();
-  });
-}
-
-export async function marcarPagoFallido(suscripcionId: string) {
-  await transaccion((datos) => {
-    const s = datos.suscripciones.find((x) => x.id === suscripcionId);
-    if (!s || s.estado === "cancelada") return;
-    s.estado = "pago_fallido";
-    s.actualizadaEn = ahora();
-  });
-}
