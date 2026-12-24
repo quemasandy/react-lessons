@@ -3,12 +3,7 @@
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { urlDeLaApp } from "@/lib/config";
-import {
-  TARJETA_RECHAZADA,
-  cerrarSesionSimulada,
-  emitirWebhookSimulado,
-  obtenerSesionSimulada,
-} from "@/lib/pagos/simulado";
+import { TARJETA_RECHAZADA, cobrarSesionSimulada, emitirWebhookSimulado } from "@/lib/pagos/simulado";
 import { erroresPorCampo, esquemaTarjeta } from "@/lib/validaciones";
 
 export type EstadoPago = { errores?: Record<string, string>; mensaje?: string };
@@ -29,24 +24,28 @@ export async function pagarSesionSimulada(
   });
   if (!resultado.success) return { errores: erroresPorCampo(resultado.error) };
 
-  const datos = await obtenerSesionSimulada(sesionId);
-  if (!datos || datos.sesion.estado === "pagada") {
+  const aprobado = resultado.data.numero !== TARJETA_RECHAZADA;
+  const cobro = await cobrarSesionSimulada(sesionId, aprobado);
+  if (!cobro) {
     return { mensaje: "Esta sesión de pago ya no está disponible." };
   }
   const urlApp = await urlDeLaApp();
-  const suscripcionId = datos.suscripcion.id;
+  const { suscripcionId, ocurridoEn } = cobro;
 
-  if (resultado.data.numero === TARJETA_RECHAZADA) {
-    await cerrarSesionSimulada(sesionId, "rechazada");
-    after(() => emitirWebhookSimulado(urlApp, { tipo: "pago.fallido", suscripcionId }));
+  if (!aprobado) {
+    after(() => emitirWebhookSimulado(urlApp, { tipo: "pago.fallido", suscripcionId }, 1500, ocurridoEn));
     return { mensaje: "El banco rechazó el pago. Prueba con otra tarjeta." };
   }
 
-  await cerrarSesionSimulada(sesionId, "pagada");
   // after() corre DESPUÉS de enviar la respuesta: el cliente ya ve la página
   // de "confirmando…" y el aviso llega por webhook, como con una pasarela real.
   after(() =>
-    emitirWebhookSimulado(urlApp, { tipo: "pago.completado", suscripcionId, idEnProveedor: `sub_sim_${suscripcionId}` }),
+    emitirWebhookSimulado(
+      urlApp,
+      { tipo: "pago.completado", suscripcionId, idEnProveedor: `sub_sim_${suscripcionId}` },
+      1500,
+      ocurridoEn,
+    ),
   );
 
   redirect(`/checkout/exito?sesion=${sesionId}`);

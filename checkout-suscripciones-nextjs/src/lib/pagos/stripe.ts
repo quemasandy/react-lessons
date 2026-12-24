@@ -121,27 +121,33 @@ export const proveedorStripe: ProveedorDePagos = {
     if (!secreto) throw new Error("Falta STRIPE_WEBHOOK_SECRET en el entorno.");
     verificarFirma(cuerpo, cabeceras.get("stripe-signature"), secreto);
 
-    const evento = JSON.parse(cuerpo) as { id: string; type: string; data: { object: ObjetoStripe } };
+    const evento = JSON.parse(cuerpo) as {
+      id: string;
+      type: string;
+      created: number;
+      data: { object: ObjetoStripe };
+    };
     const o = evento.data.object;
+    const base = { id: evento.id, creadoEn: aIso(evento.created) };
 
     // Traducción de los tipos de Stripe a los eventos de la app.
     switch (evento.type) {
       case "checkout.session.completed": {
         const suscripcionId = o.metadata?.suscripcionId;
         if (!suscripcionId || (o.payment_status !== "paid" && o.payment_status !== "no_payment_required")) return null;
-        return { id: evento.id, tipo: "pago.completado", suscripcionId, idEnProveedor: o.subscription };
+        return { ...base, tipo: "pago.completado", suscripcionId, idEnProveedor: o.subscription };
       }
       case "invoice.payment_failed": {
         const suscripcionId =
           o.parent?.subscription_details?.metadata?.suscripcionId ?? o.subscription_details?.metadata?.suscripcionId;
-        return suscripcionId ? { id: evento.id, tipo: "pago.fallido", suscripcionId } : null;
+        return suscripcionId ? { ...base, tipo: "pago.fallido", suscripcionId } : null;
       }
       case "customer.subscription.updated": {
         const suscripcionId = o.metadata?.suscripcionId;
         if (!suscripcionId) return null;
         const item = o.items?.data[0];
         return {
-          id: evento.id,
+          ...base,
           tipo: "suscripcion.actualizada",
           suscripcionId,
           planId: planDePrecio(item?.price.id),
@@ -151,7 +157,7 @@ export const proveedorStripe: ProveedorDePagos = {
       }
       case "customer.subscription.deleted": {
         const suscripcionId = o.metadata?.suscripcionId;
-        return suscripcionId ? { id: evento.id, tipo: "suscripcion.cancelada", suscripcionId } : null;
+        return suscripcionId ? { ...base, tipo: "suscripcion.cancelada", suscripcionId } : null;
       }
       default:
         return null;

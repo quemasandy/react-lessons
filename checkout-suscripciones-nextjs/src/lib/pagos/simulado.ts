@@ -1,7 +1,7 @@
 import "server-only";
 import { buscarPlan } from "@/data/planes";
 import { secretoWebhookSimulado } from "../config";
-import { ahora, consultar, nuevoId, transaccion, type SesionSimulada } from "../db";
+import { ahora, consultar, nuevoId, transaccion } from "../db";
 import type { EventoDePago } from "./eventos";
 import { firmar, verificarFirma } from "./firma";
 import type { ProveedorDePagos } from "./proveedor";
@@ -59,14 +59,20 @@ export const proveedorSimulado: ProveedorDePagos = {
   },
 };
 
-type EventoSinId = EventoDePago extends infer E ? (E extends EventoDePago ? Omit<E, "id"> : never) : never;
+type EventoSinId = EventoDePago extends infer E ? (E extends EventoDePago ? Omit<E, "id" | "creadoEn"> : never) : never;
 
 // Hace lo que hace una pasarela real: avisa a la app por HTTP, con el cuerpo
 // firmado, un momento después del pago. Así se prueba el mismo endpoint
 // /api/webhooks/simulado que usaría un proveedor de verdad.
-export async function emitirWebhookSimulado(urlApp: string, evento: EventoSinId, demoraMs = 1500) {
+export async function emitirWebhookSimulado(
+  urlApp: string,
+  evento: EventoSinId,
+  demoraMs = 1500,
+  // La fecha es la del hecho, no la de la entrega, que llega después.
+  creadoEn = ahora(),
+) {
   await new Promise((r) => setTimeout(r, demoraMs));
-  const cuerpo = JSON.stringify({ id: nuevoId("evt_sim"), ...evento });
+  const cuerpo = JSON.stringify({ id: nuevoId("evt_sim"), creadoEn, ...evento });
   const respuesta = await fetch(`${urlApp}/api/webhooks/simulado`, {
     method: "POST",
     headers: { "Content-Type": "application/json", [CABECERA_FIRMA]: firmar(cuerpo, secretoWebhookSimulado()) },
@@ -86,10 +92,24 @@ export async function obtenerSesionSimulada(id: string) {
   });
 }
 
-export async function cerrarSesionSimulada(id: string, estado: SesionSimulada["estado"]) {
-  await transaccion((datos) => {
+// Revisa y cierra la sesión en UNA transacción. Si se revisara primero y se
+// actualizara después, dos envíos a la vez (dos pestañas) podrían pasar la
+// revisión y el segundo pisaría al primero.
+export async function cobrarSesionSimulada(id: string, aprobado: boolean) {
+  return transaccion((datos) => {
     const sesion = datos.sesionesSimuladas.find((s) => s.id === id);
-    if (sesion) sesion.estado = estado;
+    if (!sesion || sesion.estado === "pagada") return null;
+    sesion.estado = aprobado ? "pagada" : "rechazada";
+    // Se toma dentro de la transacción: así la fecha respeta el orden real de los cobros.
+    const ocurridoEn = ahora();
+    const suscripcion = datos.suscripciones.find((s) => s.id === sesion.suscripcionId)!;
+    // Reintento tras un rechazo: vuelve a "pendiente" para que la página de
+    // estado espere el webhook en vez de mostrar el fallo anterior.
+    if (aprobado && suscripcion.estado === "pago_fallido") {
+      suscripcion.estado = "pendiente";
+      suscripcion.actualizadaEn = ahora();
+    }
+    return { suscripcionId: suscripcion.id, ocurridoEn };
   });
 }
 

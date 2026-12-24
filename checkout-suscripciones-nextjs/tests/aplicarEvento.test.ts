@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { aplicarEvento } from "../src/lib/pagos/aplicarEvento.ts";
+import { aplicarEvento, sumarUnMes } from "../src/lib/pagos/aplicarEvento.ts";
 import type { Suscripcion } from "../src/lib/db.ts";
 
 function datosCon(estado: Suscripcion["estado"]): { eventosProcesados: string[]; suscripciones: Suscripcion[] } {
@@ -53,4 +53,28 @@ test("un cambio de plan actualiza el plan", () => {
 test("ignora eventos de suscripciones desconocidas", () => {
   const datos = datosCon("activa");
   assert.equal(aplicarEvento(datos, { id: "evt_4", tipo: "pago.fallido", suscripcionId: "sus_x" }), "ignorado");
+});
+
+test("sumar un mes no se pasa al mes siguiente (31 de enero → 28 de febrero)", () => {
+  assert.equal(sumarUnMes(new Date("2027-01-31T10:00:00Z")), "2027-02-28T10:00:00.000Z");
+  assert.equal(sumarUnMes(new Date("2028-01-31T10:00:00Z")), "2028-02-29T10:00:00.000Z");
+  assert.equal(sumarUnMes(new Date("2026-12-24T10:00:00Z")), "2027-01-24T10:00:00.000Z");
+});
+
+test("un evento que llega tarde no pisa a uno más nuevo", () => {
+  const datos = datosCon("pendiente");
+  aplicarEvento(datos, {
+    id: "evt_nuevo",
+    tipo: "pago.completado",
+    suscripcionId: "sus_1",
+    creadoEn: "2026-12-24T10:00:05Z",
+  });
+  const r = aplicarEvento(datos, {
+    id: "evt_viejo",
+    tipo: "pago.fallido",
+    suscripcionId: "sus_1",
+    creadoEn: "2026-12-24T10:00:01Z",
+  });
+  assert.equal(r, "desordenado");
+  assert.equal(datos.suscripciones[0].estado, "activa");
 });

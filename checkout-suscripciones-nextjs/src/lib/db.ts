@@ -31,6 +31,8 @@ export type Suscripcion = {
   idEnProveedor?: string; // el id de la suscripción en el proveedor
   cancelarAlFinalDelPeriodo: boolean;
   periodoTerminaEn?: string;
+  // Fecha del último evento del proveedor aplicado (ver aplicarEvento.ts).
+  ultimoEventoEn?: string;
   creadaEn: string;
   actualizadaEn: string;
 };
