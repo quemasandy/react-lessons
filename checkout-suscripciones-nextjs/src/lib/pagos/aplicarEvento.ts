@@ -3,11 +3,16 @@ import type { Suscripcion } from "../db";
 
 type Datos = { suscripciones: Suscripcion[]; eventosProcesados: string[] };
 
-export type ResultadoEvento = "aplicado" | "duplicado" | "ignorado";
+export type ResultadoEvento = "aplicado" | "duplicado" | "desordenado" | "ignorado";
 
-function sumarUnMes(desde: Date) {
+// Suma un mes de calendario. setMonth(+1) sobre el 31 de enero daría el 3 de
+// marzo; aquí el día se limita al último del mes siguiente (28 o 29 de febrero).
+export function sumarUnMes(desde: Date) {
+  const anio = desde.getUTCFullYear();
+  const mes = desde.getUTCMonth() + 1;
+  const ultimoDia = new Date(Date.UTC(anio, mes + 1, 0)).getUTCDate();
   const fin = new Date(desde);
-  fin.setMonth(fin.getMonth() + 1);
+  fin.setUTCFullYear(anio, mes, Math.min(desde.getUTCDate(), ultimoDia));
   return fin.toISOString();
 }
 
@@ -27,6 +32,14 @@ export function aplicarEvento(datos: Datos, evento: EventoDePago, ahora = new Da
     datos.eventosProcesados.push(evento.id);
     return "ignorado";
   }
+
+  // Un evento más viejo que el último aplicado llegó tarde: si lo aplicáramos,
+  // un "pago fallido" antiguo podría pisar un pago aprobado después.
+  if (evento.creadoEn && s.ultimoEventoEn && evento.creadoEn < s.ultimoEventoEn) {
+    datos.eventosProcesados.push(evento.id);
+    return "desordenado";
+  }
+  if (evento.creadoEn) s.ultimoEventoEn = evento.creadoEn;
 
   switch (evento.tipo) {
     case "pago.completado":
