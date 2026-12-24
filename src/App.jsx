@@ -1,23 +1,21 @@
 import PropertyCard from './components/PropertyCard';
+import { properties } from './data/properties';
 
 function App() {
   return (
     <main>
       <h1>Platzi Host</h1>
 
-      <PropertyCard
-        title="Apartamento moderno"
-        city="Quito"
-        price={75}
-        available={true}
-      />
+      {properties.map((property) => (
+        <PropertyCard
+          key={property.id}
+          title={property.title}
+          city={property.city}
+          price={property.price}
+          available={property.available}
+        />
+      ))}
 
-      <PropertyCard
-        title="Casa de campo"
-        city="Cuenca"
-        price={120}
-        available={false}
-      />
     </main>
   );
 }
