@@ -1,0 +1,80 @@
+// Rol: esquema de datos (fuente de verdad de la DB) para Prisma.
+// Capa: persistencia. `prisma generate` crea el cliente tipado en src/generated/prisma.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  // "ADMIN" | "OPERATOR". String y no enum para que se pueda editar a mano en Prisma Studio.
+  role         String   @default("OPERATOR")
+  // 03: se copia en cada JWT y en cada refresh token. Incrementarlo invalida TODO lo emitido antes,
+  // en todos los dispositivos, con una sola escritura. Solo debe crecer: volver atrás revive tokens viejos.
+  tokenVersion Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  refreshTokens       RefreshToken[]
+  revokedAccessTokens RevokedAccessToken[]
+}
+
+// Una fila = un refresh token. Desde 02, una SESIÓN es una "familia" de tokens:
+// el del login y todos los que nacieron de rotarlo.
+model RefreshToken {
+  id            Int       @id @default(autoincrement())
+  userId        Int
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Guardamos SHA-256 del token, nunca el token: si roban la DB, los hashes no sirven para refrescar.
+  tokenHash     String    @unique
+  // Todos los tokens de una misma sesión comparten familyId: así se puede revocar la cadena entera.
+  familyId      String
+  // Id del token que reemplazó a este al rotar. Permite reconstruir la cadena en el panel de admin.
+  replacedById  Int?
+  createdAt     DateTime  @default(now())
+  // tokenVersion del usuario cuando nació la familia. Si el usuario ya va por otra, la familia está muerta.
+  tokenVersion  Int       @default(0)
+  // Se hereda del token padre: rotar no alarga la sesión (vencimiento absoluto desde el login).
+  expiresAt     DateTime
+  lastUsedAt    DateTime?
+  // null = activo. Revocar es poner una fecha: así queda rastro de auditoría.
+  revokedAt     DateTime?
+  // ROTATED | LOGOUT | REUSE_DETECTED | ADMIN | TOKEN_VERSION | GLOBAL_CUTOFF. Un token ROTATED que reaparece = robo.
+  revokedReason String?
+  userAgent     String?
+
+  @@index([userId])
+  @@index([familyId])
+}
+
+// 04: configuración de seguridad global. Una sola fila (id = 1).
+model GlobalSetting {
+  id                     Int       @id @default(1)
+  // Access tokens con iat anterior a esto se rechazan → el cliente refresca (corte "suave").
+  accessTokensValidAfter DateTime?
+  // Refresh tokens creados antes de esto se rechazan → hay que volver a iniciar sesión (corte "duro").
+  sessionsValidAfter     DateTime?
+  updatedAt              DateTime  @updatedAt
+}
+
+// 05: denylist de access tokens revocados uno por uno, identificados por su claim `jti`.
+// Cada fila solo hace falta hasta que el token expira: después, la firma ya lo rechaza por `exp`.
+model RevokedAccessToken {
+  jti       String   @id
+  // Null cuando un admin revoca solo con el jti y no sabemos de quién es.
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // = `exp` del token (o una cota superior). Pasada esta fecha la fila se puede borrar.
+  expiresAt DateTime
+  revokedAt DateTime @default(now())
+  reason    String // LOGOUT | SELF | ADMIN
+
+  @@index([expiresAt])
+}

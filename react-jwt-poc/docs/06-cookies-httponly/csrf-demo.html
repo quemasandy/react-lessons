@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- Rol: página de un "sitio atacante" para la lección 06. Intenta un CSRF contra el Token Lab con un formulario.
+     Capa: material de la lección (HTML estático, sin React). Se sirve con serve-csrf-demo.mjs en el puerto 8080. -->
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>¡Ganaste un premio!</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 3rem auto; line-height: 1.5; }
+      code { background: #eee; padding: 0 .3rem; }
+      button { font-size: 1.1rem; padding: .5rem 1rem; }
+    </style>
+  </head>
+  <body>
+    <h1>🎁 ¡Ganaste un premio!</h1>
+    <p>
+      Este botón envía un formulario a <code>http://localhost:5173/api/auth/logout-all</code>. El navegador decide si adjunta
+      tus cookies del Token Lab según el atributo <code>SameSite</code>. Lo que no puede hacer esta página es leer
+      <code>csrf_token</code> para mandar el header <code>X-CSRF-Token</code>.
+    </p>
+    <p>Origen de esta página: <code id="origin"></code></p>
+    <!-- Un formulario HTML es la forma clásica de CSRF: no lo frena CORS y no necesita JavaScript. -->
+    <form method="POST" action="http://localhost:5173/api/auth/logout-all">
+      <button type="submit">Reclamar premio</button>
+    </form>
+    <script>
+      document.getElementById('origin').textContent = location.origin
+    </script>
+  </body>
+</html>
