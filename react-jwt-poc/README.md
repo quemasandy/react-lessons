@@ -8,6 +8,23 @@ de entrevista.
 >
 > Lecciones anteriores: [`00-base`](docs/00-base/README.md) · [`01-refresh-basico`](docs/01-refresh-basico/README.md) · [`02-rotacion`](docs/02-rotacion/README.md) · [`03-token-version`](docs/03-token-version/README.md) · [`04-corte-global`](docs/04-corte-global/README.md) · [`05-denylist-jti`](docs/05-denylist-jti/README.md) · [`06-cookies-httponly`](docs/06-cookies-httponly/README.md)
 
+> 🔀 **En react-lessons**, este proyecto vive en la carpeta `react-jwt-poc/` de la rama `react-jwt-poc` (viene de
+> [quemasandy/jwt-poc](https://github.com/quemasandy/jwt-poc)). Aquí cada lección es un commit en vez de una rama;
+> para ver una lección anterior, usa su commit (`git switch --detach 492cf04`) y entra en esta carpeta:
+>
+> | Lección | Commit |
+> |---|---|
+> | `00-base` | `23468ce` |
+> | `01-refresh-basico` | `492cf04` |
+> | `02-rotacion` | `d6471ba` |
+> | `03-token-version` | `c02dfc9` |
+> | `04-corte-global` | `f85acbf` |
+> | `05-denylist-jti` | `a55761d` |
+> | `06-cookies-httponly` | `d756ad6` |
+> | `07-push-refresh` | `43424be` |
+>
+> Los comandos de este README se corren dentro de `react-jwt-poc/`.
+
 ---
 
 ## Arranque rápido
