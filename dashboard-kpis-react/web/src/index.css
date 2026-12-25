@@ -1,0 +1,996 @@
+/* Tokens de color y tipografía del tablero (modo claro). */
+:root {
+  /* Avisa al navegador de que hay tema claro y oscuro. */
+  color-scheme: light dark;
+  /* Tipografía del sistema operativo, también para las cifras grandes. */
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Fondo de la página. */
+  --page: #f9f9f9;
+  /* Fondo de tarjetas y gráficos. */
+  --surface: #ffffff;
+  /* Fondo de encabezados de tabla. */
+  --surface-raised: #f3f4f6;
+  /* Texto principal. */
+  --text-primary: #191919;
+  /* Texto secundario: ejes, subtítulos, leyendas. */
+  --text-secondary: #666666;
+  /* Cuadrícula de los gráficos. */
+  --grid: #e7e7e7;
+  /* Líneas de eje. */
+  --axis: #c2c2c2;
+  /* Borde de tarjetas. */
+  --border: rgba(11, 11, 11, 0.1);
+  /* Fondo al pasar el puntero sobre una barra. */
+  --hover: rgba(11, 11, 11, 0.04);
+  /* Acento de botones y foco. */
+  --accent: #257de0;
+  /* Paleta categórica en orden fijo (mercados y series). */
+  --series-1: #257de0;
+  /* Segunda posición. */
+  --series-2: #f47230;
+  /* Tercera posición. */
+  --series-3: #00b894;
+  /* Cuarta posición. */
+  --series-4: #f2a600;
+  /* Paleta divergente: polo bueno. */
+  --diverging-good: #257de0;
+  /* Punto medio neutro. */
+  --diverging-mid: #d4d4d4;
+  /* Polo malo. */
+  --diverging-bad: #ec4647;
+  /* Rampa ordinal azul para etapas del embudo. */
+  --ordinal-1: #84b9f3;
+  /* Segunda etapa. */
+  --ordinal-2: #519ced;
+  /* Tercera etapa. */
+  --ordinal-3: #257de0;
+  /* Cuarta etapa. */
+  --ordinal-4: #1757ac;
+  /* Estado bueno (texto). */
+  --status-good: #006c10;
+  /* Fondo del estado bueno. */
+  --status-good-bg: #e3f5e6;
+  /* Estado de riesgo (texto). */
+  --status-warning: #7a4f00;
+  /* Fondo del riesgo. */
+  --status-warning-bg: #fff3d6;
+  /* Estado malo (texto). */
+  --status-critical: #b42324;
+  /* Fondo del estado malo. */
+  --status-critical-bg: #fde7e7;
+  /* Color y fondo de la página. */
+  color: var(--text-primary);
+  /* Fondo general. */
+  background: var(--page);
+/* Cierre de :root. */
+}
+
+/* Modo oscuro elegido a mano, con sus propios tonos y no una inversión automática. */
+@media (prefers-color-scheme: dark) {
+  /* Mismos tokens con valores para fondo oscuro. */
+  :root {
+    /* Fondo de la página. */
+    --page: #0b0b0b;
+    /* Superficie. */
+    --surface: #191919;
+    /* Encabezados de tabla. */
+    --surface-raised: #222222;
+    /* Texto principal. */
+    --text-primary: #efefef;
+    /* Texto secundario. */
+    --text-secondary: #9c9c9c;
+    /* Cuadrícula. */
+    --grid: #303030;
+    /* Ejes. */
+    --axis: #474747;
+    /* Bordes. */
+    --border: rgba(255, 255, 255, 0.1);
+    /* Puntero sobre barras. */
+    --hover: rgba(255, 255, 255, 0.06);
+    /* Acento. */
+    --accent: #338ced;
+    /* Serie 1. */
+    --series-1: #338ced;
+    /* Serie 2. */
+    --series-2: #e76624;
+    /* Serie 3. */
+    --series-3: #00a888;
+    /* Serie 4. */
+    --series-4: #d28e05;
+    /* Polo bueno. */
+    --diverging-good: #338ced;
+    /* Punto medio. */
+    --diverging-mid: #4a4a4a;
+    /* Polo malo. */
+    --diverging-bad: #eb6263;
+    /* Rampa ordinal: la más oscura no baja de la 600 para contrastar con el fondo. */
+    --ordinal-1: #9dc8f7;
+    /* Segunda etapa. */
+    --ordinal-2: #6aabf1;
+    /* Tercera etapa. */
+    --ordinal-3: #338ced;
+    /* Cuarta etapa. */
+    --ordinal-4: #1757ac;
+    /* Estado bueno. */
+    --status-good: #53c556;
+    /* Fondo bueno. */
+    --status-good-bg: #12301a;
+    /* Riesgo. */
+    --status-warning: #fbb315;
+    /* Fondo riesgo. */
+    --status-warning-bg: #3a2c08;
+    /* Malo. */
+    --status-critical: #f07a7b;
+    /* Fondo malo. */
+    --status-critical-bg: #3d1515;
+  /* Cierre de :root oscuro. */
+  }
+/* Cierre de la consulta de modo oscuro. */
+}
+
+/* Sin margen por defecto en el cuerpo. */
+body {
+  /* Quita el margen del navegador. */
+  margin: 0;
+/* Cierre de body. */
+}
+
+/* Contenedor principal centrado. */
+.app {
+  /* Ancho cómodo en monitores grandes. */
+  max-width: 1320px;
+  /* Centrado con aire arriba y abajo. */
+  margin: 0 auto;
+  /* Espacio interior. */
+  padding: 2rem 1rem 4rem;
+/* Cierre de .app. */
+}
+
+/* Título principal. */
+.app__header h1 {
+  /* Sin margen superior extra. */
+  margin: 0;
+  /* Tamaño grande. */
+  font-size: 1.75rem;
+/* Cierre del título. */
+}
+
+/* Subtítulo. */
+.app__header p {
+  /* Color secundario. */
+  color: var(--text-secondary);
+  /* Separación. */
+  margin: 0.25rem 0 1.25rem;
+/* Cierre del subtítulo. */
+}
+
+/* Texto solo para lectores de pantalla. */
+.visually-hidden {
+  /* Fuera del flujo. */
+  position: absolute;
+  /* Tamaño mínimo. */
+  width: 1px;
+  /* Alto mínimo. */
+  height: 1px;
+  /* Recorta todo. */
+  clip-path: inset(50%);
+  /* Sin desbordar. */
+  overflow: hidden;
+  /* Sin saltos de línea. */
+  white-space: nowrap;
+/* Cierre de la clase. */
+}
+
+/* Barra de filtros: una sola fila sobre todo el tablero. */
+.filters {
+  /* Elementos en fila que bajan si no caben. */
+  display: flex;
+  /* Permite saltar de línea en pantallas estrechas. */
+  flex-wrap: wrap;
+  /* Alinea por la base. */
+  align-items: flex-end;
+  /* Espacio entre controles. */
+  gap: 1rem;
+  /* Separación con el contenido. */
+  margin-bottom: 1.5rem;
+  /* Se queda arriba al desplazarse. */
+  position: sticky;
+  /* Pegada al borde superior. */
+  top: 0;
+  /* Por encima de los gráficos. */
+  z-index: 2;
+  /* Fondo para tapar lo que pasa por debajo. */
+  background: var(--page);
+  /* Espacio interior vertical. */
+  padding: 0.75rem 0;
+/* Cierre de .filters. */
+}
+
+/* Cada campo: etiqueta encima del selector. */
+.filters__field {
+  /* Columna. */
+  display: flex;
+  /* Dirección vertical. */
+  flex-direction: column;
+  /* Espacio entre etiqueta y control. */
+  gap: 0.25rem;
+  /* Letra pequeña. */
+  font-size: 0.85rem;
+  /* Color secundario. */
+  color: var(--text-secondary);
+/* Cierre del campo. */
+}
+
+/* Selectores. */
+.filters select {
+  /* Hereda la tipografía. */
+  font: inherit;
+  /* Texto principal. */
+  color: var(--text-primary);
+  /* Fondo de superficie. */
+  background: var(--surface);
+  /* Borde fino. */
+  border: 1px solid var(--axis);
+  /* Esquinas suaves. */
+  border-radius: 6px;
+  /* Espacio interior. */
+  padding: 0.4rem 0.6rem;
+  /* Ancho mínimo cómodo. */
+  min-width: 12rem;
+/* Cierre de select. */
+}
+
+/* Nota de fecha de corte. */
+.filters__note {
+  /* Empuja la nota a la derecha. */
+  margin: 0 0 0 auto;
+  /* Color secundario. */
+  color: var(--text-secondary);
+  /* Letra pequeña. */
+  font-size: 0.85rem;
+/* Cierre de la nota. */
+}
+
+/* Contenido del tablero con transición de opacidad. */
+.dashboard__content {
+  /* Transición suave al atenuar. */
+  transition: opacity 150ms ease;
+/* Cierre del contenido. */
+}
+
+/* Mientras llegan datos nuevos se ve lo anterior más tenue, sin saltos. */
+.dashboard__content.is-stale {
+  /* Atenuado. */
+  opacity: 0.6;
+/* Cierre del estado. */
+}
+
+/* Secciones del tablero. */
+.dashboard-section {
+  /* Separación entre secciones. */
+  margin-top: 2.5rem;
+/* Cierre de la sección. */
+}
+
+/* Títulos de sección. */
+.dashboard-section > h2,
+/* Y el título de alertas. */
+.alerts h2 {
+  /* Tamaño medio. */
+  font-size: 1.15rem;
+  /* Separación. */
+  margin: 0 0 1rem;
+/* Cierre de los títulos. */
+}
+
+/* Rejilla de tarjetas: tantas columnas como quepan de al menos 230 px. */
+.kpi-grid {
+  /* Rejilla. */
+  display: grid;
+  /* Columnas automáticas. */
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  /* Espacio entre tarjetas. */
+  gap: 1rem;
+/* Cierre de la rejilla. */
+}
+
+/* Tarjeta de KPI y tarjeta de gráfico comparten superficie. */
+.kpi-card,
+/* Tarjeta de gráfico. */
+.chart-card,
+/* Panel de alertas. */
+.alerts {
+  /* Fondo de superficie. */
+  background: var(--surface);
+  /* Borde fino. */
+  border: 1px solid var(--border);
+  /* Esquinas redondeadas. */
+  border-radius: 12px;
+  /* Espacio interior. */
+  padding: 1rem 1.1rem;
+  /* El padding cuenta dentro del ancho. */
+  box-sizing: border-box;
+  /* Evita que un hijo ancho estire la rejilla. */
+  min-width: 0;
+/* Cierre de las tarjetas. */
+}
+
+/* Tarjeta de KPI en columna. */
+.kpi-card {
+  /* Columna flexible. */
+  display: flex;
+  /* Dirección vertical. */
+  flex-direction: column;
+  /* Espacio entre partes. */
+  gap: 0.4rem;
+/* Cierre de la tarjeta. */
+}
+
+/* La tarjeta principal ocupa dos columnas cuando hay sitio. */
+.kpi-card--hero {
+  /* Dos columnas. */
+  grid-column: span 2;
+/* Cierre de la tarjeta principal. */
+}
+
+/* Cabecera de la tarjeta. */
+.kpi-card__header {
+  /* Nombre y aviso en fila. */
+  display: flex;
+  /* Separados. */
+  justify-content: space-between;
+  /* Alineados arriba. */
+  align-items: flex-start;
+  /* Espacio. */
+  gap: 0.5rem;
+/* Cierre de la cabecera. */
+}
+
+/* Nombre del KPI. */
+.kpi-card__label {
+  /* Sin margen. */
+  margin: 0;
+  /* Letra pequeña. */
+  font-size: 0.9rem;
+  /* Peso normal. */
+  font-weight: 500;
+  /* Color secundario. */
+  color: var(--text-secondary);
+/* Cierre del nombre. */
+}
+
+/* Aviso de alcance de empresa. */
+.kpi-card__scope {
+  /* Letra muy pequeña. */
+  font-size: 0.72rem;
+  /* Color secundario. */
+  color: var(--text-secondary);
+  /* Borde fino. */
+  border: 1px solid var(--border);
+  /* Píldora. */
+  border-radius: 999px;
+  /* Espacio interior. */
+  padding: 0.05rem 0.45rem;
+  /* Sin cortes. */
+  white-space: nowrap;
+/* Cierre del aviso. */
+}
+
+/* Valor principal: cifras proporcionales, en la misma tipografía. */
+.kpi-card__value {
+  /* Sin margen. */
+  margin: 0;
+  /* Tamaño grande. */
+  font-size: 1.8rem;
+  /* Seminegrita. */
+  font-weight: 600;
+  /* Sin interlineado extra. */
+  line-height: 1.1;
+/* Cierre del valor. */
+}
+
+/* La cifra principal del tablero: una sola por vista, 48 px o más. */
+.kpi-card--hero .kpi-card__value {
+  /* Tamaño de cifra principal. */
+  font-size: 3.2rem;
+/* Cierre de la cifra principal. */
+}
+
+/* Cambio frente al período anterior. */
+.kpi-card__delta {
+  /* Sin margen. */
+  margin: 0;
+  /* Letra pequeña. */
+  font-size: 0.85rem;
+/* Cierre del cambio. */
+}
+
+/* Cambio bueno. */
+.kpi-card__delta--good {
+  /* Verde de texto. */
+  color: var(--status-good);
+/* Cierre. */
+}
+
+/* Cambio malo. */
+.kpi-card__delta--bad {
+  /* Rojo de texto. */
+  color: var(--status-critical);
+/* Cierre. */
+}
+
+/* Texto atenuado. */
+.kpi-card__muted {
+  /* Color secundario. */
+  color: var(--text-secondary);
+/* Cierre. */
+}
+
+/* Pie con insignia y meta. */
+.kpi-card__footer {
+  /* Fila. */
+  display: flex;
+  /* Baja si no cabe. */
+  flex-wrap: wrap;
+  /* Centrado vertical. */
+  align-items: center;
+  /* Espacio. */
+  gap: 0.5rem;
+  /* Letra pequeña. */
+  font-size: 0.8rem;
+/* Cierre del pie. */
+}
+
+/* Insignia de situación. */
+.status-badge {
+  /* Píldora. */
+  border-radius: 999px;
+  /* Espacio interior. */
+  padding: 0.1rem 0.5rem;
+  /* Letra pequeña. */
+  font-size: 0.78rem;
+  /* Seminegrita. */
+  font-weight: 600;
+  /* Sin cortes. */
+  white-space: nowrap;
+/* Cierre de la insignia. */
+}
+
+/* En meta. */
+.status-badge--en-meta {
+  /* Texto verde. */
+  color: var(--status-good);
+  /* Fondo verde suave. */
+  background: var(--status-good-bg);
+/* Cierre. */
+}
+
+/* Cerca de la meta. */
+.status-badge--riesgo {
+  /* Texto ámbar. */
+  color: var(--status-warning);
+  /* Fondo ámbar suave. */
+  background: var(--status-warning-bg);
+/* Cierre. */
+}
+
+/* Fuera de meta. */
+.status-badge--fuera {
+  /* Texto rojo. */
+  color: var(--status-critical);
+  /* Fondo rojo suave. */
+  background: var(--status-critical-bg);
+/* Cierre. */
+}
+
+/* Sin meta. */
+.status-badge--sin-meta {
+  /* Texto secundario. */
+  color: var(--text-secondary);
+  /* Fondo neutro. */
+  background: var(--surface-raised);
+/* Cierre. */
+}
+
+/* Minigráfico. */
+.sparkline {
+  /* Ocupa el ancho de la tarjeta. */
+  width: 100%;
+  /* Alto fijo. */
+  height: 32px;
+  /* Empuja el desplegable al fondo. */
+  margin-top: auto;
+/* Cierre del minigráfico. */
+}
+
+/* Línea del minigráfico. */
+.sparkline__line {
+  /* Sin relleno. */
+  fill: none;
+  /* Color atenuado: la tendencia acompaña, no protagoniza. */
+  stroke: var(--text-secondary);
+  /* Grosor; `vector-effect` lo mantiene aunque el SVG se estire. */
+  stroke-width: 1.5;
+  /* Grosor constante. */
+  vector-effect: non-scaling-stroke;
+  /* Uniones redondeadas. */
+  stroke-linejoin: round;
+/* Cierre de la línea. */
+}
+
+/* Punto del último mes en el color de acento. */
+.sparkline__dot {
+  /* Acento. */
+  fill: var(--accent);
+  /* Anillo del color de la superficie. */
+  stroke: var(--surface);
+  /* Grosor del anillo. */
+  stroke-width: 2;
+  /* Grosor constante. */
+  vector-effect: non-scaling-stroke;
+/* Cierre del punto. */
+}
+
+/* Desplegable de explicación. */
+.kpi-card__details {
+  /* Letra pequeña. */
+  font-size: 0.8rem;
+  /* Color secundario. */
+  color: var(--text-secondary);
+/* Cierre. */
+}
+
+/* Botón del desplegable. */
+.kpi-card__details summary {
+  /* Cursor de mano. */
+  cursor: pointer;
+/* Cierre. */
+}
+
+/* Párrafos del desplegable. */
+.kpi-card__details p {
+  /* Poco margen. */
+  margin: 0.4rem 0 0;
+/* Cierre. */
+}
+
+/* Rejilla de gráficos: columnas de al menos 420 px. */
+.chart-grid {
+  /* Rejilla. */
+  display: grid;
+  /* Columnas automáticas; `min()` evita desbordar en móviles. */
+  grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr));
+  /* Espacio. */
+  gap: 1rem;
+  /* Separación con las tarjetas. */
+  margin: 1rem 0;
+/* Cierre. */
+}
+
+/* Gráficos anchos ocupan toda la fila en pantallas grandes. */
+@media (min-width: 900px) {
+  /* Tarjeta ancha. */
+  .chart-card--wide {
+    /* De la primera a la última columna. */
+    grid-column: 1 / -1;
+  /* Cierre. */
+  }
+/* Cierre de la consulta. */
+}
+
+/* Cabecera de tarjeta de gráfico. */
+.chart-card__header {
+  /* Fila. */
+  display: flex;
+  /* Separados. */
+  justify-content: space-between;
+  /* Arriba. */
+  align-items: flex-start;
+  /* Espacio. */
+  gap: 1rem;
+  /* Separación con el gráfico. */
+  margin-bottom: 0.75rem;
+/* Cierre. */
+}
+
+/* Título del gráfico. */
+.chart-card__header h3 {
+  /* Sin margen. */
+  margin: 0;
+  /* Tamaño. */
+  font-size: 1rem;
+/* Cierre. */
+}
+
+/* Subtítulo del gráfico. */
+.chart-card__subtitle {
+  /* Poco margen. */
+  margin: 0.2rem 0 0;
+  /* Letra pequeña. */
+  font-size: 0.8rem;
+  /* Color secundario. */
+  color: var(--text-secondary);
+/* Cierre. */
+}
+
+/* Botón discreto. */
+.ghost-button {
+  /* Hereda la letra. */
+  font: inherit;
+  /* Tamaño pequeño. */
+  font-size: 0.8rem;
+  /* Texto de acento. */
+  color: var(--accent);
+  /* Sin fondo. */
+  background: transparent;
+  /* Borde fino. */
+  border: 1px solid var(--border);
+  /* Esquinas. */
+  border-radius: 6px;
+  /* Espacio interior. */
+  padding: 0.3rem 0.6rem;
+  /* Cursor de mano. */
+  cursor: pointer;
+  /* Sin cortes. */
+  white-space: nowrap;
+/* Cierre. */
+}
+
+/* Botón principal. */
+.primary-button {
+  /* Hereda la letra. */
+  font: inherit;
+  /* Texto blanco. */
+  color: #ffffff;
+  /* Fondo de acento. */
+  background: var(--accent);
+  /* Sin borde. */
+  border: 0;
+  /* Esquinas. */
+  border-radius: 6px;
+  /* Espacio interior. */
+  padding: 0.5rem 1rem;
+  /* Cursor de mano. */
+  cursor: pointer;
+/* Cierre. */
+}
+
+/* Tooltip de los gráficos. */
+.chart-tooltip {
+  /* Fondo de superficie. */
+  background: var(--surface);
+  /* Borde fino. */
+  border: 1px solid var(--border);
+  /* Esquinas. */
+  border-radius: 8px;
+  /* Espacio interior. */
+  padding: 0.5rem 0.75rem;
+  /* Sombra suave para despegarlo del gráfico. */
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  /* Letra pequeña. */
+  font-size: 0.8rem;
+/* Cierre. */
+}
+
+/* Encabezado del tooltip. */
+.chart-tooltip__title {
+  /* Poco margen. */
+  margin: 0 0 0.3rem;
+  /* Color secundario. */
+  color: var(--text-secondary);
+/* Cierre. */
+}
+
+/* Lista del tooltip. */
+.chart-tooltip ul {
+  /* Sin viñetas. */
+  list-style: none;
+  /* Sin margen. */
+  margin: 0;
+  /* Sin sangría. */
+  padding: 0;
+/* Cierre. */
+}
+
+/* Fila del tooltip. */
+.chart-tooltip li {
+  /* Fila. */
+  display: flex;
+  /* Centrado vertical. */
+  align-items: center;
+  /* Espacio. */
+  gap: 0.4rem;
+/* Cierre. */
+}
+
+/* Valor con cifras de igual ancho para alinear. */
+.chart-tooltip strong {
+  /* Cifras tabulares. */
+  font-variant-numeric: tabular-nums;
+/* Cierre. */
+}
+
+/* Rayita del color de la serie. */
+.chart-tooltip__key {
+  /* Ancho de la rayita. */
+  width: 12px;
+  /* Alto de la rayita. */
+  height: 2px;
+  /* Esquinas. */
+  border-radius: 1px;
+/* Cierre. */
+}
+
+/* Contenedores con desplazamiento horizontal. */
+.table-scroll {
+  /* Desplaza si la tabla es más ancha. */
+  overflow-x: auto;
+/* Cierre. */
+}
+
+/* Tabla alternativa y mapa de calor. */
+.data-table,
+/* Mapa de calor. */
+.heatmap {
+  /* Ancho completo. */
+  width: 100%;
+  /* Bordes unidos. */
+  border-collapse: separate;
+  /* 2 px de aire entre celdas del mapa de calor. */
+  border-spacing: 2px;
+  /* Letra pequeña. */
+  font-size: 0.82rem;
+/* Cierre. */
+}
+
+/* Celdas de las tablas. */
+.data-table th,
+/* Celdas de datos. */
+.data-table td,
+/* Encabezados del mapa. */
+.heatmap th,
+/* Celdas del mapa. */
+.heatmap td {
+  /* Espacio interior. */
+  padding: 0.35rem 0.5rem;
+  /* Alineado a la izquierda. */
+  text-align: left;
+  /* Sin cortes. */
+  white-space: nowrap;
+/* Cierre. */
+}
+
+/* Encabezados de columna. */
+.data-table thead th,
+/* Del mapa. */
+.heatmap thead th {
+  /* Color secundario. */
+  color: var(--text-secondary);
+  /* Peso medio. */
+  font-weight: 500;
+  /* Línea inferior. */
+  border-bottom: 1px solid var(--grid);
+/* Cierre. */
+}
+
+/* Columnas numéricas alineadas a la derecha con cifras tabulares. */
+.is-numeric {
+  /* Derecha. */
+  text-align: right !important;
+  /* Cifras de igual ancho. */
+  font-variant-numeric: tabular-nums;
+/* Cierre. */
+}
+
+/* Celda coloreada del mapa de calor. */
+.heatmap__cell {
+  /* Centrada. */
+  text-align: center !important;
+  /* Esquinas pequeñas. */
+  border-radius: 4px;
+  /* Cifras tabulares. */
+  font-variant-numeric: tabular-nums;
+/* Cierre. */
+}
+
+/* Celda sin medir. */
+.heatmap__empty {
+  /* Centrada. */
+  text-align: center !important;
+  /* Color secundario. */
+  color: var(--text-secondary);
+/* Cierre. */
+}
+
+/* Panel de alertas. */
+.alerts {
+  /* Separación con la primera sección. */
+  margin-bottom: 0.5rem;
+/* Cierre. */
+}
+
+/* Lista de alertas en dos columnas si caben. */
+.alerts__list {
+  /* Sin viñetas. */
+  list-style: none;
+  /* Sin margen. */
+  margin: 0;
+  /* Sin sangría. */
+  padding: 0;
+  /* Rejilla. */
+  display: grid;
+  /* Columnas de al menos 320 px. */
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  /* Espacio. */
+  gap: 0.5rem 1.5rem;
+/* Cierre. */
+}
+
+/* Fila de alerta. */
+.alerts__list li {
+  /* Fila. */
+  display: flex;
+  /* Baja si no cabe. */
+  flex-wrap: wrap;
+  /* Centrado vertical. */
+  align-items: center;
+  /* Espacio. */
+  gap: 0.5rem;
+  /* Letra. */
+  font-size: 0.9rem;
+/* Cierre. */
+}
+
+/* Nombre del KPI en la alerta. */
+.alerts__name {
+  /* Peso medio. */
+  font-weight: 500;
+/* Cierre. */
+}
+
+/* Valor de la alerta. */
+.alerts__value {
+  /* Color secundario. */
+  color: var(--text-secondary);
+/* Cierre. */
+}
+
+/* Mensaje de todo en meta. */
+.alerts__ok {
+  /* Sin margen. */
+  margin: 0;
+  /* Verde de texto. */
+  color: var(--status-good);
+/* Cierre. */
+}
+
+/* Mensajes de carga, error y vacío. */
+.state-message {
+  /* Columna centrada. */
+  display: flex;
+  /* Vertical. */
+  flex-direction: column;
+  /* Centrado horizontal. */
+  align-items: center;
+  /* Espacio. */
+  gap: 0.5rem;
+  /* Aire. */
+  padding: 2.5rem 1rem;
+  /* Texto centrado. */
+  text-align: center;
+  /* Color secundario. */
+  color: var(--text-secondary);
+/* Cierre. */
+}
+
+/* Título del mensaje. */
+.state-message__title {
+  /* Sin margen. */
+  margin: 0;
+  /* Texto principal. */
+  color: var(--text-primary);
+  /* Seminegrita. */
+  font-weight: 600;
+/* Cierre. */
+}
+
+/* Cuerpo del mensaje. */
+.state-message__body {
+  /* Letra pequeña. */
+  font-size: 0.9rem;
+/* Cierre. */
+}
+
+/* Error en rojo. */
+.state-message--error .state-message__title {
+  /* Rojo de texto. */
+  color: var(--status-critical);
+/* Cierre. */
+}
+
+/* Indicador giratorio. */
+.state-message__spinner {
+  /* Tamaño. */
+  width: 24px;
+  /* Alto. */
+  height: 24px;
+  /* Anillo gris. */
+  border: 3px solid var(--grid);
+  /* Un tramo del anillo en acento. */
+  border-top-color: var(--accent);
+  /* Círculo. */
+  border-radius: 50%;
+  /* Gira sin parar. */
+  animation: spin 0.8s linear infinite;
+/* Cierre. */
+}
+
+/* Quien pide menos movimiento no ve el giro. */
+@media (prefers-reduced-motion: reduce) {
+  /* Indicador quieto. */
+  .state-message__spinner {
+    /* Sin animación. */
+    animation: none;
+  /* Cierre. */
+  }
+/* Cierre de la consulta. */
+}
+
+/* Animación de giro. */
+@keyframes spin {
+  /* Vuelta completa. */
+  to {
+    /* 360 grados. */
+    transform: rotate(360deg);
+  /* Cierre. */
+  }
+/* Cierre de la animación. */
+}
+
+/* Contenedor de AG Grid. */
+.markets-grid {
+  /* Ancho completo. */
+  width: 100%;
+/* Cierre. */
+}
+
+/* Celda fuera de meta en la tabla de mercados. */
+.grid-cell--fuera {
+  /* Texto rojo. */
+  color: var(--status-critical);
+  /* Fondo rojo suave. */
+  background: var(--status-critical-bg);
+/* Cierre. */
+}
+
+/* Celda cerca de la meta. */
+.grid-cell--riesgo {
+  /* Texto ámbar. */
+  color: var(--status-warning);
+  /* Fondo ámbar suave. */
+  background: var(--status-warning-bg);
+/* Cierre. */
+}
+
+/* En móviles la tarjeta principal vuelve a una columna. */
+@media (max-width: 560px) {
+  /* Tarjeta principal. */
+  .kpi-card--hero {
+    /* Una columna. */
+    grid-column: auto;
+  /* Cierre. */
+  }
+  /* Cifra principal más chica. */
+  .kpi-card--hero .kpi-card__value {
+    /* Sigue siendo la más grande. */
+    font-size: 2.6rem;
+  /* Cierre. */
+  }
+  /* La nota de fecha baja debajo de los filtros. */
+  .filters__note {
+    /* Sin empuje a la derecha. */
+    margin-left: 0;
+  /* Cierre. */
+  }
+/* Cierre de la consulta. */
+}
