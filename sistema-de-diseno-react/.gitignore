@@ -1,0 +1,8 @@
+# Tokens generados por scripts/build-tokens.mjs: la fuente de verdad está en tokens/.
+src/styles/generated/
+# Librería compilada.
+dist/
+# Storybook compilado.
+storybook-static/
+# Registro de depuración de Storybook.
+debug-storybook.log

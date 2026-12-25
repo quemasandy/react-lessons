@@ -1,0 +1,59 @@
+// Capa 3 · Tokens de componente: decisiones de un componente concreto, siempre apuntando a semánticos o primitivos.
+// Sirven para ajustar un componente sin tocar los demás y para documentar su anatomía.
+{
+  // Tokens del botón.
+  button: {
+    // Radio del botón: el mismo que el resto de controles.
+    radius: { $type: 'dimension', $value: '{radius.control}' },
+    // Peso del texto del botón.
+    'font-weight': { $type: 'fontWeight', $value: '{font.weight.medium}' },
+    // Alturas por tamaño.
+    height: {
+      // Todas son dimensiones.
+      $type: 'dimension',
+      // Botón compacto para tablas y barras de herramientas.
+      sm: { $value: '{space.8}' },
+      // Botón por defecto.
+      md: { $value: '{space.9}' },
+      // Botón grande: cumple el área táctil de 44 px.
+      lg: { $value: '{space.11}' },
+    // Cierre de height.
+    },
+    // Variante principal.
+    primary: {
+      // Todos son colores.
+      $type: 'color',
+      // Fondo en reposo.
+      bg: { $value: '{color.accent.bg}' },
+      // Fondo bajo el puntero.
+      'bg-hover': { $value: '{color.accent.bg-hover}' },
+      // Texto.
+      fg: { $value: '{color.fg.on-accent}' },
+    // Cierre de primary.
+    },
+  // Cierre de button.
+  },
+  // Tokens de campos de texto y selectores.
+  input: {
+    // Altura igual a la del botón mediano para alinear formularios.
+    height: { $type: 'dimension', $value: '{space.9}' },
+    // Radio compartido con los controles.
+    radius: { $type: 'dimension', $value: '{radius.control}' },
+    // Borde en reposo.
+    border: { $type: 'color', $value: '{color.border.input}' },
+    // Borde cuando el campo no es válido.
+    'border-invalid': { $type: 'color', $value: '{color.danger.fg}' },
+  // Cierre de input.
+  },
+  // Tokens del diálogo modal.
+  dialog: {
+    // Radio de superficie.
+    radius: { $type: 'dimension', $value: '{radius.surface}' },
+    // Ancho máximo legible.
+    'max-width': { $type: 'dimension', $value: '32rem' },
+    // Velo de fondo.
+    overlay: { $type: 'color', $value: '{color.bg.overlay}' },
+  // Cierre de dialog.
+  },
+// Cierre del archivo.
+}

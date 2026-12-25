@@ -1,0 +1,38 @@
+/* Hoja de estilos de entrada del sistema: la importan Storybook y la app que consume la librería. */
+
+/* Motor de Tailwind v4: genera solo las utilidades que aparecen en los componentes. */
+@import 'tailwindcss';
+/* Tokens semánticos del tema claro (también el valor por defecto en :root). */
+@import './generated/theme-light.css';
+/* Tokens semánticos del tema oscuro bajo [data-theme="dark"]. */
+@import './generated/theme-dark.css';
+/* Tokens de componente, que apuntan a los semánticos. */
+@import './generated/components.css';
+/* Mapeo de tokens a utilidades de Tailwind. */
+@import './theme.css';
+
+/* Indica a Tailwind dónde buscar clases cuando compila la librería (la ruta es relativa a este archivo). */
+@source '../components';
+
+/* Estilos base del documento. */
+@layer base {
+  /* Cuerpo de la página. */
+  body {
+    /* Fondo, color de texto y fuente del sistema. */
+    @apply bg-canvas text-fg font-sans antialiased;
+  /* Cierre de body. */
+  }
+  /* Respeta a quien pide menos movimiento en su sistema operativo (WCAG 2.3.3). */
+  @media (prefers-reduced-motion: reduce) {
+    /* Todos los elementos y pseudoelementos. */
+    *, ::before, ::after {
+      /* Animaciones prácticamente instantáneas. */
+      animation-duration: 0.01ms !important;
+      /* Transiciones prácticamente instantáneas. */
+      transition-duration: 0.01ms !important;
+    /* Cierre del selector. */
+    }
+  /* Cierre de la media query. */
+  }
+/* Cierre de la capa base. */
+}

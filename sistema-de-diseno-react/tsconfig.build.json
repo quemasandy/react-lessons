@@ -1,0 +1,25 @@
+{
+  // Hereda la configuración general.
+  "extends": "./tsconfig.json",
+  // Opciones solo para publicar los tipos de la librería.
+  "compilerOptions": {
+    // Esta vez sí emite archivos.
+    "noEmit": false,
+    // Solo los .d.ts: el JavaScript lo genera Vite.
+    "emitDeclarationOnly": true,
+    // Genera declaraciones de tipos.
+    "declaration": true,
+    // Carpeta de salida de los tipos.
+    "outDir": "dist",
+    // Raíz para conservar la estructura de carpetas.
+    "rootDir": "src",
+    // Sin tipos de pruebas en la librería publicada.
+    "types": ["vite/client"]
+  // Cierre de compilerOptions.
+  },
+  // Solo el código de la librería.
+  "include": ["src"],
+  // Fuera historias, pruebas y utilidades de prueba.
+  "exclude": ["src/docs", "src/patterns", "src/**/*.stories.tsx", "src/**/*.test.tsx", "src/**/*.test.ts", "src/test"]
+// Cierre del archivo.
+}

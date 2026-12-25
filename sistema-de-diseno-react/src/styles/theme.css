@@ -1,0 +1,88 @@
+/* Capa de consumo: traduce los tokens semánticos a utilidades de Tailwind v4 (bg-accent, text-fg-muted, rounded-control…). */
+
+/* Vacía la paleta por defecto de Tailwind: nadie puede escribir bg-blue-500 y saltarse el sistema. */
+@theme {
+  /* Borra todos los colores de Tailwind. */
+  --color-*: initial;
+  /* Borra todos los radios de Tailwind. */
+  --radius-*: initial;
+  /* Borra todas las sombras de Tailwind. */
+  --shadow-*: initial;
+/* Cierre del primer bloque de tema. */
+}
+
+/* `inline` hace que la utilidad use var(--ds-…) directamente, así el valor cambia con el tema en tiempo de ejecución. */
+@theme inline {
+  /* Fondo de la página. */
+  --color-canvas: var(--ds-color-bg-canvas);
+  /* Fondo de superficies como tarjetas y diálogos. */
+  --color-surface: var(--ds-color-bg-surface);
+  /* Fondo de zonas secundarias. */
+  --color-subtle: var(--ds-color-bg-subtle);
+  /* Fondo bajo el puntero. */
+  --color-hover: var(--ds-color-bg-hover);
+  /* Texto principal. */
+  --color-fg: var(--ds-color-fg-default);
+  /* Texto secundario. */
+  --color-fg-muted: var(--ds-color-fg-muted);
+  /* Texto deshabilitado. */
+  --color-fg-disabled: var(--ds-color-fg-disabled);
+  /* Texto sobre acento. */
+  --color-on-accent: var(--ds-color-fg-on-accent);
+  /* Texto sobre peligro. */
+  --color-on-danger: var(--ds-color-fg-on-danger);
+  /* Borde decorativo. */
+  --color-border: var(--ds-color-border-default);
+  /* Borde de campos. */
+  --color-border-input: var(--ds-color-border-input);
+  /* Color del anillo de foco. */
+  --color-focus: var(--ds-color-border-focus);
+  /* Fondo de la acción principal. */
+  --color-accent: var(--ds-color-accent-bg);
+  /* Fondo de la acción principal bajo el puntero. */
+  --color-accent-hover: var(--ds-color-accent-bg-hover);
+  /* Texto de marca. */
+  --color-accent-fg: var(--ds-color-accent-fg);
+  /* Fondo suave de marca. */
+  --color-accent-subtle: var(--ds-color-accent-subtle-bg);
+  /* Texto sobre fondo suave de marca. */
+  --color-accent-subtle-fg: var(--ds-color-accent-subtle-fg);
+  /* Fondo destructivo. */
+  --color-danger: var(--ds-color-danger-bg);
+  /* Fondo destructivo bajo el puntero. */
+  --color-danger-hover: var(--ds-color-danger-bg-hover);
+  /* Texto de error. */
+  --color-danger-fg: var(--ds-color-danger-fg);
+  /* Fondo suave de error. */
+  --color-danger-subtle: var(--ds-color-danger-subtle-bg);
+  /* Texto sobre fondo suave de error. */
+  --color-danger-subtle-fg: var(--ds-color-danger-subtle-fg);
+  /* Texto de éxito. */
+  --color-success-fg: var(--ds-color-success-fg);
+  /* Fondo suave de éxito. */
+  --color-success-subtle: var(--ds-color-success-subtle-bg);
+  /* Texto sobre fondo suave de éxito. */
+  --color-success-subtle-fg: var(--ds-color-success-subtle-fg);
+  /* Fondo suave de aviso. */
+  --color-warning-subtle: var(--ds-color-warning-subtle-bg);
+  /* Texto sobre fondo suave de aviso. */
+  --color-warning-subtle-fg: var(--ds-color-warning-subtle-fg);
+  /* Velo de los diálogos. */
+  --color-overlay: var(--ds-color-bg-overlay);
+  /* Radio de controles: rounded-control. */
+  --radius-control: var(--ds-radius-control);
+  /* Radio de superficies: rounded-surface. */
+  --radius-surface: var(--ds-radius-surface);
+  /* Radio de píldora: rounded-pill. */
+  --radius-pill: var(--ds-radius-pill);
+  /* Sombra de capas elevadas: shadow-raised. */
+  --shadow-raised: var(--ds-shadow-raised);
+  /* Fuente de interfaz: font-sans. */
+  --font-sans: var(--ds-font-family-sans);
+  /* Fuente de código: font-mono. */
+  --font-mono: var(--ds-font-family-code);
+/* Cierre del tema inline. */
+}
+
+/* Variante dark: activa cuando un ancestro tiene data-theme="dark" (no depende del sistema operativo). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

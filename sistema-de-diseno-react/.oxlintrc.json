@@ -1,0 +1,29 @@
+{
+  // Esquema para autocompletado en el editor.
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // Plugins: React, accesibilidad de JSX, TypeScript e imports.
+  "plugins": ["react", "jsx-a11y", "typescript", "import"],
+  // Categorías: errores de corrección como error.
+  "categories": { "correctness": "error" },
+  // Reglas concretas.
+  "rules": {
+    // Reglas de hooks de React.
+    "react-hooks/rules-of-hooks": "error",
+    // Dependencias completas en efectos.
+    "react-hooks/exhaustive-deps": "warn",
+    // Imágenes con texto alternativo.
+    "jsx-a11y/alt-text": "error",
+    // Atributos ARIA válidos.
+    "jsx-a11y/aria-props": "error",
+    // Roles válidos.
+    "jsx-a11y/aria-role": "error",
+    // Etiquetas asociadas a controles.
+    "jsx-a11y/label-has-associated-control": "error",
+    // Sin tabindex positivo (rompe el orden del foco).
+    "jsx-a11y/tabindex-no-positive": "error"
+  // Cierre de rules.
+  },
+  // Carpetas generadas.
+  "ignorePatterns": ["dist", "storybook-static", "src/styles/generated"]
+// Cierre del archivo.
+}

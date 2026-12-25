@@ -1,0 +1,40 @@
+// Capa 2 · Semánticos que no cambian con el tema: describen la intención (control, superficie) y apuntan a primitivos.
+{
+  // Radios por intención.
+  radius: {
+    // Todos son dimensiones.
+    $type: 'dimension',
+    // Botones, campos y casillas comparten radio para verse de la misma familia.
+    control: { $value: '{radius.md}' },
+    // Tarjetas, diálogos y avisos flotantes.
+    surface: { $value: '{radius.lg}' },
+    // Insignias y chips.
+    pill: { $value: '{radius.full}' },
+  // Cierre de radius.
+  },
+  // Tipografía por intención.
+  font: {
+    // Familias por uso.
+    family: {
+      // Tipo de token: familia tipográfica.
+      $type: 'fontFamily',
+      // Texto de interfaz.
+      sans: { $value: '{font.family.system}' },
+      // Código y cifras tabulares.
+      code: { $value: '{font.family.mono}' },
+    // Cierre de family.
+    },
+  // Cierre de font.
+  },
+  // Movimiento por intención.
+  motion: {
+    // Tipo de token: duración.
+    $type: 'duration',
+    // Transiciones de estado de un control.
+    control: { $value: '{duration.fast}' },
+    // Aparición de capas como diálogos.
+    overlay: { $value: '{duration.normal}' },
+  // Cierre de motion.
+  },
+// Cierre del archivo.
+}

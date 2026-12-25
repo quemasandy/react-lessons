@@ -1,0 +1,37 @@
+{
+  // Configuración de TypeScript para el código fuente, las historias y las pruebas.
+  "compilerOptions": {
+    // JavaScript moderno.
+    "target": "ES2022",
+    // Librerías de tipos: lenguaje y navegador.
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    // Módulos ES.
+    "module": "ESNext",
+    // Resolución pensada para bundlers como Vite.
+    "moduleResolution": "bundler",
+    // JSX con el runtime automático de React.
+    "jsx": "react-jsx",
+    // Comprobaciones estrictas.
+    "strict": true,
+    // Avisa de variables sin usar.
+    "noUnusedLocals": true,
+    // Avisa de parámetros sin usar.
+    "noUnusedParameters": true,
+    // Obliga a usar `import type` para tipos (lo exige el build por archivo).
+    "verbatimModuleSyntax": true,
+    // Permite importar los tokens generados en JSON.
+    "resolveJsonModule": true,
+    // Cada archivo se puede compilar por separado.
+    "isolatedModules": true,
+    // No revisa los tipos de node_modules (más rápido).
+    "skipLibCheck": true,
+    // Solo comprueba tipos; Vite compila.
+    "noEmit": true,
+    // Tipos globales: los de Vite y los matchers de jest-dom.
+    "types": ["vite/client", "@testing-library/jest-dom/vitest"]
+  // Cierre de compilerOptions.
+  },
+  // Archivos incluidos.
+  "include": ["src", ".storybook"]
+// Cierre del archivo.
+}

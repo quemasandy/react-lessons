@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'  // Bloque de metadatos.
+
+{/* Título y posición. */}
+<Meta title="Fundamentos/Accesibilidad" />
+
+# Accesibilidad
+
+La accesibilidad es una propiedad del sistema, no una tarea de cada pantalla: si el `Button` la cumple, la cumplen las cien pantallas que lo usan.
+
+## Las reglas de la casa
+
+- **Teclado primero.** Todo lo que se hace con el ratón se hace con Tab, Shift+Tab, Enter, Espacio, flechas y Escape. Las primitivas de Radix implementan los patrones de teclado de las ARIA Authoring Practices.
+- **Foco visible.** Cada control usa `focus-visible:ring-2 ring-focus`. El color de foco es un token (`color.border.focus`).
+- **Nombre accesible siempre.** Un botón de solo icono lleva `aria-label`; un campo lleva `FieldLabel`; un diálogo lleva `DialogTitle`.
+- **El color nunca es el único canal.** Las insignias dicen «Rechazado», no solo se ponen rojas.
+- **Contraste medido, no estimado.** `src/tokens.test.ts` calcula el contraste WCAG de cada par texto/fondo en ambos temas: 4.5:1 para texto y 3:1 para bordes de controles.
+- **Menos movimiento si se pide.** `prefers-reduced-motion` apaga las transiciones.
+
+## Cómo se comprueba
+
+1. **axe-core en cada historia**: el panel Accessibility y `parameters.a11y.test = 'error'`.
+2. **axe-core en las pruebas**: `src/stories.test.tsx` renderiza todas las historias en Vitest y falla si hay violaciones.
+3. **Pruebas de interacción**: las historias de Dialog, Tabs, Checkbox y Field comprueban foco y teclado.
+4. **Revisión manual**: lo automático detecta solo una parte de los problemas. Prueba con VoiceOver (Cmd+F5 en macOS) o NVDA antes de publicar un componente nuevo.

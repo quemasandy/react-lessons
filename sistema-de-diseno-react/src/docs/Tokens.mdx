@@ -1,0 +1,32 @@
+import { Meta } from '@storybook/addon-docs/blocks'  // Bloque de metadatos.
+import { TokenTable } from './TokenTable'  // Tabla que lee los tokens generados.
+
+{/* Título y posición. */}
+<Meta title="Fundamentos/Tokens" />
+
+# Tokens de diseño
+
+Los tokens son **decisiones de diseño con nombre**. Aquí viven en tres capas:
+
+| Capa | Ejemplo | Quién la usa |
+|---|---|---|
+| Primitivo | `color.blue.600` | Solo el propio sistema, dentro de `tokens/`. No sale al CSS. |
+| Semántico | `color.accent.bg` | Componentes y apps, a través de utilidades como `bg-accent`. |
+| Componente | `button.primary.bg` | Un solo componente, para ajustarlo sin tocar los demás. |
+
+Cambiar de tema es reasignar los semánticos: `color.accent.bg` apunta a `blue.600` en claro y a `blue.400` en oscuro. Ningún componente se entera.
+
+## Semánticos de color
+
+{/* Tabla de semánticos de color. */}
+<TokenTable capa="semántico" prefijo="color." />
+
+## Tokens de componente
+
+{/* Tabla de tokens de componente. */}
+<TokenTable capa="componente" />
+
+## Primitivos (privados)
+
+{/* Tabla de primitivos de color. */}
+<TokenTable capa="primitivo" prefijo="color." />

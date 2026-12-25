@@ -1,0 +1,97 @@
+// Capa 2 · Semánticos de color del tema claro: mismos nombres en ambos temas, distintos primitivos.
+// Los componentes solo conocen estos nombres; cambiar de tema es cambiar a qué primitivo apunta cada uno.
+{
+  // Grupo de colores semánticos.
+  color: {
+    // Todos son colores.
+    $type: 'color',
+    // Fondos.
+    bg: {
+      // Fondo de la página.
+      'canvas': { $value: '{color.gray.50}', $description: 'Fondo de la página.' },
+      // Fondo de tarjetas, diálogos, menús y campos.
+      'surface': { $value: '{color.gray.0}', $description: 'Fondo de tarjetas, diálogos, menús y campos.' },
+      // Fondo de zonas secundarias como cabeceras de tabla.
+      'subtle': { $value: '{color.gray.100}', $description: 'Fondo de zonas secundarias como cabeceras de tabla.' },
+      // Fondo de filas u opciones bajo el puntero.
+      'hover': { $value: '{color.gray.100}', $description: 'Fondo de filas u opciones bajo el puntero.' },
+      // Velo detrás de un diálogo modal.
+      'overlay': { $value: '{color.scrim}', $description: 'Velo detrás de un diálogo modal.' },
+    // Cierre de bg.
+    },
+    // Textos e iconos.
+    fg: {
+      // Texto principal.
+      'default': { $value: '{color.gray.900}', $description: 'Texto principal.' },
+      // Texto secundario, ayudas y descripciones.
+      'muted': { $value: '{color.gray.600}', $description: 'Texto secundario, ayudas y descripciones.' },
+      // Texto de controles deshabilitados (WCAG lo exime de contraste).
+      'disabled': { $value: '{color.gray.400}', $description: 'Texto de controles deshabilitados (WCAG lo exime de contraste).' },
+      // Texto sobre el fondo de acento.
+      'on-accent': { $value: '{color.gray.0}', $description: 'Texto sobre el fondo de acento.' },
+      // Texto sobre el fondo de peligro.
+      'on-danger': { $value: '{color.gray.0}', $description: 'Texto sobre el fondo de peligro.' },
+    // Cierre de fg.
+    },
+    // Bordes.
+    border: {
+      // Bordes decorativos que separan zonas.
+      'default': { $value: '{color.gray.200}', $description: 'Bordes decorativos que separan zonas.' },
+      // Borde de campos: necesita 3:1 frente al fondo (WCAG 1.4.11).
+      'input': { $value: '{color.gray.500}', $description: 'Borde de campos: necesita 3:1 frente al fondo (WCAG 1.4.11).' },
+      // Anillo de foco visible del teclado (WCAG 2.4.7).
+      'focus': { $value: '{color.blue.600}', $description: 'Anillo de foco visible del teclado (WCAG 2.4.7).' },
+    // Cierre de border.
+    },
+    // Marca y acción principal.
+    accent: {
+      // Fondo de la acción principal.
+      'bg': { $value: '{color.blue.600}', $description: 'Fondo de la acción principal.' },
+      // Fondo de la acción principal bajo el puntero.
+      'bg-hover': { $value: '{color.blue.700}', $description: 'Fondo de la acción principal bajo el puntero.' },
+      // Texto con color de marca, como enlaces.
+      'fg': { $value: '{color.blue.700}', $description: 'Texto con color de marca, como enlaces.' },
+      // Fondo suave de marca para insignias informativas.
+      'subtle-bg': { $value: '{color.blue.50}', $description: 'Fondo suave de marca para insignias informativas.' },
+      // Texto sobre el fondo suave de marca.
+      'subtle-fg': { $value: '{color.blue.800}', $description: 'Texto sobre el fondo suave de marca.' },
+    // Cierre de accent.
+    },
+    // Peligro y error.
+    danger: {
+      // Fondo de acciones destructivas.
+      'bg': { $value: '{color.red.600}', $description: 'Fondo de acciones destructivas.' },
+      // Fondo destructivo bajo el puntero.
+      'bg-hover': { $value: '{color.red.700}', $description: 'Fondo destructivo bajo el puntero.' },
+      // Texto de errores de validación.
+      'fg': { $value: '{color.red.700}', $description: 'Texto de errores de validación.' },
+      // Fondo suave de error.
+      'subtle-bg': { $value: '{color.red.50}', $description: 'Fondo suave de error.' },
+      // Texto sobre el fondo suave de error.
+      'subtle-fg': { $value: '{color.red.800}', $description: 'Texto sobre el fondo suave de error.' },
+    // Cierre de danger.
+    },
+    // Éxito.
+    success: {
+      // Texto de éxito.
+      'fg': { $value: '{color.green.700}', $description: 'Texto de éxito.' },
+      // Fondo suave de éxito.
+      'subtle-bg': { $value: '{color.green.50}', $description: 'Fondo suave de éxito.' },
+      // Texto sobre el fondo suave de éxito.
+      'subtle-fg': { $value: '{color.green.800}', $description: 'Texto sobre el fondo suave de éxito.' },
+    // Cierre de success.
+    },
+    // Aviso.
+    warning: {
+      // Fondo suave de aviso.
+      'subtle-bg': { $value: '{color.amber.50}', $description: 'Fondo suave de aviso.' },
+      // Texto sobre el fondo suave de aviso.
+      'subtle-fg': { $value: '{color.amber.900}', $description: 'Texto sobre el fondo suave de aviso.' },
+    // Cierre de warning.
+    },
+  // Cierre de color.
+  },
+  // Sombra de capas elevadas: en oscuro necesita más opacidad para notarse.
+  shadow: { raised: { $type: 'shadow', $value: '0 1px 2px #0f172a14, 0 8px 24px #0f172a1f' } },
+// Cierre del archivo.
+}

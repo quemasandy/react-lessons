@@ -1,0 +1,26 @@
+import { Meta } from '@storybook/addon-docs/blocks'  // Bloque de metadatos de la página de documentación.
+
+{/* Título y posición en la barra lateral. */}
+<Meta title="Masterclass/Introducción" />
+
+# Sistema de diseño · masterclass
+
+Un sistema de diseño no es una librería de componentes: es **un producto interno** que reúne decisiones (tokens), piezas (componentes), reglas (accesibilidad, contenido, contribución) y el proceso para cambiarlas sin romper a nadie.
+
+Este Storybook es el **banco de trabajo** del sistema `@quemasandy/sistema-ui`:
+
+- **Masterclass**: principios y cómo recorrer las lecciones.
+- **Fundamentos**: tokens en tres capas y accesibilidad.
+- **Componentes**: una página por componente con sus variantes, controles y pruebas de interacción.
+- **Patrones**: pantallas completas hechas solo con piezas del sistema.
+
+Usa el botón **Tema** de la barra superior para pasar de claro a oscuro, o elige **Ambos** para comparar. Abre el panel **Accessibility** en cualquier historia para ver el análisis de axe-core.
+
+## Las cuatro capas de este repositorio
+
+1. **Tokens** (`tokens/`): primitivos → semánticos → componente, en formato DTCG, compilados con Style Dictionary.
+2. **Estilos** (`src/styles/`): los tokens se vuelven variables CSS y Tailwind v4 los expone como utilidades.
+3. **Componentes** (`src/components/`): primitivas headless de Radix + variantes con `cva` + composición (`asChild`, piezas compuestas).
+4. **Proceso** (`docs/`, `.changeset/`, `CONTRIBUTING.md`): lecciones, versionado semántico y gobernanza.
+
+Las lecciones numeradas están en `docs/lecciones/` del repositorio; cada una tiene concepto, por qué lo hacen las empresas, dónde está en el código y un ejercicio.

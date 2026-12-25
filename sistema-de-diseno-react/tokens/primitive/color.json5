@@ -1,0 +1,115 @@
+// Capa 1 · Primitivos de color: la paleta cruda, sin significado. Nadie fuera del sistema los usa directamente.
+// Formato DTCG (W3C Design Tokens): cada hoja tiene $value y el grupo declara $type.
+{
+  // Grupo raíz de colores primitivos.
+  color: {
+    // Todos los tokens de este grupo son colores.
+    $type: 'color',
+    // Grises fríos para fondos, textos y bordes.
+    gray: {
+      // Blanco puro (lo llamamos 0 para que la escala sea numérica).
+      '0': { $value: '#ffffff' },
+      // Gris casi blanco para lienzos claros.
+      '50': { $value: '#f8fafc' },
+      // Gris muy claro para fondos sutiles.
+      '100': { $value: '#f1f5f9' },
+      // Gris claro para bordes decorativos.
+      '200': { $value: '#e2e8f0' },
+      // Gris medio claro.
+      '300': { $value: '#cbd5e1' },
+      // Gris medio para textos deshabilitados y textos secundarios en oscuro.
+      '400': { $value: '#94a3b8' },
+      // Gris medio con contraste 3:1 para bordes de campos.
+      '500': { $value: '#64748b' },
+      // Gris oscuro para textos secundarios en claro.
+      '600': { $value: '#475569' },
+      // Gris más oscuro.
+      '700': { $value: '#334155' },
+      // Gris para superficies elevadas en oscuro.
+      '800': { $value: '#1e293b' },
+      // Gris casi negro para texto principal en claro y superficies en oscuro.
+      '900': { $value: '#0f172a' },
+      // El más oscuro: lienzo del tema oscuro.
+      '950': { $value: '#020617' },
+    // Cierre de gray.
+    },
+    // Azul índigo: el color de marca.
+    blue: {
+      // Índigo muy claro para fondos sutiles.
+      '50': { $value: '#eef2ff' },
+      // Índigo claro.
+      '100': { $value: '#e0e7ff' },
+      // Índigo claro para texto sutil en oscuro.
+      '200': { $value: '#c7d2fe' },
+      // Índigo medio claro para hover en oscuro.
+      '300': { $value: '#a5b4fc' },
+      // Índigo para acciones en el tema oscuro.
+      '400': { $value: '#818cf8' },
+      // Índigo medio.
+      '500': { $value: '#6366f1' },
+      // Índigo de marca para acciones en el tema claro.
+      '600': { $value: '#4f46e5' },
+      // Índigo oscuro para hover en claro.
+      '700': { $value: '#4338ca' },
+      // Índigo más oscuro para texto sutil en claro.
+      '800': { $value: '#3730a3' },
+      // Índigo muy oscuro.
+      '900': { $value: '#312e81' },
+      // Índigo casi negro para fondos sutiles en oscuro.
+      '950': { $value: '#1e1b4b' },
+    // Cierre de blue.
+    },
+    // Rojo para errores y acciones destructivas.
+    red: {
+      // Rojo muy claro para fondos de error en claro.
+      '50': { $value: '#fef2f2' },
+      // Rojo claro para texto sutil en oscuro.
+      '200': { $value: '#fecaca' },
+      // Rojo medio claro para hover en oscuro.
+      '400': { $value: '#f87171' },
+      // Rojo vivo para acciones destructivas en oscuro.
+      '500': { $value: '#ef4444' },
+      // Rojo para acciones destructivas en claro.
+      '600': { $value: '#dc2626' },
+      // Rojo oscuro para hover y texto de error en claro.
+      '700': { $value: '#b91c1c' },
+      // Rojo más oscuro para texto sutil en claro.
+      '800': { $value: '#991b1b' },
+      // Rojo casi negro para fondos de error en oscuro.
+      '950': { $value: '#450a0a' },
+    // Cierre de red.
+    },
+    // Verde para estados de éxito.
+    green: {
+      // Verde muy claro para fondos de éxito en claro.
+      '50': { $value: '#f0fdf4' },
+      // Verde claro para texto sutil en oscuro.
+      '200': { $value: '#bbf7d0' },
+      // Verde medio para texto de éxito en oscuro.
+      '400': { $value: '#4ade80' },
+      // Verde oscuro para texto de éxito en claro.
+      '700': { $value: '#15803d' },
+      // Verde más oscuro para texto sutil en claro.
+      '800': { $value: '#166534' },
+      // Verde casi negro para fondos de éxito en oscuro.
+      '950': { $value: '#052e16' },
+    // Cierre de green.
+    },
+    // Ámbar para avisos.
+    amber: {
+      // Ámbar muy claro para fondos de aviso en claro.
+      '50': { $value: '#fffbeb' },
+      // Ámbar claro para texto sutil en oscuro.
+      '200': { $value: '#fde68a' },
+      // Ámbar muy oscuro para texto sutil en claro.
+      '900': { $value: '#78350f' },
+      // Ámbar casi negro para fondos de aviso en oscuro.
+      '950': { $value: '#451a03' },
+    // Cierre de amber.
+    },
+    // Negro translúcido para el fondo de los diálogos (8 dígitos: el último par es la opacidad).
+    scrim: { $value: '#0206178c' },
+  // Cierre de color.
+  },
+// Cierre del archivo.
+}
