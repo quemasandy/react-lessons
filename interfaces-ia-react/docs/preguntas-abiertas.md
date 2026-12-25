@@ -30,4 +30,7 @@ Qué hacer: cuando Andy cree su clave, revisar en build.nvidia.com el límite re
 - ¿`EventSource` (solo GET) o `fetch` con lectura del stream (permite POST con el mensaje en el cuerpo)?
 - ¿El endpoint alojado de NVIDIA funciona con el SDK de OpenAI? La referencia no lo dice; se puede probar con una llamada.
 - ¿Se guarda historial de conversaciones? Si sí, ¿dónde (SQLite como en el simulador, o PostgreSQL como en el panel de operaciones)?
-- ¿Cómo encaja con el simulador de entrevistas de `AGENTS.md`, que también usa React, NestJS y pstack? ¿Es un proyecto aparte o comparte partes?
+
+## Resueltas
+
+- **¿Comparte algo con el simulador de entrevistas de `AGENTS.md`?** No. Respuesta de Andy (25 de diciembre de 2026): son proyectos separados. Esta interfaz no comparte código ni partes con el simulador.
