@@ -1,14 +1,8 @@
 # Preguntas abiertas
 
-## 1. Funcionalidades del panel · pendiente de Andy
+## 1. Funcionalidades del panel
 
-No se ha decidido qué hace la interfaz. Andy quiere primero volverse experto en pstack y, a partir de ahí, decidir qué funcionalidades llevará. Ese estudio se está haciendo en otro canal.
-
-Preguntas para cuando termine el estudio:
-
-- ¿Cuál es la primera funcionalidad? Por ejemplo, lanzar una skill de pstack y ver la respuesta en vivo.
-- ¿Qué significa «implementar» pstack desde la interfaz: instalar skills, crearlas, editarlas?
-- ¿Qué hay que monitorizar de una ejecución: tiempo, tokens, errores, archivos tocados?
+Ya existe la [especificación de producto](https://claude.ai/artifact/Ecjv5M8YM2yyvsmEgzLWYd) y el [plan por fases](plan.md) propone el orden. Sus siete preguntas abiertas, con qué fase bloquea cada una y una recomendación por defecto, están en el plan.
 
 ## 2. Límites del plan gratuito de NVIDIA NIM
 

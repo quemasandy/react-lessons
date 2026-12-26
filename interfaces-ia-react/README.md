@@ -2,7 +2,7 @@
 
 Una interfaz web propia para usar, implementar y monitorizar pstack, el conjunto de skills de agente de @poteto. El frontend está en React y un backend en NestJS habla con un modelo de NVIDIA NIM y le devuelve la respuesta al navegador en streaming.
 
-> Estado: solo documentación. Todavía no hay código. Las funcionalidades del panel se decidirán después de estudiar pstack a fondo (ver [preguntas abiertas](docs/preguntas-abiertas.md)).
+> Estado: solo documentación. Todavía no hay código. El [plan por fases](docs/plan.md) propone qué construir y en qué orden.
 
 ## Para qué sirve
 
@@ -20,7 +20,8 @@ Una interfaz web propia para usar, implementar y monitorizar pstack, el conjunto
 | El streaming llega al navegador por SSE (Server-Sent Events) | Propuesta |
 | El proveedor del modelo queda detrás de una capa pequeña que se puede cambiar | Propuesta |
 | La clave de NVIDIA vive solo en el backend, nunca en el navegador ni en Git | Propuesta, alineada con las reglas de `AGENTS.md` |
-| Qué hace el panel (sus funcionalidades) | Pendiente, después de estudiar pstack |
+| Qué hace el panel: lanzar, monitorizar, entender y controlar el costo de las corridas, como producto para cualquier dev que use pstack | Decisión de Andy |
+| El orden de construcción y el alcance de cada fase | Propuesta, en el [plan](docs/plan.md) |
 
 ## Arquitectura en una imagen
 
@@ -40,6 +41,7 @@ NVIDIA NIM (API alojada, plan gratuito para prototipos)
 
 ## Documentos
 
+- [Plan por fases](docs/plan.md): de un panel de solo lectura a lanzar, seguir en vivo y comparar, con riesgos y preguntas que bloquean cada fase.
 - [Base técnica](docs/base-tecnica.md): frontend, módulos de NestJS, streaming SSE, capa de proveedor y seguridad de la clave.
 - [Preguntas abiertas](docs/preguntas-abiertas.md): lo que falta decidir o comprobar, incluidos los límites del plan gratuito de NVIDIA.
 

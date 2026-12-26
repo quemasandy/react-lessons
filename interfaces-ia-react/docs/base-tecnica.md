@@ -71,4 +71,4 @@ export interface LlmProvider {
 
 ## 6. Monitorización
 
-Queda pendiente. Qué hay que monitorizar de pstack depende de las funcionalidades, que se decidirán después del estudio de pstack. Lo único que ya deja preparado la base técnica es que cada llamada al proveedor pase por un solo lugar (`LlmProvider`), donde luego se podrá medir tiempo, tokens y errores.
+Qué se monitoriza y en qué fase está en el [plan](plan.md): los datos salen de los transcripts y la bitácora que pstack deja en disco. Lo único que ya deja preparado la base técnica es que cada llamada al proveedor pase por un solo lugar (`LlmProvider`), donde luego se podrá medir tiempo, tokens y errores.
