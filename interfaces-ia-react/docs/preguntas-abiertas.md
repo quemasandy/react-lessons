@@ -21,10 +21,13 @@ Qué hacer: cuando Andy cree su clave, revisar en build.nvidia.com el límite re
 
 ## 3. Técnicas
 
-- ¿`EventSource` (solo GET) o `fetch` con lectura del stream (permite POST con el mensaje en el cuerpo)?
-- ¿El endpoint alojado de NVIDIA funciona con el SDK de OpenAI? La referencia no lo dice; se puede probar con una llamada.
-- ¿Se guarda historial de conversaciones? Si sí, ¿dónde (SQLite como en el simulador, o PostgreSQL como en el panel de operaciones)?
+- ¿El endpoint alojado de NVIDIA funciona con el SDK de OpenAI? La referencia no lo dice. Por ahora se usa `fetch` directo y no hace falta saberlo.
+- **La llamada real a NVIDIA no está probada todavía.** El formato está probado con respuestas simuladas según la documentación de NVIDIA, pero el entorno donde se construyó no podía conectarse a NVIDIA. La primera vez que Andy ponga su clave, conviene lanzar una skill corta y revisar que llegue el texto y el uso de tokens.
+- ¿Qué modelo de NVIDIA usar por defecto? Hoy es `nvidia/nemotron-3-super-120b-a12b`, sacado de la referencia de NVIDIA; falta comprobar que esté en el plan gratuito de la cuenta de Andy.
+- ¿Dónde se guarda el historial de corridas? La fase 2 del [plan](plan.md) propone SQLite local.
 
 ## Resueltas
 
 - **¿Comparte algo con el simulador de entrevistas de `AGENTS.md`?** No. Respuesta de Andy (25 de diciembre de 2026): son proyectos separados. Esta interfaz no comparte código ni partes con el simulador.
+- **¿`EventSource` o `fetch` con lectura del stream?** `EventSource`, con un `POST` previo que crea la corrida. Ver [ADR 0005](adr/0005-streaming-con-post-y-sse.md).
+- **¿Por dónde empieza el panel?** Por lanzar una skill y ver la respuesta en vivo. Decisión de Andy (26 de diciembre de 2026). Ver [ADR 0002](adr/0002-primera-rebanada-lanzar-y-ver.md).

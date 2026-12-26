@@ -1,51 +1,129 @@
-# Interfaz de IA para pstack
+# Panel de pstack
 
-Una interfaz web propia para usar, implementar y monitorizar pstack, el conjunto de skills de agente de @poteto. El frontend está en React y un backend en NestJS habla con un modelo de NVIDIA NIM y le devuelve la respuesta al navegador en streaming.
+Una interfaz web para usar pstack, el conjunto de skills de agente de @poteto, sin saberse sus skills de memoria. Eliges una skill, escribes tu encargo y ves la respuesta llegar en vivo: React con Vite adelante, NestJS atrás hablando con NVIDIA NIM y mandando el texto por SSE.
 
-> Estado: solo documentación. Todavía no hay código. El [plan por fases](docs/plan.md) propone qué construir y en qué orden.
+> **Estado:** rebanada 1 construida (lanzar una skill y ver la respuesta en vivo). Lo que sigue está en el [plan por fases](docs/plan.md): el historial de cada corrida y después el costo.
 
-## Para qué sirve
+## Qué hace hoy
 
-- **Para Andy:** tener todo el control de pstack desde una pantalla propia, en lugar de depender solo del editor.
-- **Para aprender full stack:** practicar React con una interfaz de IA real (chat con streaming, paneles de agente) y NestJS construyendo la API que la alimenta.
+- Lista las skills de una carpeta: tres de ejemplo que vienen en el repo, o las reales de pstack.
+- Lanza la skill elegida con tu encargo y muestra la respuesta palabra por palabra.
+- Deja detener una corrida a mitad de camino.
+- Al terminar, muestra la duración y los tokens que usó.
+- Sin clave de NVIDIA, responde un proveedor de prueba, así puedes probar todo sin cuenta.
 
-## Qué está decidido y qué es propuesta
+**Límite de esta versión:** envía las instrucciones de la skill y tu encargo al modelo. No ejecuta pstack con herramientas, archivos ni subagentes, así que funciona bien con skills de texto (`sharpen`, `bro`, `in-your-own-words`, `teach`) y se queda corta con las que necesitan el repositorio (`poteto-mode`, `interrogate`). Ver [ADR 0002](docs/adr/0002-primera-rebanada-lanzar-y-ver.md).
+
+## Cómo correrlo
+
+Necesitas Node.js 22.12 o más nuevo y npm. Abre dos terminales en la carpeta `interfaces-ia-react`.
+
+**Terminal 1, backend:**
+
+```bash
+cd backend
+npm install
+cp .env.example .env
+npm run start:dev
+```
+
+El backend queda en `http://127.0.0.1:3000`. Para comprobarlo: `curl http://127.0.0.1:3000/api/health` responde `{"status":"ok"}`.
+
+**Terminal 2, frontend:**
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Abre `http://localhost:5173`, elige una skill, escribe tu encargo y pulsa **Lanzar**.
+
+## Dónde va tu clave de NVIDIA
+
+1. Crea una clave en [build.nvidia.com](https://build.nvidia.com).
+2. Ábrela en `backend/.env` (el que copiaste de `.env.example`) y ponla así: `NVIDIA_API_KEY=tu-clave`.
+3. Reinicia el backend. En la terminal verás `Proveedor: NVIDIA NIM (...)`.
+
+`backend/.env` está en el `.gitignore` del repositorio, así que la clave no se sube a Git. Solo la lee el backend: nunca llega al navegador. Si quieres otro modelo, cámbialo en `NVIDIA_MODEL` (elige uno del catálogo de build.nvidia.com).
+
+El acceso gratuito de NVIDIA es para prototipos y desarrollo, según su FAQ. Los límites de uso están en [preguntas abiertas](docs/preguntas-abiertas.md).
+
+## Usar las skills reales de pstack
+
+pstack es de código abierto (licencia MIT) y vive en el repositorio público `cursor/plugins`. Desde `backend`:
+
+```bash
+bash scripts/descargar-pstack.sh
+```
+
+Descarga solo la carpeta de pstack en `backend/.pstack/`, que no se sube a Git. Después agrega a `backend/.env` la línea que imprime el script:
+
+```bash
+PSTACK_SKILLS_DIR=.pstack/pstack/skills
+```
+
+Reinicia el backend y el selector mostrará las skills de pstack. Para actualizarlas, vuelve a correr el script.
+
+## Pruebas
+
+```bash
+cd backend && npm test && npm run test:e2e
+cd frontend && npm test
+```
+
+- **Backend (Vitest):** el lector de SSE con líneas y caracteres partidos, el proveedor de NVIDIA con respuestas simuladas según su documentación (incluido el error 429 sin exponer la clave), el ciclo de una corrida (eventos en orden, cliente que se conecta tarde, cancelación y errores) y una prueba de punta a punta que lanza una skill y lee el stream SSE por HTTP.
+- **Frontend (Vitest y Testing Library):** la vista completa con un `EventSource` falso: el texto aparece por partes, el estado cambia, se muestran los errores, Detener llama al backend y se avisa cuando responde el proveedor de prueba.
+
+Ninguna prueba necesita clave ni red.
+
+## Estructura
+
+```
+interfaces-ia-react/
+├── backend/                 API en NestJS 12
+│   ├── src/config/          Variables de entorno y su validación
+│   ├── src/skills/          Catálogo: lee los SKILL.md
+│   ├── src/llm/             Capa de proveedor: NVIDIA NIM y el de prueba
+│   ├── src/runs/            Lanzar, seguir por SSE y detener corridas
+│   ├── src/health/          GET /api/health
+│   ├── skills-de-ejemplo/   Tres skills para probar sin pstack
+│   ├── scripts/             descargar-pstack.sh
+│   └── test/                Prueba de punta a punta
+├── frontend/                React 19 + Vite 8
+│   └── src/
+│       ├── api/             Cliente HTTP y tipos compartidos
+│       ├── hooks/           useRunStream: EventSource y estado de la corrida
+│       └── components/      SkillPicker y RunOutput
+└── docs/
+    ├── arquitectura/c4.md   Diagramas C4: contexto, contenedores, componentes y flujo
+    ├── adr/                 Decisiones de arquitectura
+    ├── plan.md              Plan por fases
+    ├── base-tecnica.md      Detalle técnico de la API y el streaming
+    └── preguntas-abiertas.md
+```
+
+## Documentación
+
+- [Arquitectura C4](docs/arquitectura/c4.md): el sistema en cuatro niveles de zoom.
+- [Decisiones (ADR)](docs/adr/README.md): por qué quedó así cada pieza, y quién lo decidió.
+- [Plan por fases](docs/plan.md): de lanzar y ver a entender, costo y pstack de verdad.
+- [Base técnica](docs/base-tecnica.md): endpoints, eventos SSE y variables de entorno.
+- [Preguntas abiertas](docs/preguntas-abiertas.md): lo que falta decidir o comprobar.
+
+## Qué decidió Andy y qué es propuesta
 
 | Punto | Estado |
 |---|---|
-| El tema es pstack: usarlo, implementarlo y monitorizarlo desde la interfaz | Decisión de Andy |
-| El modelo viene de la API gratuita de NVIDIA NIM (build.nvidia.com) | Decisión de Andy |
-| El backend se hace en NestJS | Decisión de Andy |
-| El frontend se hace con React + Vite + TypeScript | Propuesta |
-| El streaming llega al navegador por SSE (Server-Sent Events) | Propuesta |
-| El proveedor del modelo queda detrás de una capa pequeña que se puede cambiar | Propuesta |
-| La clave de NVIDIA vive solo en el backend, nunca en el navegador ni en Git | Propuesta, alineada con las reglas de `AGENTS.md` |
-| Qué hace el panel: lanzar, monitorizar, entender y controlar el costo de las corridas, como producto para cualquier dev que use pstack | Decisión de Andy |
-| El orden de construcción y el alcance de cada fase | Propuesta, en el [plan](docs/plan.md) |
-
-## Arquitectura en una imagen
-
-```
-Navegador (React + Vite)
-   │  POST /api/chat          ← el usuario envía un mensaje
-   │  GET  /api/chat/stream   ← recibe los tokens por SSE
-   ▼
-Backend (NestJS)
-   ├─ ChatModule      → recibe la petición y abre el stream SSE
-   ├─ LlmModule       → interfaz LlmProvider (capa cambiable)
-   │    └─ NvidiaNimProvider → integrate.api.nvidia.com/v1/chat/completions
-   └─ ConfigModule    → lee NVIDIA_API_KEY del entorno
-   ▼
-NVIDIA NIM (API alojada, plan gratuito para prototipos)
-```
-
-## Documentos
-
-- [Plan por fases](docs/plan.md): de un panel de solo lectura a lanzar, seguir en vivo y comparar, con riesgos y preguntas que bloquean cada fase.
-- [Base técnica](docs/base-tecnica.md): frontend, módulos de NestJS, streaming SSE, capa de proveedor y seguridad de la clave.
-- [Preguntas abiertas](docs/preguntas-abiertas.md): lo que falta decidir o comprobar, incluidos los límites del plan gratuito de NVIDIA.
+| Panel para lanzar, monitorizar, entender y controlar el costo de pstack, como producto para cualquier dev | Decisión de Andy |
+| Modelo de NVIDIA NIM con su API gratuita | Decisión de Andy |
+| Backend en NestJS | Decisión de Andy |
+| Empezar por lanzar una skill y ver la respuesta en vivo, con SSE y React + Vite | Decisión de Andy |
+| Orden siguiente: entender (historial) y después costo | Decisión de Andy |
+| Proyecto separado del simulador de entrevistas | Decisión de Andy |
+| Capa de proveedor cambiable, proveedor de prueba, clave solo en el backend, skills en carpeta configurable | Propuesta ([ADR](docs/adr/README.md)) |
+| Detalle de las fases 2 en adelante | Propuesta ([plan](docs/plan.md)) |
 
 ## Dónde vive
 
-- Carpeta: `interfaces-ia-react/` de este repositorio.
-- Rama: `interfaces-ia-react`. Nada de esto va a `master`.
+Carpeta `interfaces-ia-react/` del repositorio `react-lessons`, rama `interfaces-ia-react`. Nada de esto va a `master`.

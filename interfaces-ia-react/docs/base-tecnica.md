@@ -1,74 +1,70 @@
 # Base técnica
 
-Este documento describe solo la base sobre la que se construirá la interfaz. No define funcionalidades del panel: esas quedan pendientes hasta terminar el estudio de pstack.
+Detalle de lo que está construido en la rebanada 1. El porqué de cada decisión está en los [ADR](adr/README.md) y el dibujo de las piezas en la [arquitectura C4](arquitectura/c4.md).
 
-Cada sección indica si es **decisión de Andy** o **propuesta**.
+## API del backend
 
-## 1. Frontend · React + Vite + TypeScript (propuesta)
+Todas las rutas cuelgan de `/api`. El backend escucha solo en `127.0.0.1`.
 
-- Proyecto en `interfaces-ia-react/web`, creado con la plantilla React + TypeScript de Vite.
-- El navegador nunca habla directamente con NVIDIA. Solo llama al backend propio (`/api/...`).
-- En desarrollo, el servidor de Vite reenvía `/api` al backend de NestJS con su opción `server.proxy`, así no hace falta configurar CORS al principio.
-- Para leer el streaming, la opción más simple es `EventSource` (solo admite GET). Si el mensaje tiene que ir en el cuerpo de la petición, la alternativa es `fetch` con `ReadableStream` leyendo las líneas `data:` a mano. Cuál usar se decide al implementar (ver preguntas abiertas).
+| Método y ruta | Qué hace | Respuesta |
+|---|---|---|
+| `GET /api/health` | Comprueba que el backend responde | `{ "status": "ok" }` |
+| `GET /api/skills` | Catálogo de skills | `[{ "name", "description" }]`, ordenado por nombre |
+| `POST /api/runs` | Lanza una skill. Cuerpo: `{ "skill": string, "input": string }` (encargo de 1 a 8000 caracteres) | `201 { "id", "skill", "provider", "model" }`; `400` si el cuerpo no es válido; `404` si la skill no existe |
+| `GET /api/runs/:id/stream` | Stream SSE de la corrida | `text/event-stream` con los eventos de abajo; `404` si la corrida no existe o expiró |
+| `DELETE /api/runs/:id` | Detiene la corrida | `204` |
 
-## 2. Backend · NestJS (decisión de Andy)
+## Eventos SSE
 
-Proyecto en `interfaces-ia-react/api`. Módulos propuestos:
+Cada evento tiene nombre (`event:`) y su contenido en JSON (`data:`).
 
-| Módulo | Responsabilidad |
-|---|---|
-| `ConfigModule` | Carga variables de entorno (`NVIDIA_API_KEY`, modelo por defecto, URL base). Valida que existan al arrancar. |
-| `LlmModule` | Define la interfaz `LlmProvider` y registra la implementación activa. |
-| `ChatModule` | Expone los endpoints que usa la pantalla y convierte el stream del proveedor en eventos SSE. |
+| Evento | Cuándo | Contenido |
+|---|---|---|
+| `start` | Al crear la corrida | `{ runId, skill, provider, model }` |
+| `token` | Cada vez que llega texto del modelo | `{ text }` |
+| `done` | Al terminar o al detenerse | `{ reason: "completed" \| "cancelled", durationMs, usage }` (`usage` es `null` si el proveedor no lo informa) |
+| `run-error` | Si algo falla | `{ message }`, un mensaje en español para mostrar |
 
-Lo que pstack necesite del backend (por ejemplo, ejecutar o registrar skills) se añadirá como módulos nuevos cuando se decidan las funcionalidades.
+Después de `done` o `run-error` el backend cierra el stream y el frontend cierra su `EventSource`. Una corrida terminada se recuerda 10 minutos.
 
-## 3. Streaming por SSE (propuesta)
+## Qué recibe el modelo
 
-**Por qué SSE:** la respuesta del modelo va en una sola dirección (servidor → navegador), y SSE funciona sobre HTTP normal, sin el protocolo extra de WebSocket. NVIDIA ya responde en ese mismo formato, así que el backend solo tiene que reenviar los trozos.
+`RunsService.buildMessages` arma dos mensajes:
 
-**Flujo:**
+- **Sistema:** «Sigue esta skill de pstack llamada …», las instrucciones del `SKILL.md` y un aviso de que en esta corrida no hay herramientas, archivos ni repositorio.
+- **Usuario:** el encargo tal como lo escribió.
 
-1. El navegador pide una respuesta al backend.
-2. NestJS llama a NVIDIA con `stream: true`.
-3. NVIDIA responde con `Content-Type: text/event-stream`. Cada trozo llega como una línea `data: {...}` con un `ChatCompletionChunk`, y el final llega como `data: [DONE]` (según la referencia de la API de NVIDIA).
-4. El backend extrae el texto nuevo de cada trozo y lo reenvía al navegador como evento SSE. NestJS lo permite con el decorador `@Sse()` devolviendo un `Observable`.
-5. Si el usuario cierra la pestaña o cancela, el backend aborta la llamada a NVIDIA (`AbortController`) para no gastar peticiones.
+## Proveedores
 
-**Eventos propuestos hacia el navegador:**
+| Proveedor | Cuándo se usa | Qué hace |
+|---|---|---|
+| `NvidiaNimProvider` | `LLM_PROVIDER=nvidia`, o hay `NVIDIA_API_KEY` y no se indica proveedor | `POST {NVIDIA_BASE_URL}/chat/completions` con `stream: true`, `max_tokens` y `stream_options.include_usage`; lee `data:` hasta `[DONE]` |
+| `FakeProvider` | `LLM_PROVIDER=fake`, o no hay clave | Responde un texto de prueba palabra por palabra, con `FAKE_DELAY_MS` entre palabras |
 
-| Evento | Contenido |
-|---|---|
-| `token` | El texto nuevo que llegó |
-| `done` | Fin de la respuesta (con uso de tokens si NVIDIA lo envía) |
-| `error` | Mensaje de error legible, por ejemplo cuando NVIDIA responde 429 por límite de peticiones |
+Errores de NVIDIA que se traducen a mensajes claros: 401 y 403 (clave rechazada), 404 (modelo no encontrado) y 429 (límite de peticiones). Ningún mensaje incluye la clave.
 
-## 4. Capa de proveedor cambiable (propuesta)
+## Variables de entorno
 
-El resto del backend no conoce a NVIDIA. Solo conoce esta interfaz:
+Van en `backend/.env` (plantilla en `backend/.env.example`). Se validan al arrancar con zod en `backend/src/config/env.ts`.
 
-```ts
-// Contrato que cumple cualquier proveedor de modelos
-export interface LlmProvider {
-  // Nombre corto del proveedor, para registros y monitorización
-  readonly name: string;
-  // Envía la conversación y devuelve los trozos de texto a medida que llegan
-  streamChat(request: ChatRequest, signal: AbortSignal): AsyncIterable<ChatChunk>;
-}
-```
+| Variable | Por defecto | Para qué |
+|---|---|---|
+| `NVIDIA_API_KEY` | vacía | Tu clave de NVIDIA. Sin ella, se usa el proveedor de prueba |
+| `LLM_PROVIDER` | según haya clave | `nvidia` o `fake` |
+| `NVIDIA_MODEL` | `nvidia/nemotron-3-super-120b-a12b` | Modelo que responde |
+| `NVIDIA_MAX_TOKENS` | `1024` | Tope de tokens por respuesta |
+| `NVIDIA_BASE_URL` | `https://integrate.api.nvidia.com/v1` | URL de la API |
+| `PSTACK_SKILLS_DIR` | `skills-de-ejemplo` | Carpeta de skills, relativa a donde arranca el backend |
+| `FAKE_DELAY_MS` | `40` | Pausa entre palabras del proveedor de prueba |
+| `PORT` | `3000` | Puerto del backend. Si lo cambias, cambia también el proxy en `frontend/vite.config.ts` |
 
-- `NvidiaNimProvider` es la primera implementación (decisión de Andy: NVIDIA NIM gratis).
-- Cambiar de proveedor (otro servicio, o un modelo local) es escribir otra clase y cambiar una variable de entorno, sin tocar `ChatModule` ni el frontend.
-- Datos de NVIDIA comprobados en su referencia de API: URL `https://integrate.api.nvidia.com/v1/chat/completions`, autenticación `Authorization: Bearer <clave>`, parámetro `stream` que envía los trozos como SSE. Ejemplo de id de modelo: `nvidia/nemotron-3-super-120b-a12b`.
-- La página de referencia no dice explícitamente que el endpoint alojado sea compatible con el SDK de OpenAI. Aunque el formato se parece mucho, la propuesta es llamar con `fetch` directo hasta comprobarlo.
+## Seguridad de la clave
 
-## 5. Seguridad de la clave (propuesta)
+- Solo la lee el backend y solo viaja en la cabecera `Authorization` hacia NVIDIA.
+- `backend/.env` está en el `.gitignore` de la raíz del repositorio.
+- No hay un reenvío genérico a NVIDIA: solo se lanzan skills del catálogo, con un encargo acotado.
+- Pendiente: un límite propio de peticiones, en la fase 3 del [plan](plan.md).
 
-- `NVIDIA_API_KEY` vive solo en el backend, en un archivo `.env` local que está en `.gitignore`. Se deja un `.env.example` sin valores.
-- La clave nunca se envía al navegador, nunca se escribe en registros y nunca se sube a Git. Esto coincide con la regla de `AGENTS.md`: «Mantén las claves fuera del navegador, de Git y de los registros».
-- El backend no expone un endpoint genérico de reenvío a NVIDIA. Solo endpoints con un propósito concreto, para que nadie pueda usar la clave como proxy abierto.
-- Límite propio de peticiones en el backend (por ejemplo con `@nestjs/throttler`) por debajo del límite de NVIDIA, para que el panel no consuma la cuota de golpe.
+## Monitorización
 
-## 6. Monitorización
-
-Qué se monitoriza y en qué fase está en el [plan](plan.md): los datos salen de los transcripts y la bitácora que pstack deja en disco. Lo único que ya deja preparado la base técnica es que cada llamada al proveedor pase por un solo lugar (`LlmProvider`), donde luego se podrá medir tiempo, tokens y errores.
+En esta rebanada se ve, por corrida: estado, proveedor, modelo, duración y tokens. Todas las llamadas al modelo pasan por `LlmProvider`, que es el lugar donde se medirá más en las fases de historial y costo.
