@@ -50,7 +50,7 @@ npm run build-storybook
 npm run check
 ```
 
-GitHub Actions ejecuta lint, tipos, pruebas, build y Storybook en cada push que toque esta carpeta.
+No hay CI ni despliegue: todas las comprobaciones corren en tu equipo. Ejecuta `npm run check` antes de cada commit.
 
 ## Mapa de lecciones
 
@@ -119,6 +119,7 @@ Pon `data-theme="dark"` en `<html>` o en cualquier contenedor para el tema oscur
 
 ## Lo que queda fuera (y es el siguiente paso)
 
-- **Pruebas en navegador real y regresión visual**: las pruebas corren en jsdom. El siguiente paso es `@storybook/addon-vitest` con Playwright y Chromatic (lección 12).
+- **Pruebas en navegador real y regresión visual**: las pruebas corren en jsdom. El siguiente paso es `@storybook/addon-vitest` con Playwright en tu equipo (lección 12).
+- **CI y despliegue**: a propósito, este proyecto no usa GitHub Actions ni publica nada; todo se comprueba en local.
 - **Publicación en npm**: el paquete es `private`; la lección 13 explica qué cambiar para publicarlo.
 - **Figma**: no hay archivo de Figma conectado; la lección 16 describe cómo lo hacen Primer y Figma con Code Connect.

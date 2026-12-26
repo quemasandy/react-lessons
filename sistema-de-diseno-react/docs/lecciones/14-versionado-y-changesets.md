@@ -18,7 +18,7 @@ Reglas tomadas de Primer React: **las deprecaciones son minor y las eliminacione
 
 1. Cada PR que cambia algo visible añade un archivo con `npm run changeset`: qué paquete, qué tipo de cambio y una frase para el changelog **escrita para quien consume**, no para quien programa.
 2. Al publicar, `npm run version-packages` junta los archivos, sube la versión, escribe `CHANGELOG.md` y borra los archivos consumidos.
-3. En CI, la acción `changesets/action` abre un PR «Version Packages» y, al fusionarlo, publica en npm y crea el GitHub Release.
+3. En empresas con CI, la acción `changesets/action` abre un PR «Version Packages» y, al fusionarlo, publica en npm. Aquí no hay CI: ejecutas `npm run version-packages` en tu equipo y haces commit del resultado.
 
 ### Deprecar bien
 

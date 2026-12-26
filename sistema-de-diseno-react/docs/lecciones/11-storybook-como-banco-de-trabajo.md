@@ -6,7 +6,7 @@ Storybook es tres cosas a la vez:
 
 1. **Taller**: desarrollas cada componente aislado, en todos sus estados (incluido error, vacío, deshabilitado y cargando, no solo el caso feliz).
 2. **Documentación viva**: `autodocs` genera una página por componente con su tabla de props y controles; las páginas MDX explican principios.
-3. **Banco de pruebas**: cada historia es un caso de prueba. Las funciones `play` simulan a una persona; el addon a11y ejecuta axe; Chromatic compara capturas.
+3. **Banco de pruebas**: cada historia es un caso de prueba. Las funciones `play` simulan a una persona; el addon a11y ejecuta axe; las pruebas visuales comparan capturas de cada historia.
 
 Escribe **una historia por variante y por estado relevante**. Una historia es un contrato: si existe `Button → Destructive`, alguien se compromete a que se vea y funcione así.
 
@@ -44,9 +44,9 @@ npm run build-storybook
 ## Ejercicio
 
 1. Añade a `Input.stories.tsx` la historia `ConPrefijo` (por ejemplo «USD» antes del campo). → Si necesitas tocar `Input` para lograrlo, apunta qué cambiaste: probablemente descubriste una variante nueva.
-2. Publica `storybook-static/` en GitHub Pages con una Action (pista: `actions/upload-pages-artifact` y `actions/deploy-pages`). → Tienes una URL para compartir con diseño.
-3. Investiga Chromatic: crea una cuenta gratuita, enlaza el repo y ejecuta una prueba visual. → Cambia el radio de `radius.control` y mira cómo marca cada componente afectado.
+2. Compila y sirve la versión estática en tu equipo: `npm run build-storybook` y luego `python3 -m http.server 6007 -d storybook-static`. → En http://localhost:6007 ves exactamente lo que se publicaría, sin servidor de desarrollo.
+3. Revisión visual manual: elige **Ambos** en la barra, cambia `radius.control` en `tokens/semantic/base.json5` a `{radius.lg}` y recorre los componentes. → Anota cuáles cambiaron: es el mismo trabajo que haría una herramienta de regresión visual, hecho a ojo.
 
 ## Para la entrevista
 
-«Uso Storybook como fuente de verdad del comportamiento: una historia por variante y estado, autodocs, MDX para principios, funciones play para interacción y axe para accesibilidad. Las mismas historias corren como pruebas en CI.»
+«Uso Storybook como fuente de verdad del comportamiento: una historia por variante y estado, autodocs, MDX para principios, funciones play para interacción y axe para accesibilidad. Las mismas historias corren como pruebas con Vitest.»

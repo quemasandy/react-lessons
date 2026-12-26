@@ -31,7 +31,7 @@ Si una prueba no encuentra un elemento por rol y nombre, probablemente **tampoco
 ### Lo que este repo todavía no prueba
 
 - **Navegador real**: las pruebas corren en jsdom, que no calcula estilos, colores ni maquetación. Por eso el contraste se mide sobre los tokens y no sobre el DOM. El siguiente paso es `@storybook/addon-vitest` en modo navegador con Playwright.
-- **Regresión visual**: Chromatic (del equipo de Storybook) o capturas con Playwright comparan imágenes de cada historia en cada PR.
+- **Regresión visual**: capturas con Playwright, en tu equipo, comparan imágenes de cada historia antes y después de un cambio. En empresas suele hacerlo un servicio como Chromatic en cada PR; aquí no usamos CI.
 
 ## Por qué lo hacen las empresas
 
@@ -55,4 +55,4 @@ npm run test:watch
 
 ## Para la entrevista
 
-«Pruebo el contrato público con Testing Library, consultando por rol y nombre como un lector de pantalla. Reutilizo las historias de Storybook como pruebas, con su función play y axe, y mido el contraste sobre los tokens. Lo siguiente sería regresión visual con Chromatic.»
+«Pruebo el contrato público con Testing Library, consultando por rol y nombre como un lector de pantalla. Reutilizo las historias de Storybook como pruebas, con su función play y axe, y mido el contraste sobre los tokens. Lo siguiente sería regresión visual con capturas de Playwright.»

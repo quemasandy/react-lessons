@@ -40,4 +40,4 @@ axe-core detecta solo una parte de los problemas de WCAG (Storybook habla de «h
 
 ## Para la entrevista
 
-«La accesibilidad la resuelvo en el sistema: primitivas con patrones de teclado correctos, foco visible y gestionado, nombres accesibles obligatorios y contraste medido sobre los tokens en cada tema. Automatizo axe en Storybook y en CI, y sé que eso cubre solo una parte; el resto lo pruebo con lector de pantalla.»
+«La accesibilidad la resuelvo en el sistema: primitivas con patrones de teclado correctos, foco visible y gestionado, nombres accesibles obligatorios y contraste medido sobre los tokens en cada tema. Automatizo axe en Storybook y en las pruebas, y sé que eso cubre solo una parte; el resto lo pruebo con lector de pantalla.»
