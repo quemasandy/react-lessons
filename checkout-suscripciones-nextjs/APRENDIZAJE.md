@@ -149,13 +149,17 @@ cancelación inmediata, cierre de sesión y entrada con el correo.
   dependen de que los formularios sean accesibles (`src/components/Campo.tsx`).
 - **Esperas automáticas.** `expect(...).toBeVisible()` reintenta hasta que el
   texto aparece; así se espera el webhook sin `sleep`.
-- **CI.** `.github/workflows/checkout-suscripciones.yml` corre lint, pruebas
-  unitarias y Playwright en GitHub Actions en cada cambio de esta carpeta.
+Las pruebas se corren solo en tu máquina; el proyecto no tiene CI ni deploy.
 
 ```bash
-npx playwright install chromium   # una vez, descarga el navegador
-npm run e2e
+npm install
+npx playwright install chromium   # una vez: descarga el navegador de pruebas
+npm run e2e                       # compila, arranca la app en el puerto 3100 y corre las pruebas
 ```
+
+Si el puerto 3100 está ocupado, detén lo que lo usa antes de correrlas. Los
+datos de las pruebas quedan en `.data/e2e`; puedes borrarlos cuando quieras.
+Para ver el navegador mientras corren: `npx playwright test --headed`.
 
 ## Qué no está probado
 
@@ -163,6 +167,8 @@ npm run e2e
   contra Stripe, porque no hay claves de prueba en este proyecto. Para probarlo
   hace falta una cuenta de Stripe en modo de prueba y las variables `STRIPE_*`
   de `.env.example`. Todo lo demás corre en modo simulado.
+- **Pruebas de navegador.** Las de `e2e/` están escritas pero todavía no se han
+  corrido en ningún equipo: córrelas con `npm run e2e` la primera vez.
 
 ## Cómo correrlo
 

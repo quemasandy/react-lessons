@@ -9,9 +9,8 @@ export default defineConfig({
   // Las pruebas comparten un mismo servidor y una misma "base de datos".
   fullyParallel: false,
   workers: 1,
-  forbidOnly: !!process.env.CI,
   retries: 0,
-  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+  reporter: "list",
   use: {
     baseURL: `http://localhost:${puerto}`,
     trace: "retain-on-failure",
@@ -22,7 +21,8 @@ export default defineConfig({
     command: `npm run build && npm run start -- -p ${puerto}`,
     url: `http://localhost:${puerto}/planes`,
     timeout: 180_000,
-    reuseExistingServer: !process.env.CI,
+    // Siempre arranca su propio servidor, para usar las variables de abajo.
+    reuseExistingServer: false,
     env: {
       // Valores solo para las pruebas: modo simulado y datos en una carpeta aparte.
       PAGOS_PROVEEDOR: "simulado",
