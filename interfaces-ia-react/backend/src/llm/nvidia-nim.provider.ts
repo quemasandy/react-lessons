@@ -7,12 +7,14 @@ export interface NvidiaNimOptions {
   apiKey: string;
   baseUrl: string;
   model: string;
-  maxTokens: number;
 }
 
 // Forma de cada trozo que manda NVIDIA (ChatCompletionChunk). Solo lo que usamos.
 interface NimChunk {
-  choices?: { delta?: { content?: string | null } }[];
+  choices?: {
+    delta?: { content?: string | null };
+    finish_reason?: string | null;
+  }[];
   usage?: {
     prompt_tokens?: number;
     completion_tokens?: number;
@@ -51,7 +53,8 @@ export class NvidiaNimProvider implements LlmProvider {
           body: JSON.stringify({
             model: this.options.model,
             messages: request.messages,
-            max_tokens: this.options.maxTokens,
+            // El tope de tokens de la corrida.
+            max_tokens: request.maxOutputTokens,
             // Pide la respuesta en trozos, como Server-Sent Events.
             stream: true,
             // Pide el uso de tokens en el último trozo, si el modelo lo admite.
@@ -83,8 +86,13 @@ export class NvidiaNimProvider implements LlmProvider {
         // Un trozo que no es JSON se ignora en lugar de cortar toda la respuesta.
         continue;
       }
-      const text = chunk.choices?.[0]?.delta?.content;
+      const choice = chunk.choices?.[0];
+      const text = choice?.delta?.content;
       if (text) yield { type: 'text', text };
+      // finish_reason llega en el último trozo con texto: "stop" o "length".
+      if (choice?.finish_reason === 'length')
+        yield { type: 'finish', reason: 'length' };
+      else if (choice?.finish_reason) yield { type: 'finish', reason: 'stop' };
       if (chunk.usage) {
         yield {
           type: 'usage',

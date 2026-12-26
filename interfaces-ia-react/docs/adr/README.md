@@ -11,6 +11,11 @@ Cada ADR cuenta una decisión importante: el contexto, lo que se decidió y lo q
 | [0005](0005-streaming-con-post-y-sse.md) | Streaming: POST para crear la corrida y SSE para seguirla | Propuesta | Aceptada |
 | [0006](0006-clave-solo-en-el-backend.md) | La clave de NVIDIA vive solo en el backend | Propuesta | Aceptada |
 | [0007](0007-skills-desde-una-carpeta-configurable.md) | Las skills se leen de una carpeta configurable | Propuesta | Aceptada |
-| [0008](0008-frontend-react-vite-sin-libreria-de-estado.md) | Frontend en React + Vite, sin librería de estado todavía | Propuesta | Aceptada |
+| [0008](0008-frontend-react-vite-sin-libreria-de-estado.md) | Frontend en React + Vite, sin librería de estado todavía | Propuesta | Reemplazada en parte por 0012 |
+| [0009](0009-historial-en-sqlite-con-typeorm.md) | Historial de corridas en SQLite con TypeORM | Andy (historial) y propuesta (cómo) | Aceptada |
+| [0010](0010-control-de-costo.md) | Control de costo: tokens, precios configurables y topes | Andy (costo) y propuesta (cómo) | Aceptada |
+| [0011](0011-bitacora-de-pstack-de-solo-lectura.md) | Bitácora de pstack de solo lectura | Propuesta | Aceptada |
+| [0012](0012-react-router-y-tanstack-query.md) | React Router y TanStack Query en el frontend | Propuesta | Aceptada |
+| [0013](0013-pruebas-con-configuracion-propia.md) | Pruebas con configuración propia y sin CI | Andy (sin CI) y propuesta (pruebas) | Aceptada |
 
 Para una decisión nueva, copia la forma de cualquiera de estos archivos y súmale el número siguiente.

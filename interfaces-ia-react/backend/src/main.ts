@@ -4,7 +4,7 @@ import { AppModule } from './app.module.js';
 import type { Env } from './config/env.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule.forRoot());
   // Todas las rutas cuelgan de /api, que es lo que Vite reenvía al backend.
   app.setGlobalPrefix('api');
   // Permite cerrar los streams abiertos al detener el servidor (Ctrl+C).

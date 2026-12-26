@@ -1,14 +1,6 @@
 import type { RunState } from '../hooks/useRunStream'
-
-// Texto que se muestra para cada estado de la corrida.
-const STATUS_LABEL: Record<RunState['status'], string> = {
-  idle: 'Sin corrida',
-  connecting: 'Conectando…',
-  streaming: 'Respondiendo…',
-  completed: 'Terminado',
-  cancelled: 'Detenido',
-  failed: 'Falló',
-}
+import { formatCost, formatDuration, formatTokens } from '../lib/format'
+import { StatusBadge } from './StatusBadge'
 
 interface Props {
   run: RunState
@@ -24,7 +16,7 @@ export function RunOutput({ run, skill }: Props) {
   return (
     <section className="output" aria-label="Respuesta">
       <header className="output-header">
-        <span className={`status status-${run.status}`}>{STATUS_LABEL[run.status]}</span>
+        <StatusBadge status={run.status} />
         <span className="meta">
           {skill}
           {run.model && ` · ${run.model}`}
@@ -45,18 +37,32 @@ export function RunOutput({ run, skill }: Props) {
         {run.status === 'streaming' && <span className="cursor" aria-hidden="true" />}
       </div>
 
+      {run.status === 'limit' && (
+        <p className="notice">
+          La respuesta se cortó al llegar al tope de tokens por corrida (<code>RUN_MAX_OUTPUT_TOKENS</code>).
+        </p>
+      )}
+
       {run.error && (
         <p className="error" role="alert">
           {run.error}
         </p>
       )}
 
-      {run.durationMs !== null && (
-        <footer className="output-footer">
-          {(run.durationMs / 1000).toFixed(1)} s
-          {run.usage && ` · ${run.usage.totalTokens} tokens (${run.usage.promptTokens} de entrada, ${run.usage.completionTokens} de salida)`}
-        </footer>
-      )}
+      {run.durationMs !== null && <RunFooter run={run} />}
     </section>
   )
+}
+
+// Duración, tokens y costo al terminar.
+function RunFooter({ run }: { run: RunState }) {
+  const parts = [formatDuration(run.durationMs)]
+  if (run.usage) {
+    const estimated = run.usageEstimated ? ' estimados' : ''
+    parts.push(
+      `${formatTokens(run.usage.totalTokens)} tokens${estimated} (${formatTokens(run.usage.promptTokens)} de entrada, ${formatTokens(run.usage.completionTokens)} de salida)`,
+    )
+  }
+  parts.push(`costo estimado ${formatCost(run.estimatedCostUsd)}`)
+  return <footer className="output-footer">{parts.join(' · ')}</footer>
 }

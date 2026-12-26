@@ -1,2 +1,4 @@
 # Copia local de pstack que descarga scripts/descargar-pstack.sh.
 .pstack/
+# Base de datos local con el historial de corridas.
+data/

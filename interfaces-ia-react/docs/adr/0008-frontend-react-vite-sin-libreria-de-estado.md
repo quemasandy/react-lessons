@@ -1,6 +1,6 @@
 # 0008 · Frontend en React + Vite, sin librería de estado todavía
 
-- **Estado:** aceptada
+- **Estado:** reemplazada en parte por [0012](0012-react-router-y-tanstack-query.md): con el historial entraron React Router y TanStack Query
 - **Fecha:** 2026-12-26
 - **Quién decidió:** propuesta, aprobada por Andy junto con la rebanada
 

@@ -5,7 +5,6 @@ const options = {
   apiKey: 'clave-de-prueba',
   baseUrl: 'https://integrate.api.nvidia.com/v1',
   model: 'nvidia/modelo-de-prueba',
-  maxTokens: 50,
 };
 
 // Respuesta SSE como la documenta NVIDIA: trozos ChatCompletionChunk y [DONE] al final.
@@ -45,7 +44,7 @@ describe('NvidiaNimProvider', () => {
     const provider = new NvidiaNimProvider(options);
     const chunks = [];
     for await (const c of provider.streamChat(
-      { messages: [{ role: 'user', content: 'hola' }] },
+      { messages: [{ role: 'user', content: 'hola' }], maxOutputTokens: 50 },
       new AbortController().signal,
     )) {
       chunks.push(c);
@@ -81,7 +80,7 @@ describe('NvidiaNimProvider', () => {
     const provider = new NvidiaNimProvider(options);
     const run = async () => {
       for await (const _ of provider.streamChat(
-        { messages: [] },
+        { messages: [], maxOutputTokens: 50 },
         new AbortController().signal,
       )) {
         // no debería llegar nada
@@ -100,11 +99,28 @@ describe('NvidiaNimProvider', () => {
     const provider = new NvidiaNimProvider(options);
     const texts: string[] = [];
     for await (const c of provider.streamChat(
-      { messages: [] },
+      { messages: [], maxOutputTokens: 50 },
       new AbortController().signal,
     )) {
       if (c.type === 'text') texts.push(c.text);
     }
     expect(texts).toEqual(['ok']);
+  });
+
+  it('avisa cuando NVIDIA corta la respuesta por el tope de tokens', async () => {
+    const lastChunk = `data: ${JSON.stringify({ choices: [{ delta: { content: ' fin' }, finish_reason: 'length' }] })}\n\n`;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(sseResponse([chunk('texto'), lastChunk])),
+    );
+    const provider = new NvidiaNimProvider(options);
+    const chunks = [];
+    for await (const c of provider.streamChat(
+      { messages: [], maxOutputTokens: 2 },
+      new AbortController().signal,
+    )) {
+      chunks.push(c);
+    }
+    expect(chunks.at(-1)).toEqual({ type: 'finish', reason: 'length' });
   });
 });

@@ -17,7 +17,9 @@ export class FakeProvider implements LlmProvider {
   ): AsyncGenerator<ChatChunk> {
     const answer = buildAnswer(request);
     // Separa en palabras conservando los espacios, para reenviarlas una a una.
-    const pieces = answer.match(/\S+\s*/g) ?? [];
+    const all = answer.match(/\S+\s*/g) ?? [];
+    // Una palabra cuenta como un token: si la respuesta pasa el tope, se corta.
+    const pieces = all.slice(0, request.maxOutputTokens);
     for (const piece of pieces) {
       if (signal.aborted) return;
       if (this.delayMs > 0) await sleep(this.delayMs, signal);
@@ -35,6 +37,10 @@ export class FakeProvider implements LlmProvider {
         completionTokens: pieces.length,
         totalTokens: promptWords + pieces.length,
       },
+    };
+    yield {
+      type: 'finish',
+      reason: pieces.length < all.length ? 'length' : 'stop',
     };
   }
 }

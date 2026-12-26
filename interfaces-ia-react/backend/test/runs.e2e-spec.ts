@@ -1,27 +1,26 @@
 import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { AppModule } from '../src/app.module.js';
+import { createTestApp } from '../src/testing/test-app.js';
 
-// Prueba de punta a punta del backend con el proveedor de prueba:
-// lanza una skill de ejemplo y lee el stream SSE completo.
-describe('Corridas (e2e)', () => {
+// Lee un stream SSE completo como texto.
+const readStream = (app: INestApplication, id: string) =>
+  request(app.getHttpServer())
+    .get(`/api/runs/${id}/stream`)
+    .buffer(true)
+    .parse((res, done) => {
+      let text = '';
+      res.on('data', (chunk: Buffer) => (text += chunk.toString()));
+      res.on('end', () => done(null, text));
+    });
+
+// Pruebas de punta a punta del backend con el proveedor de prueba y SQLite en memoria.
+describe('Panel (e2e)', () => {
   let app: INestApplication;
 
-  beforeAll(async () => {
-    // Fuerza el proveedor de prueba y sin pausas, aunque haya un .env con clave.
-    process.env.LLM_PROVIDER = 'fake';
-    process.env.FAKE_DELAY_MS = '0';
-    process.env.PSTACK_SKILLS_DIR = 'skills-de-ejemplo';
-    const moduleRef = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-    app = moduleRef.createNestApplication();
-    app.setGlobalPrefix('api');
-    await app.init();
+  beforeEach(async () => {
+    app = await createTestApp();
   });
-
-  afterAll(() => app.close());
+  afterEach(() => app.close());
 
   it('GET /api/skills lista las skills de ejemplo', async () => {
     const res = await request(app.getHttpServer())
@@ -34,7 +33,7 @@ describe('Corridas (e2e)', () => {
     ]);
   });
 
-  it('POST /api/runs y luego el stream SSE entregan la respuesta completa', async () => {
+  it('lanza una skill, lee el stream y la encuentra en el historial', async () => {
     const created = await request(app.getHttpServer())
       .post('/api/runs')
       .send({ skill: 'afinar-pedido', input: 'quiero arreglar el checkout' })
@@ -44,39 +43,124 @@ describe('Corridas (e2e)', () => {
       provider: 'fake',
     });
 
-    const stream = await request(app.getHttpServer())
-      .get(`/api/runs/${created.body.id}/stream`)
-      .buffer(true)
-      .parse((res, done) => {
-        let text = '';
-        res.on('data', (chunk: Buffer) => (text += chunk.toString()));
-        res.on('end', () => done(null, text));
-      })
-      .expect(200);
-
+    const stream = await readStream(app, created.body.id).expect(200);
     expect(stream.headers['content-type']).toContain('text/event-stream');
     const body = stream.body as string;
-    // Los eventos llegan en orden: start, varios token y done.
     expect(body.indexOf('event: start')).toBeLessThan(
       body.indexOf('event: token'),
     );
     expect(body.lastIndexOf('event: token')).toBeLessThan(
       body.indexOf('event: done'),
     );
-    expect(body).toContain('quiero');
+
+    const page = await request(app.getHttpServer())
+      .get('/api/runs')
+      .expect(200);
+    expect(page.body.total).toBe(1);
+    expect(page.body.items[0]).toMatchObject({
+      id: created.body.id,
+      skill: 'afinar-pedido',
+      status: 'completed',
+      inputPreview: 'quiero arreglar el checkout',
+    });
+
+    const detail = await request(app.getHttpServer())
+      .get(`/api/runs/${created.body.id}`)
+      .expect(200);
+    expect(detail.body.output).toContain('quiero arreglar el checkout');
+    expect(detail.body.totalTokens).toBeGreaterThan(0);
+
+    const usage = await request(app.getHttpServer())
+      .get('/api/usage')
+      .expect(200);
+    expect(usage.body.today.runs).toBe(1);
+    expect(usage.body.bySkill[0].skill).toBe('afinar-pedido');
   });
 
-  it('POST /api/runs valida el cuerpo', async () => {
+  it('pagina el historial de la más nueva a la más vieja', async () => {
+    for (const input of ['primera', 'segunda', 'tercera']) {
+      const res = await request(app.getHttpServer())
+        .post('/api/runs')
+        .send({ skill: 'afinar-pedido', input });
+      await readStream(app, res.body.id);
+    }
+    const page = await request(app.getHttpServer())
+      .get('/api/runs?limit=2&offset=0')
+      .expect(200);
+    expect(page.body.total).toBe(3);
+    expect(
+      page.body.items.map((r: { inputPreview: string }) => r.inputPreview),
+    ).toEqual(['tercera', 'segunda']);
+    await request(app.getHttpServer()).get('/api/runs?limit=0').expect(400);
+  });
+
+  it('GET /api/runs/:id responde 404 para una corrida desconocida', async () => {
+    await request(app.getHttpServer()).get('/api/runs/no-existe').expect(404);
+  });
+
+  it('POST /api/runs valida el cuerpo y la skill', async () => {
     await request(app.getHttpServer())
       .post('/api/runs')
       .send({ skill: 'afinar-pedido', input: '  ' })
       .expect(400);
-  });
-
-  it('POST /api/runs responde 404 para una skill desconocida', async () => {
     await request(app.getHttpServer())
       .post('/api/runs')
       .send({ skill: 'no-existe', input: 'x' })
       .expect(404);
+  });
+
+  it('GET /api/audit-logs lista la bitácora de ejemplo con la fila sin evidencia', async () => {
+    const list = await request(app.getHttpServer())
+      .get('/api/audit-logs')
+      .expect(200);
+    expect(list.body).toHaveLength(1);
+    expect(list.body[0]).toMatchObject({
+      project: 'bitacoras-de-ejemplo',
+      file: 'decisions.tsv',
+      missingEvidence: 1,
+    });
+    const log = await request(app.getHttpServer())
+      .get(`/api/audit-logs/${list.body[0].id}`)
+      .expect(200);
+    expect(
+      log.body.entries.filter(
+        (e: { missingEvidence: boolean }) => e.missingEvidence,
+      ),
+    ).toHaveLength(1);
+  });
+});
+
+describe('Límites (e2e)', () => {
+  let app: INestApplication;
+  afterEach(() => app.close());
+
+  it('responde 429 cuando se lanzan demasiadas corridas por minuto', async () => {
+    app = await createTestApp({ RUNS_PER_MINUTE: '2' });
+    const send = () =>
+      request(app.getHttpServer())
+        .post('/api/runs')
+        .send({ skill: 'afinar-pedido', input: 'x' });
+    await send().expect(201);
+    await send().expect(201);
+    const third = await send().expect(429);
+    expect(third.body.message).toMatch(/demasiadas corridas/);
+  });
+
+  it('responde 429 con el tope diario alcanzado', async () => {
+    app = await createTestApp({ DAILY_TOKEN_BUDGET: '5' });
+    const first = await request(app.getHttpServer())
+      .post('/api/runs')
+      .send({ skill: 'afinar-pedido', input: 'algo que gasta tokens' })
+      .expect(201);
+    await readStream(app, first.body.id);
+    const res = await request(app.getHttpServer())
+      .post('/api/runs')
+      .send({ skill: 'afinar-pedido', input: 'x' })
+      .expect(429);
+    expect(res.body.message).toMatch(/tope diario/);
+    const usage = await request(app.getHttpServer())
+      .get('/api/usage')
+      .expect(200);
+    expect(usage.body.budgetState).toBe('over');
   });
 });

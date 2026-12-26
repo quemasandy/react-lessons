@@ -1,4 +1,12 @@
-import type { RunCreated, SkillSummary } from './types'
+import type {
+  AuditLog,
+  AuditLogSummary,
+  RunCreated,
+  RunDetail,
+  RunPage,
+  SkillSummary,
+  UsageSummary,
+} from './types'
 
 // Todas las rutas empiezan con /api. En desarrollo, Vite las reenvía al backend.
 const BASE = '/api'
@@ -15,12 +23,33 @@ async function errorMessage(response: Response): Promise<string> {
   return `El backend respondió con un error (${response.status}).`
 }
 
-// GET /api/skills: el catálogo para el selector.
-export async function fetchSkills(signal?: AbortSignal): Promise<SkillSummary[]> {
-  const response = await fetch(`${BASE}/skills`, { signal })
+// GET con JSON y un error legible si algo falla.
+async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(`${BASE}${path}`, { signal })
   if (!response.ok) throw new Error(await errorMessage(response))
-  return (await response.json()) as SkillSummary[]
+  return (await response.json()) as T
 }
+
+// GET /api/skills: el catálogo para el selector.
+export const fetchSkills = (signal?: AbortSignal) => getJson<SkillSummary[]>('/skills', signal)
+
+// GET /api/runs: una página del historial.
+export const fetchRuns = (limit: number, offset: number, signal?: AbortSignal) =>
+  getJson<RunPage>(`/runs?limit=${limit}&offset=${offset}`, signal)
+
+// GET /api/runs/:id: una corrida completa.
+export const fetchRun = (id: string, signal?: AbortSignal) =>
+  getJson<RunDetail>(`/runs/${encodeURIComponent(id)}`, signal)
+
+// GET /api/usage: tokens, costo y tope diario.
+export const fetchUsage = (signal?: AbortSignal) => getJson<UsageSummary>('/usage', signal)
+
+// GET /api/audit-logs: bitácoras de pstack encontradas.
+export const fetchAuditLogs = (signal?: AbortSignal) => getJson<AuditLogSummary[]>('/audit-logs', signal)
+
+// GET /api/audit-logs/:id: una bitácora con sus filas.
+export const fetchAuditLog = (id: string, signal?: AbortSignal) =>
+  getJson<AuditLog>(`/audit-logs/${encodeURIComponent(id)}`, signal)
 
 // POST /api/runs: lanza una skill con el encargo y devuelve el id de la corrida.
 export async function startRun(skill: string, input: string): Promise<RunCreated> {

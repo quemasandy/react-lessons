@@ -10,6 +10,8 @@ export interface ChatMessage {
 // Lo que se le pide al proveedor en una corrida.
 export interface ChatRequest {
   messages: ChatMessage[];
+  // Tope de tokens de salida. Cada proveedor lo traduce a su propio parámetro.
+  maxOutputTokens: number;
 }
 
 // Tokens usados en la corrida, si el proveedor los informa.
@@ -19,9 +21,12 @@ export interface TokenUsage {
   totalTokens: number;
 }
 
-// Un trozo de la respuesta: texto nuevo, o el uso de tokens al final.
+// Un trozo de la respuesta: texto nuevo, el uso de tokens, o por qué terminó.
 export type ChatChunk =
-  { type: 'text'; text: string } | { type: 'usage'; usage: TokenUsage };
+  | { type: 'text'; text: string }
+  | { type: 'usage'; usage: TokenUsage }
+  // "length" significa que la respuesta se cortó al llegar al tope de tokens.
+  | { type: 'finish'; reason: 'stop' | 'length' };
 
 export interface LlmProvider {
   // Nombre corto del proveedor, para mostrarlo y para la monitorización.

@@ -6,7 +6,7 @@ Plan para construir el panel web de pstack como proyecto de aprendizaje de React
 
 ## La idea en tres frases
 
-Andy eligió el orden: primero **lanzar y ver** (una skill desde el panel, con la respuesta en vivo), después **entender** (el historial de cada corrida) y al final **controlar el costo**. La primera rebanada ya está construida. Cada fase termina con algo que funciona de punta a punta y enseña una pieza nueva de React y de NestJS.
+Andy eligió el orden: primero **lanzar y ver** (una skill desde el panel, con la respuesta en vivo), después **entender** (el historial de cada corrida) y al final **controlar el costo**. Las tres fases ya están construidas; lo que sigue es lanzar pstack de verdad. Cada fase termina con algo que funciona de punta a punta y enseña una pieza nueva de React y de NestJS.
 
 ## Lo que ya está decidido por Andy
 
@@ -41,35 +41,37 @@ Cada fase lista lo que entrega, los requerimientos de la [especificación](https
 
 **Decidió:** ver los [ADR 0002 a 0008](adr/README.md).
 
-### Fase 2 · Entender: el historial de cada corrida
+### Fase 2 · Entender: el historial de cada corrida (construida)
 
-**Entrega:** cada corrida queda guardada (skill, encargo, respuesta, estado, duración, tokens) y se puede volver a abrir. Una página de lista y una de detalle. Además, el panel lee la bitácora que deja pstack (`decisions.tsv` o `.audit/<tarea>.tsv`) y la muestra como línea de tiempo, con cada aprobación sin evidencia marcada.
+**Entrega:** cada corrida queda guardada en SQLite (skill, encargo, respuesta, estado, duración, tokens y costo) y se puede volver a abrir: una página de lista paginada y una de detalle, que sigue la corrida en vivo si todavía responde y permite volver a lanzarla. Además, el panel lee la bitácora que deja pstack (`decisions.tsv` o `.audit/<tarea>.tsv`) y la muestra como línea de tiempo, con cada decisión sin evidencia marcada y un filtro para ver solo esas.
 
 **Cubre:** R12 y R13, y la base para R16.
 
 **Enseña:**
-- React: React Router (lista y detalle), TanStack Query para pedir y cachear datos, tablas, estados vacíos.
-- NestJS: base de datos local (SQLite con un ORM de Nest, por ejemplo `@nestjs/drizzle` o `@nestjs/typeorm`), migraciones, paginación, leer archivos TSV.
+- React: React Router (lista, detalle, parámetros de ruta, navegar con estado), TanStack Query (claves, caché, invalidación, `keepPreviousData`), tablas y estados vacíos.
+- NestJS: TypeORM con SQLite (entidad, repositorio, `forRootAsync`, `forFeature`), paginación con `@Query({ schema })`, ciclo de vida con `onModuleInit`, leer archivos TSV, y pruebas con la app real y SQLite en memoria.
 
-**Decide:**
-- Aquí entra la base de datos: hoy las corridas viven en memoria y se pierden al reiniciar.
-- Una interfaz `PstackSource` aísla la lectura de los archivos de pstack, porque su formato no es un contrato.
+**Decidió:** [ADR 0009](adr/0009-historial-en-sqlite-con-typeorm.md), [0011](adr/0011-bitacora-de-pstack-de-solo-lectura.md), [0012](adr/0012-react-router-y-tanstack-query.md) y [0013](adr/0013-pruebas-con-configuracion-propia.md). Se eligió TypeORM sobre Drizzle porque `@nestjs/drizzle` está en su versión 0.0.2, mientras que `@nestjs/typeorm` sigue la versión 12 de Nest y es una de las formas más usadas de trabajar con bases de datos en Nest. Todavía sin migraciones (`synchronize`).
 
-### Fase 3 · Controlar el costo
+**Queda para después:** la interfaz `PstackSource` para los transcripts de Claude Code, que llega con la fase 4.
 
-**Entrega:** el costo de cada corrida al terminar, el total por día y por skill, y un tope de tokens por corrida con aviso antes de pasarse. Un límite propio de peticiones para no agotar la cuota gratuita de NVIDIA.
+### Fase 3 · Controlar el costo (construida)
+
+**Entrega:** los tokens y el costo estimado de cada corrida al terminar; una página de costo con lo de hoy frente al tope, los últimos 14 días en barras y el gasto por skill; un tope de tokens por corrida que corta la respuesta y lo dice; un tope diario que avisa desde el 80 % y bloquea al llegar; y un límite propio de corridas por minuto.
 
 **Cubre:** R17 y R19.
 
-**Enseña:** agregaciones en SQL, gráficos en React, `@nestjs/throttler`, cortar un stream cuando se pasa un tope.
+**Enseña:** `@nestjs/throttler`, respuestas 429 con mensajes propios, sumas por día y por grupo, barras y barra de progreso accesibles con CSS en React, sin librería de gráficos.
 
-**Decide:** se muestran tokens; pasar a dólares necesita una tabla de precios por modelo configurable (pregunta técnica abierta).
+**Decidió:** [ADR 0010](adr/0010-control-de-costo.md). Los precios por millón de tokens son configurables y están en 0 porque NVIDIA gratis no cobra; si el proveedor no informa los tokens, se estiman y se marcan como estimados.
 
 ### Fase 4 · Lanzar pstack de verdad
 
 **Entrega:** un modo de corrida que ejecuta Claude Code sin interacción (`claude -p`) en un worktree nuevo, con todo pstack, después de una confirmación explícita. El panel sigue la corrida en vivo leyendo su transcript: playbook, pasos y subagentes. Su costo en tokens de Claude entra en la vista de la fase 3. NIM sugiere la skill a partir del encargo.
 
 **Cubre:** R1 completo, R2, R6 a R8 y R10 para corridas reales, R17 para corridas de Claude.
+
+**Decide además:** la interfaz `PstackSource` que aísla la lectura de los transcripts, y el costo de Claude con su propia tabla de precios.
 
 **Enseña:** procesos hijos en Node, vigilar archivos que crecen, `git worktree` desde el backend, árboles de datos en React.
 
@@ -92,7 +94,7 @@ Primero los «Debería»: plantillas (R4), galería de evidencia (R14), tendenci
 | 1 | ¿Local o en la nube? | Fases 2 y 4 | **Local.** El backend corre en la máquina del dev porque ahí están los transcripts y la bitácora. La nube solo tiene sentido con la vista de equipo (R22). |
 | 2 | ¿Para quién es la primera versión? | Fase 2 | **Solo Andy**, un usuario, sin inicio de sesión. Las rutas a `~/.claude` van en configuración para que otro dev pueda usarlo sin tocar código. |
 | 3 | ¿Cursor, Claude Code o ambos? | Fases 2 y 4 | **Claude Code primero.** Tiene CLI sin interacción para lanzar y la guía documenta dónde guarda los transcripts. Cursor entra después como otra implementación de `PstackSource`. Falta saber cuál usas tú hoy. |
-| 4 | ¿Las metas de éxito son correctas? | Ninguna | Usar las de la especificación y revisarlas al cerrar la fase 3. |
+| 4 | ¿Las metas de éxito son correctas? | Ninguna | Usar las de la especificación y revisarlas antes de empezar la fase 4. |
 | 5 | ¿Qué entra en la primera versión? | Alcance de las fases 1 a 5 | Todos los "Debe", entregados en las fases 1 a 5 en el orden que eligió Andy. |
 | 6 | ¿Gratis o de pago? | Publicar para otros | Gratis y de código abierto mientras sea de aprendizaje. Si se vuelve producto, cada usuario pone su propia clave del proveedor (ver riesgos). |
 | 7 | ¿Cómo se llama? | Ninguna | "Panel de pstack" como nombre de trabajo. |
@@ -104,6 +106,8 @@ Primero los «Debería»: plantillas (R4), galería de evidencia (R14), tendenci
 - **Privacidad del código.** Los transcripts contienen código y decisiones. Mandarlos a NIM es sacar información de la máquina. Propuesta: las funciones que envían transcripts a NIM van apagadas por defecto y se encienden por proyecto. Con código de cliente, como el del trabajo, quedan apagadas.
 - **El costo de aprender.** Las mediciones públicas dan entre +48% y +138% de costo con pstack. Las fases 4 y 5 gastan tokens de Claude en cada prueba. Propuesta: presupuesto `small` o `medium` en la regla de modelos y un repo de juguete para las corridas de prueba.
 - **Alcance grande para un proyecto de aprendizaje.** Por eso cada fase se puede usar sola, y lanzar pstack de verdad, que es lo más difícil, llega después del historial y el costo.
+- **`synchronize` de TypeORM.** Renombrar una columna puede borrar sus datos. Antes de que el historial importe, se pasa a migraciones.
+- **El historial guarda lo que escribes.** Encargos y respuestas quedan en `backend/data/panel.sqlite`. Con código de cliente, conviene no lanzarlo o borrar ese archivo.
 - **Las skills que necesitan el repositorio responden mal en NIM.** La pantalla avisa que la rebanada 1 no ejecuta herramientas. Se resuelve en la fase 4.
 - **Disco.** Cada corrida de pstack de la fase 4 crea un worktree. Borrarlos siempre pide confirmación.
 

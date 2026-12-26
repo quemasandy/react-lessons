@@ -1,0 +1,5 @@
+ts	phase	decision	why	evidence	result
+2026-12-20T09:02:00Z	frame	contó los componentes antes de empezar, unos 40	saber el tamaño antes de una corrida larga	commit 3a9f1c2	encontró 3 cosas que resolver antes
+2026-12-20T09:40:00Z	harness	tomó capturas de la versión vieja antes de cambiar nada	para comparar lo viejo con lo nuevo	scripts/snapshot.sh	40 capturas de referencia
+2026-12-20T11:15:00Z	checkout	movió los estilos del checkout sin cambiar cómo se ve	cambio chico y resultado idéntico		tests green
+2026-12-20T12:30:00Z	checkout	descartó el trabajo de un ayudante porque sus capturas salían en blanco	revisó los archivos reales en lugar de confiar en su resumen	worktree reset	reverted

@@ -23,4 +23,4 @@ La primera entrega hace esto de punta a punta:
 
 - Andy ve el ciclo completo (React, NestJS, NVIDIA, SSE) en la primera entrega.
 - Lanzar pstack «de verdad», con Claude Code sin interacción, queda para una fase posterior del [plan](../plan.md).
-- Las corridas viven en memoria y se pierden al reiniciar el backend. El historial llega en la siguiente fase.
+- Las corridas vivían en memoria y se perdían al reiniciar el backend. El historial llegó en la fase siguiente ([ADR 0009](0009-historial-en-sqlite-con-typeorm.md)).

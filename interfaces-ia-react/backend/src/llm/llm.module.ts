@@ -1,6 +1,6 @@
 import { Logger, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { Env } from '../config/env.js';
+import { type Env, readEnv } from '../config/env.js';
 import { FakeProvider } from './fake.provider.js';
 import { LLM_PROVIDER, type LlmProvider } from './llm-provider.js';
 import { NvidiaNimProvider } from './nvidia-nim.provider.js';
@@ -22,7 +22,6 @@ export function createLlmProvider(env: Env): LlmProvider {
       apiKey: env.NVIDIA_API_KEY,
       baseUrl: env.NVIDIA_BASE_URL,
       model: env.NVIDIA_MODEL,
-      maxTokens: env.NVIDIA_MAX_TOKENS,
     });
   }
 
@@ -36,16 +35,7 @@ export function createLlmProvider(env: Env): LlmProvider {
       provide: LLM_PROVIDER,
       // useFactory recibe lo que pide inject, ya construido por Nest.
       useFactory: (config: ConfigService<Env, true>) =>
-        createLlmProvider({
-          PORT: config.get('PORT', { infer: true }),
-          LLM_PROVIDER: config.get('LLM_PROVIDER', { infer: true }),
-          NVIDIA_API_KEY: config.get('NVIDIA_API_KEY', { infer: true }),
-          NVIDIA_BASE_URL: config.get('NVIDIA_BASE_URL', { infer: true }),
-          NVIDIA_MODEL: config.get('NVIDIA_MODEL', { infer: true }),
-          NVIDIA_MAX_TOKENS: config.get('NVIDIA_MAX_TOKENS', { infer: true }),
-          PSTACK_SKILLS_DIR: config.get('PSTACK_SKILLS_DIR', { infer: true }),
-          FAKE_DELAY_MS: config.get('FAKE_DELAY_MS', { infer: true }),
-        }),
+        createLlmProvider(readEnv(config)),
       inject: [ConfigService],
     },
   ],

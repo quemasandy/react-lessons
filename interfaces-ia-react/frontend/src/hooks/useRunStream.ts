@@ -3,7 +3,8 @@ import { runStreamUrl } from '../api/client'
 import type { RunEventData, TokenUsage } from '../api/types'
 
 // En qué punto está la corrida que se muestra en pantalla.
-export type RunStatus = 'idle' | 'connecting' | 'streaming' | 'completed' | 'cancelled' | 'failed'
+// "limit" significa que la respuesta se cortó al llegar al tope de tokens.
+export type RunStatus = 'idle' | 'connecting' | 'streaming' | 'completed' | 'cancelled' | 'limit' | 'failed'
 
 export interface RunState {
   status: RunStatus
@@ -14,6 +15,9 @@ export interface RunState {
   model: string | null
   durationMs: number | null
   usage: TokenUsage | null
+  // true si los tokens se estimaron porque el proveedor no los informó.
+  usageEstimated: boolean
+  estimatedCostUsd: number | null
   error: string | null
 }
 
@@ -24,6 +28,8 @@ export const initialRunState: RunState = {
   model: null,
   durationMs: null,
   usage: null,
+  usageEstimated: false,
+  estimatedCostUsd: null,
   error: null,
 }
 
@@ -49,6 +55,8 @@ export function runReducer(state: RunState, action: Action): RunState {
         status: action.data.reason,
         durationMs: action.data.durationMs,
         usage: action.data.usage,
+        usageEstimated: action.data.usageEstimated,
+        estimatedCostUsd: action.data.estimatedCostUsd,
       }
     case 'fail':
       return { ...state, status: 'failed', error: action.message }

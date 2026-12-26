@@ -14,4 +14,4 @@
 ## Consecuencias
 
 - Para usar NVIDIA basta con editar un archivo local; no hay que pegar la clave en ningún chat ni en el código.
-- Falta un límite propio de peticiones (por ejemplo con `@nestjs/throttler`) para no agotar la cuota de NVIDIA. Queda en el plan.
+- El límite propio de corridas por minuto llegó con el control de costo ([ADR 0010](0010-control-de-costo.md)).
