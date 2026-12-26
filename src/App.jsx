@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import PropertyCard from './components/PropertyCard';
+import SearchBar from './components/SearchBar';
+import PropertyList from './components/PropertyList';
 import { properties } from './data/properties';
 
 function App() {
-  const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [search, setSearch] = useState("");
+  const [onlyAvailable, setOnlyAvailable] = useState(false);
 
   const filteredProperties = properties.filter(property => {
     const matchesAvailability =
@@ -21,31 +22,18 @@ function App() {
     <main>
       <h1>Platzi Host</h1>
 
-      <input
-        type="text"
-        placeholder="Buscar por ciudad..."
-        aria-label="Buscar por ciudad"
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
+      <SearchBar
+        search={search}
+        onSearch={setSearch}
       />
 
-      <button
-        onClick={() => setOnlyAvailable(!onlyAvailable)}
-      >
+      <button onClick={() => setOnlyAvailable(!onlyAvailable)}>
         {onlyAvailable
           ? "Mostrar todos"
           : "Mostrar disponibles"}
       </button>
 
-      {filteredProperties.map(property => (
-        <PropertyCard
-          key={property.id}
-          title={property.title}
-          city={property.city}
-          price={property.price}
-          available={property.available}
-        />
-      ))}
+      <PropertyList properties={filteredProperties} />
     </main>
   );
 }
