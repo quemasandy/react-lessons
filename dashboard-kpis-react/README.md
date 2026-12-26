@@ -42,7 +42,7 @@ npm test
 npm run build
 ```
 
-GitHub Actions ejecuta las cuatro en cada push que toque esta carpeta (`.github/workflows/dashboard-kpis.yml`).
+Se ejecutan en tu equipo: el proyecto no tiene integración continua ni despliegue configurados.
 
 ## Qué hay en la pantalla
 
