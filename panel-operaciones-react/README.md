@@ -69,4 +69,4 @@ npm run start:dev
 - Para ver el estado de error, detén la API y pulsa «Reintentar».
 - La API simula pedidos en vivo: cada 5 segundos entra uno nuevo o avanza uno abierto, y la tabla se actualiza sola. Cambia el ritmo con `SIMULATION_INTERVAL_MS=2000 npm run start:dev` o apágalo con `SIMULATION_INTERVAL_MS=0`.
 - `SIMULATED_LATENCY_MS` (300 por defecto) retrasa cada respuesta para que veas los estados de carga.
-- Comprobaciones en cada carpeta: `npm run lint`, `npm run typecheck`, `npm test` y `npm run build`. En `api`, además, `npm run test:e2e`; con `TEST_DATABASE_URL` apuntando a un PostgreSQL de pruebas, también corre la prueba del repositorio con base de datos. GitHub Actions las ejecuta en cada push que toque esta carpeta.
+- Comprobaciones en cada carpeta: `npm run lint`, `npm run typecheck`, `npm test` y `npm run build`. En `api`, además, `npm run test:e2e`; con `TEST_DATABASE_URL` apuntando a un PostgreSQL de pruebas, también corre la prueba del repositorio con base de datos.
