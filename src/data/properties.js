@@ -11,7 +11,7 @@ export const properties = [
     title: "Casa de campo",
     city: "Cuenca",
     price: 120,
-    available: false
+    available: true
   },
   {
     id: 3,
