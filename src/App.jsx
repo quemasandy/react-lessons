@@ -12,7 +12,7 @@ function App() {
     console.log("Ejecutando useEffect");
 
     document.title = `Platzi Host | ${favorites.length} favoritos`;
-  }, [favorites]);
+  }, [favorites.length]);
 
   const filteredProperties = properties.filter(property => {
     const matchesAvailability =
