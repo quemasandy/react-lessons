@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import SearchBar from './components/SearchBar';
 import PropertyList from './components/PropertyList';
 import { properties } from './data/properties';
@@ -7,6 +7,12 @@ function App() {
   const [search, setSearch] = useState("");
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [favorites, setFavorites] = useState([]);
+
+  useEffect(() => {
+    console.log("Ejecutando useEffect");
+
+    document.title = `Platzi Host | ${favorites.length} favoritos`;
+  }, [favorites]);
 
   const filteredProperties = properties.filter(property => {
     const matchesAvailability =
@@ -18,7 +24,7 @@ function App() {
 
     return matchesAvailability && matchesSearch;
   });
-  
+
   function toggleFavorite(id) {
     setFavorites(previous => {
       if (previous.includes(id)) {
