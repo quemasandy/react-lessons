@@ -6,6 +6,7 @@ import { properties } from './data/properties';
 function App() {
   const [search, setSearch] = useState("");
   const [onlyAvailable, setOnlyAvailable] = useState(false);
+  const [favorites, setFavorites] = useState([]);
 
   const filteredProperties = properties.filter(property => {
     const matchesAvailability =
@@ -17,6 +18,16 @@ function App() {
 
     return matchesAvailability && matchesSearch;
   });
+  
+  function toggleFavorite(id) {
+    setFavorites(previous => {
+      if (previous.includes(id)) {
+        return previous.filter(item => item !== id);
+      }
+
+      return [...previous, id];
+    });
+  }  
 
   return (
     <main>
@@ -33,7 +44,13 @@ function App() {
           : "Mostrar disponibles"}
       </button>
 
-      <PropertyList properties={filteredProperties} />
+      <p>Favoritos: {favorites.length}</p>
+
+      <PropertyList
+        properties={filteredProperties}
+        favorites={favorites}
+        onToggleFavorite={toggleFavorite}
+      />
     </main>
   );
 }

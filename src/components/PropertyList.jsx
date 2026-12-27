@@ -1,6 +1,10 @@
 import PropertyCard from './PropertyCard';
 
-function PropertyList({ properties }) {
+function PropertyList({
+  properties,
+  favorites,
+  onToggleFavorite
+}) {
   return (
     <section>
       {properties.map(property => (
@@ -10,6 +14,8 @@ function PropertyList({ properties }) {
           city={property.city}
           price={property.price}
           available={property.available}
+          isFavorite={favorites.includes(property.id)}
+          onToggleFavorite={() => onToggleFavorite(property.id)}
         />
       ))}
     </section>
