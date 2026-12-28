@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import SearchBar from './components/SearchBar';
-import PropertyList from './components/PropertyList';
+import PropertyList from './properties/PropertyList';
+import {filterProperties} from './properties/filterProperties'
 
 function App() {
   const [search, setSearch] = useState("");
@@ -58,17 +59,8 @@ function App() {
       controller.abort();
     };
   }, []);
-
-  const filteredProperties = properties.filter(property => {
-    const matchesAvailability =
-      !onlyAvailable || property.available;
-
-    const matchesSearch = property.city
-      .toLowerCase()
-      .includes(search.toLowerCase());
-
-    return matchesAvailability && matchesSearch;
-  });
+  
+  const filteredProperties = filterProperties(properties, search, onlyAvailable);
 
   function toggleFavorite(id) {
     setFavorites(previous => {
