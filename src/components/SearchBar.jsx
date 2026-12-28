@@ -1,8 +1,8 @@
-function SearchBar({ search, onSearch }) {
+function SearchBar({ search, onSearch, placeholder }) {
   return (
     <input
       type="text"
-      placeholder="Buscar por ciudad..."
+      placeholder={placeholder}
       value={search}
       onChange={event => onSearch(event.target.value)}
     />

@@ -87,6 +87,7 @@ function App() {
       <SearchBar
         search={search}
         onSearch={setSearch}
+        placeholder="Buscar por ciudad..."
       />
 
       <button onClick={() => setOnlyAvailable(!onlyAvailable)}>
