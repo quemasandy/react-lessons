@@ -6,13 +6,25 @@ import { properties } from './data/properties';
 function App() {
   const [search, setSearch] = useState("");
   const [onlyAvailable, setOnlyAvailable] = useState(false);
-  const [favorites, setFavorites] = useState([]);
+  const [favorites, setFavorites] = useState((foo) => {
+    const storedFavorites = localStorage.getItem("favorites");
+    return storedFavorites ? JSON.parse(storedFavorites): [];
+  });
 
   useEffect(() => {
-    console.log("Ejecutando useEffect");
-
     document.title = `Platzi Host | ${favorites.length} favoritos`;
   }, [favorites.length]);
+
+  useEffect(() => {
+    setFavorites((prev) => {
+      localStorage.setItem(
+        "favorites",
+        JSON.stringify(prev)
+      );
+
+      return prev
+    })
+  }, [favorites]);
 
   const filteredProperties = properties.filter(property => {
     const matchesAvailability =
