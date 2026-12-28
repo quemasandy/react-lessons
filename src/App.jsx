@@ -6,8 +6,9 @@ import { properties } from './data/properties';
 function App() {
   const [search, setSearch] = useState("");
   const [onlyAvailable, setOnlyAvailable] = useState(false);
-  const [favorites, setFavorites] = useState((foo) => {
+  const [favorites, setFavorites] = useState(() => {
     const storedFavorites = localStorage.getItem("favorites");
+    console.log('storedFavorites:', storedFavorites)
     return storedFavorites ? JSON.parse(storedFavorites): [];
   });
 
@@ -16,14 +17,11 @@ function App() {
   }, [favorites.length]);
 
   useEffect(() => {
-    setFavorites((prev) => {
-      localStorage.setItem(
-        "favorites",
-        JSON.stringify(prev)
-      );
-
-      return prev
-    })
+    console.log('favorites:', favorites)
+    localStorage.setItem(
+      "favorites",
+      JSON.stringify(favorites)
+    );
   }, [favorites]);
 
   const filteredProperties = properties.filter(property => {
