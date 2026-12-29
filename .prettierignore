@@ -1,0 +1,3 @@
+# Prettier ya ignora lo que está en .gitignore y node_modules
+package-lock.json
+.claude

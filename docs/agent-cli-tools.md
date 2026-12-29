@@ -6,14 +6,14 @@ Los ejemplos usan `pay`, un CLI de pagos imaginario.
 
 ## Resumen
 
-| Principio | Regla |
-|---|---|
-| [Módulos profundos](#1-módulos-profundos) | Pocos comandos, fáciles de combinar, que resuelven mucho por dentro |
-| [Simulación](#2-simulación-antes-de-ejecutar) | Todo comando que pueda destruir algo ofrece `--dry-run` |
-| [Subcomandos](#3-subcomandos) | La funcionalidad se descubre de forma gradual |
-| [Errores que guían](#4-errores-que-guían) | Cada error dice qué hacer a continuación |
-| [Ayuda detallada](#5-ayuda-detallada) | `--help` es completo e incluye ejemplos reales |
-| [Salida en JSON](#6-salida-en-json) | Legible por máquinas y breve por defecto |
+| Principio                                       | Regla                                                                  |
+| ----------------------------------------------- | ---------------------------------------------------------------------- |
+| [Módulos profundos](#1-módulos-profundos)       | Pocos comandos, fáciles de combinar, que resuelven mucho por dentro    |
+| [Simulación](#2-simulación-antes-de-ejecutar)   | Todo comando que pueda destruir algo ofrece `--dry-run`                |
+| [Subcomandos](#3-subcomandos)                   | La funcionalidad se descubre de forma gradual                          |
+| [Errores que guían](#4-errores-que-guían)       | Cada error dice qué hacer a continuación                               |
+| [Ayuda detallada](#5-ayuda-detallada)           | `--help` es completo e incluye ejemplos reales                         |
+| [Salida en JSON](#6-salida-en-json)             | Legible por máquinas y breve por defecto                               |
 | [Ejecución predecible](#7-ejecución-predecible) | Códigos de salida correctos, sin preguntas interactivas y con timeouts |
 
 ## Principios

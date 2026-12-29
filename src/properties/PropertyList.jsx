@@ -1,13 +1,9 @@
-import PropertyCard from './PropertyCard';
+import PropertyCard from "./PropertyCard";
 
-function PropertyList({
-  properties,
-  favorites,
-  onToggleFavorite
-}) {
+function PropertyList({ properties, favorites, onToggleFavorite }) {
   return (
     <section>
-      {properties.map(property => (
+      {properties.map((property) => (
         <PropertyCard
           key={property.id}
           title={property.title}

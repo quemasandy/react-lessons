@@ -6,22 +6,22 @@ Los ejemplos usan un sistema de pagos imaginario y suponen que la rama principal
 
 ## Resumen
 
-| Práctica | Regla |
-|---|---|
-| [Repartir el trabajo](#1-repartir-el-trabajo) | Cada agente toca archivos o módulos distintos |
-| [Ramas cortas](#2-ramas-cortas) | Cada rama parte del `main` más reciente y se integra pronto |
-| [Integrar de a una](#3-integrar-de-a-una) | La siguiente rama se actualiza sobre el nuevo `main` antes de integrarse |
-| [Pruebas como filtro](#4-pruebas-como-filtro) | Nada se integra sin pasar todas las pruebas sobre el `main` actualizado |
+| Práctica                                      | Regla                                                                    |
+| --------------------------------------------- | ------------------------------------------------------------------------ |
+| [Repartir el trabajo](#1-repartir-el-trabajo) | Cada agente toca archivos o módulos distintos                            |
+| [Ramas cortas](#2-ramas-cortas)               | Cada rama parte del `main` más reciente y se integra pronto              |
+| [Integrar de a una](#3-integrar-de-a-una)     | La siguiente rama se actualiza sobre el nuevo `main` antes de integrarse |
+| [Pruebas como filtro](#4-pruebas-como-filtro) | Nada se integra sin pasar todas las pruebas sobre el `main` actualizado  |
 
 ## El problema
 
 Cuando dos agentes trabajan a la vez, pueden chocar de tres formas:
 
-| Choque | Qué ocurre | Cómo se evita |
-|---|---|---|
-| **En los archivos** | Comparten carpeta y uno sobrescribe lo que el otro está editando | Aislamiento |
-| **En Git** | Sus ramas cambian las mismas líneas y Git no puede combinarlas solo | Reparto del trabajo y ramas cortas |
-| **En el comportamiento** | Git combina las ramas sin avisar, pero el resultado falla | Pruebas sobre el `main` actualizado |
+| Choque                   | Qué ocurre                                                          | Cómo se evita                       |
+| ------------------------ | ------------------------------------------------------------------- | ----------------------------------- |
+| **En los archivos**      | Comparten carpeta y uno sobrescribe lo que el otro está editando    | Aislamiento                         |
+| **En Git**               | Sus ramas cambian las mismas líneas y Git no puede combinarlas solo | Reparto del trabajo y ramas cortas  |
+| **En el comportamiento** | Git combina las ramas sin avisar, pero el resultado falla           | Pruebas sobre el `main` actualizado |
 
 El tercero es el más peligroso, porque nada lo señala. Por ejemplo, un agente cambia `calculateFee()` para que devuelva centavos en lugar de dólares, y otro añade en un archivo distinto una llamada que espera dólares. Git no marca ningún conflicto, pero el cobro es incorrecto.
 

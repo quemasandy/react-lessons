@@ -1,10 +1,10 @@
 # Skills de verificación de pstack
 
-| Skill | Para qué sirve | Cuándo usarla |
-| --- | --- | --- |
-| `/pstack:create-verification-skill` | Crear una skill que prueba la app como un usuario | Una vez por proyecto (aquí ya está hecho) |
-| `/pstack:maintain-verification-skill` | Poner al día esa skill | Cuando la interfaz haya cambiado |
-| `/pstack:create-formal-verification-skill` | Crear una skill que demuestra una propiedad del código | Solo si hay lógica delicada |
+| Skill                                      | Para qué sirve                                         | Cuándo usarla                             |
+| ------------------------------------------ | ------------------------------------------------------ | ----------------------------------------- |
+| `/pstack:create-verification-skill`        | Crear una skill que prueba la app como un usuario      | Una vez por proyecto (aquí ya está hecho) |
+| `/pstack:maintain-verification-skill`      | Poner al día esa skill                                 | Cuando la interfaz haya cambiado          |
+| `/pstack:create-formal-verification-skill` | Crear una skill que demuestra una propiedad del código | Solo si hay lógica delicada               |
 
 ## Verificación en la app
 

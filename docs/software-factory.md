@@ -7,12 +7,12 @@ Cómo se trabaja en este proyecto para que cada cambio llegue probado. Por ahora
 
 Las piezas que intervienen:
 
-| Pieza | Qué contiene |
-| --- | --- |
-| [`src/`](../src/) | La app |
+| Pieza                                                                        | Qué contiene                                                      |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| [`src/`](../src/)                                                            | La app                                                            |
 | [Mapa de funciones](../.claude/skills/verify-platzi-host/features/README.md) | Qué debe hacer la app y cómo probarlo, con un archivo por función |
-| [Skill `/verify-platzi-host`](../.claude/skills/verify-platzi-host/SKILL.md) | Cómo abrir y manejar la app; lista completa de comandos |
-| [`verify.mjs`](../.claude/skills/verify-platzi-host/scripts/verify.mjs) | El programa que controla Chrome |
+| [Skill `/verify-platzi-host`](../.claude/skills/verify-platzi-host/SKILL.md) | Cómo abrir y manejar la app; lista completa de comandos           |
+| [`verify.mjs`](../.claude/skills/verify-platzi-host/scripts/verify.mjs)      | El programa que controla Chrome                                   |
 
 Las recetas y los valores esperados están solo en el mapa. Este documento explica el proceso y no los repite.
 
@@ -63,16 +63,16 @@ Ejemplo: el mapa dice que el contador suma 1 y, tras un cambio, suma 2. La verif
 
 ### Qué actualizar
 
-| Qué cambió en la app | Qué se actualiza |
-| --- | --- |
-| Código interno, sin cambios para el usuario | Nada; solo se verifica |
-| Comportamiento del contador | [`counter.md`](../.claude/skills/verify-platzi-host/features/counter.md) |
-| El texto `Count is <n>` del botón | `counter.md` y el patrón de `verify.mjs`, que aparece en `ready` y en `doctor`. El programa lo usa para saber que la app ha cargado |
-| Texto o URL de un enlace, o enlaces nuevos | [`external-links.md`](../.claude/skills/verify-platzi-host/features/external-links.md) |
-| Colores, tamaños o diseño adaptable | [`theme-and-layout.md`](../.claude/skills/verify-platzi-host/features/theme-and-layout.md). Si cambia el ancho de corte, se prueba justo a cada lado |
-| Función nueva | Un archivo nuevo en `features/` y su línea en el [índice](../.claude/skills/verify-platzi-host/features/README.md), que explica el formato |
-| Función eliminada | Se borran su archivo y su línea del índice |
-| Una interacción que el programa no sabe hacer | Un comando nuevo en `verify.mjs` y su fila en `SKILL.md`. Por ejemplo, hoy no puede escribir en un formulario |
+| Qué cambió en la app                          | Qué se actualiza                                                                                                                                     |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Código interno, sin cambios para el usuario   | Nada; solo se verifica                                                                                                                               |
+| Comportamiento del contador                   | [`counter.md`](../.claude/skills/verify-platzi-host/features/counter.md)                                                                             |
+| El texto `Count is <n>` del botón             | `counter.md` y el patrón de `verify.mjs`, que aparece en `ready` y en `doctor`. El programa lo usa para saber que la app ha cargado                  |
+| Texto o URL de un enlace, o enlaces nuevos    | [`external-links.md`](../.claude/skills/verify-platzi-host/features/external-links.md)                                                               |
+| Colores, tamaños o diseño adaptable           | [`theme-and-layout.md`](../.claude/skills/verify-platzi-host/features/theme-and-layout.md). Si cambia el ancho de corte, se prueba justo a cada lado |
+| Función nueva                                 | Un archivo nuevo en `features/` y su línea en el [índice](../.claude/skills/verify-platzi-host/features/README.md), que explica el formato           |
+| Función eliminada                             | Se borran su archivo y su línea del índice                                                                                                           |
+| Una interacción que el programa no sabe hacer | Un comando nuevo en `verify.mjs` y su fila en `SKILL.md`. Por ejemplo, hoy no puede escribir en un formulario                                        |
 
 ### Cómo hacerlo
 

@@ -4,21 +4,17 @@ function PropertyCard({
   price,
   available,
   isFavorite,
-  onToggleFavorite
+  onToggleFavorite,
 }) {
   return (
     <article>
       <h2>{title}</h2>
       <p>{city}</p>
       <p>${price} por noche</p>
-      
-      <p>
-        {available ? "Disponible" : "Reservado"}
-      </p>
 
-      <button onClick={onToggleFavorite}>
-        {isFavorite ? "❤️" : "🤍"}
-      </button>
+      <p>{available ? "Disponible" : "Reservado"}</p>
+
+      <button onClick={onToggleFavorite}>{isFavorite ? "❤️" : "🤍"}</button>
     </article>
   );
 }

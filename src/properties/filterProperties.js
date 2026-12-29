@@ -1,13 +1,8 @@
-export function filterProperties(
-  properties,
-  search,
-  onlyAvailable
-) {
+export function filterProperties(properties, search, onlyAvailable) {
   const normalizedSearch = search.trim().toLowerCase();
 
-  return properties.filter(property => {
-    const matchesAvailability =
-      !onlyAvailable || property.available;
+  return properties.filter((property) => {
+    const matchesAvailability = !onlyAvailable || property.available;
 
     const matchesSearch = property.city
       .toLowerCase()

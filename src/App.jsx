@@ -1,14 +1,15 @@
-import { useState, useEffect } from 'react';
-import SearchBar from './components/SearchBar';
-import PropertyList from './properties/PropertyList';
-import {filterProperties} from './properties/filterProperties'
+import { useState, useEffect } from "react";
+import SearchBar from "./components/SearchBar";
+import PropertyList from "./properties/PropertyList";
+import { filterProperties } from "./properties/filterProperties";
+import { toggleFavorite as _toggleFavorite } from "./properties/toggleFavorite";
 
 function App() {
   const [search, setSearch] = useState("");
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [favorites, setFavorites] = useState(() => {
     const storedFavorites = localStorage.getItem("favorites");
-    return storedFavorites ? JSON.parse(storedFavorites): [];
+    return storedFavorites ? JSON.parse(storedFavorites) : [];
   });
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -19,10 +20,7 @@ function App() {
   }, [favorites.length]);
 
   useEffect(() => {
-    localStorage.setItem(
-      "favorites",
-      JSON.stringify(favorites)
-    );
+    localStorage.setItem("favorites", JSON.stringify(favorites));
   }, [favorites]);
 
   useEffect(() => {
@@ -30,19 +28,19 @@ function App() {
 
     async function fetchProperties() {
       try {
-        const response = await fetch('/properties.json', {
-          signal: controller.signal
+        const response = await fetch("/properties.json", {
+          signal: controller.signal,
         });
 
         if (!response.ok) {
-          throw new Error('Error al cargar alojamientos');
+          throw new Error("Error al cargar alojamientos");
         }
 
         const data = await response.json();
 
         setProperties(data);
       } catch (error) {
-        if (error.name !== 'AbortError') {
+        if (error.name !== "AbortError") {
           setError(error.message);
         }
       } finally {
@@ -55,22 +53,20 @@ function App() {
     fetchProperties();
 
     return () => {
-      console.log('controller abort')
+      console.log("controller abort");
       controller.abort();
     };
   }, []);
-  
-  const filteredProperties = filterProperties(properties, search, onlyAvailable);
+
+  const filteredProperties = filterProperties(
+    properties,
+    search,
+    onlyAvailable,
+  );
 
   function toggleFavorite(id) {
-    setFavorites(previous => {
-      if (previous.includes(id)) {
-        return previous.filter(item => item !== id);
-      }
-
-      return [...previous, id];
-    });
-  }  
+    setFavorites((previous) => _toggleFavorite(previous, id));
+  }
 
   return (
     <main>
@@ -83,9 +79,7 @@ function App() {
       />
 
       <button onClick={() => setOnlyAvailable(!onlyAvailable)}>
-        {onlyAvailable
-          ? "Mostrar todos"
-          : "Mostrar disponibles"}
+        {onlyAvailable ? "Mostrar todos" : "Mostrar disponibles"}
       </button>
 
       <p>Favoritos: {favorites.length}</p>

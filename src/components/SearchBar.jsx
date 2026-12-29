@@ -4,7 +4,7 @@ function SearchBar({ search, onSearch, placeholder }) {
       type="text"
       placeholder={placeholder}
       value={search}
-      onChange={event => onSearch(event.target.value)}
+      onChange={(event) => onSearch(event.target.value)}
     />
   );
 }
