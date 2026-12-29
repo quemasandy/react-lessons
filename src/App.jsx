@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import SearchBar from "./components/SearchBar";
 import PropertyList from "./properties/PropertyList";
 import { filterProperties } from "./properties/filterProperties";
-import { toggleFavorite as _toggleFavorite } from "./properties/toggleFavorite";
+import { toggleFavorite } from "./properties/toggleFavorite";
 
 function App() {
   const [search, setSearch] = useState("");
@@ -64,8 +64,8 @@ function App() {
     onlyAvailable,
   );
 
-  function toggleFavorite(id) {
-    setFavorites((previous) => _toggleFavorite(previous, id));
+  function handleToggleFavorite(id) {
+    setFavorites((previous) => toggleFavorite(previous, id));
   }
 
   return (
@@ -91,7 +91,7 @@ function App() {
       <PropertyList
         properties={filteredProperties}
         favorites={favorites}
-        onToggleFavorite={toggleFavorite}
+        onToggleFavorite={handleToggleFavorite}
       />
     </main>
   );
