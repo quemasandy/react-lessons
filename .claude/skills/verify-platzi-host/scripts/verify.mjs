@@ -128,10 +128,11 @@ async function launch() {
       }
     }
     await vite?.close()
-    control?.close()
-    fs.rmSync(SOCK, { force: true })
     fs.rmSync(scratch, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
     fs.rmSync(cacheDir, { recursive: true, force: true })
+    // El socket, al final: `stop` da el cierre por terminado cuando desaparece.
+    control?.close()
+    fs.rmSync(SOCK, { force: true })
     console.log(`STOPPED evidencia=${evidence}`)
     process.exit(code)
   }
@@ -189,8 +190,13 @@ async function launch() {
     const page = (method, params) => cdp.send(method, params, sessionId)
     const problems = []
     const opened = [] // URL pedida por cada clic, antes de cualquier redirección
+    let dataMode = 'ok' // respuesta de /properties.json en la carga actual: ok, error o pending
     cdp.on((m) => {
       if (m.sessionId !== sessionId) return
+      if (m.method === 'Fetch.requestPaused' && dataMode === 'error') {
+        // StrictMode aborta la primera petición: responderla puede fallar y no importa.
+        page('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 500 }).catch(() => {})
+      }
       if (m.method === 'Page.windowOpen') opened.push(m.params.url)
       let text
       if (m.method === 'Runtime.exceptionThrown') {
@@ -219,22 +225,55 @@ async function launch() {
     }
     const tree = async () => {
       const { nodes } = await page('Accessibility.getFullAXTree')
+      const byId = new Map(nodes.map((n) => [n.nodeId, n]))
+      // Título de la tarjeta (article) que contiene el nodo; los corazones se llaman todos igual.
+      const articleOf = (n) => {
+        for (let p = n; p; p = byId.get(p.parentId)) if (p.role?.value === 'article') return p.nodeId
+      }
+      const titles = new Map()
+      for (const n of nodes) if (!n.ignored && n.role?.value === 'heading') titles.set(articleOf(n), n.name?.value)
       return nodes
         .filter((n) => !n.ignored)
-        .map((n) => ({ role: n.role?.value, name: n.name?.value ?? '', backendId: n.backendDOMNodeId }))
+        .map((n) => {
+          const article = articleOf(n)
+          return {
+            role: n.role?.value,
+            name: n.name?.value ?? '',
+            value: n.value?.value,
+            card: article && titles.get(article),
+            backendId: n.backendDOMNodeId,
+          }
+        })
     }
     const lines = async () =>
       (await tree())
         .filter((n) => n.name && !['InlineTextBox', 'StaticText'].includes(n.role))
-        .map((n) => `${n.role} "${n.name}"`)
+        .map((n) => `${n.role} "${n.name}"${n.value === undefined ? '' : ` value="${n.value}"`}${n.card && n.role !== 'heading' ? ` en "${n.card}"` : ''}`)
         .join('\n')
-    const find = async (role, name) => {
-      const hits = (await tree()).filter((n) => n.role === role && n.name === name)
+    const matches = async (role, name, card) =>
+      (await tree()).filter((n) => n.role === role && n.name === name && (card === undefined || n.card === card))
+    const label = (role, name, card) => `${role} "${name}"${card === undefined ? '' : ` en "${card}"`}`
+    const find = async (role, name, card) => {
+      const hits = await matches(role, name, card)
       if (hits.length === 1) return hits[0]
-      throw new Error(`${hits.length} elementos con role=${role} name="${name}". Página:\n${await lines()}`)
+      throw new Error(`${hits.length} elementos ${label(role, name, card)}. Página:\n${await lines()}`)
     }
+    // Líneas de texto visibles, de toda la página o de una tarjeta.
+    const visible = async (card) => {
+      const text = await evaluate(
+        card === undefined
+          ? 'document.body.innerText'
+          : `[...document.querySelectorAll('article')].filter((a) => a.querySelector('h2')?.innerText === ${JSON.stringify(card)}).map((a) => a.innerText).join('\\n')`,
+      )
+      return text.split('\n').map((l) => l.trim()).filter(Boolean)
+    }
+    const cards = () => evaluate(`[...document.querySelectorAll('article h2')].map((h) => h.innerText)`)
+    // Listo = título renderizado y carga terminada (con datos o con error).
     const ready = () =>
-      until(async () => (await tree()).some((n) => n.role === 'button' && /^Count is \d+$/.test(n.name)), 'botón "Count is <n>"')
+      until(
+        async () => (await matches('heading', 'Platzi Host')).length === 1 && (await visible()).includes('Loading...') === (dataMode === 'pending'),
+        'título "Platzi Host" y fin de la carga',
+      )
     const popups = async () =>
       (await cdp.send('Target.getTargets')).targetInfos.filter((t) => t.type === 'page' && t.targetId !== targetId && t.openerId === targetId)
     const file = (name, ext) => {
@@ -245,20 +284,22 @@ async function launch() {
     const commands = {
       async doctor() {
         const served = await fetch(`${url}__verify`).then((r) => r.text(), () => '')
-        const button = (await tree()).find((n) => n.role === 'button' && /^Count is \d+$/.test(n.name))
+        const heading = await matches('heading', 'Platzi Host')
+        const text = await visible()
         const location = await evaluate('location.href')
         const checks = {
           'servidor propio (token)': served === token,
           'página en la app': location === url,
-          'contador renderizado': Boolean(button),
+          'título "Platzi Host"': heading.length === 1,
+          'alojamientos cargados': !text.some((l) => l === 'Loading...' || l.startsWith('Error:')),
           'sin errores de consola': problems.length === 0,
         }
         const out = Object.entries(checks).map(([k, v]) => `${v ? 'OK  ' : 'FAIL'} ${k}`)
-        out.push(`url=${url}`, `root=${ROOT}`, `evidencia=${evidence}`, ...problems.map((p) => `consola: ${p}`))
+        out.push(`tarjetas visibles=${(await cards()).length}`, `url=${url}`, `root=${ROOT}`, `evidencia=${evidence}`, ...problems.map((p) => `consola: ${p}`))
         return { ok: Object.values(checks).every(Boolean), out: out.join('\n') }
       },
       async snapshot({ name }) {
-        const text = await lines()
+        const text = `${await lines()}\n--- texto visible ---\n${(await visible()).join('\n')}`
         if (name) fs.writeFileSync(file(name, '.aria.txt'), `url: ${url}\n${text}\n`)
         return { out: text }
       },
@@ -268,8 +309,8 @@ async function launch() {
         fs.writeFileSync(target, Buffer.from(data, 'base64'))
         return { out: target }
       },
-      async click({ role, name }) {
-        const { backendId } = await find(role, name)
+      async click({ role, name, in: card }) {
+        const { backendId } = await find(role, name, card)
         await page('DOM.scrollIntoViewIfNeeded', { backendNodeId: backendId })
         const { model } = await page('DOM.getBoxModel', { backendNodeId: backendId })
         const q = model.border
@@ -279,7 +320,22 @@ async function launch() {
         await mouse('mouseMoved')
         await mouse('mousePressed', { button: 'left', clickCount: 1 })
         await mouse('mouseReleased', { button: 'left', clickCount: 1 })
-        return { out: `clic en ${role} "${name}"` }
+        return { out: `clic en ${label(role, name, card)}` }
+      },
+      async fill({ role, name, value }) {
+        if (typeof value !== 'string') throw new Error('usa --value "<texto>"; con "" se borra')
+        await commands.click({ role, name })
+        const key = (type, extra) => page('Input.dispatchKeyEvent', { type, ...extra })
+        await key('rawKeyDown', { key: 'a', code: 'KeyA', commands: ['selectAll'] })
+        await key('keyUp', { key: 'a', code: 'KeyA' })
+        if (value) await page('Input.insertText', { text: value })
+        else {
+          const backspace = { key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 }
+          await key('rawKeyDown', backspace)
+          await key('keyUp', backspace)
+        }
+        await until(async () => ((await find(role, name)).value ?? '') === value, `valor "${value}" en ${role} "${name}"`, 5000)
+        return { out: `${role} "${name}" = "${value}"` }
       },
       async press({ key }) {
         const keys = { Tab: ['Tab', 9], Enter: ['Enter', 13, '\r'], Space: [' ', 32, ' '] }
@@ -288,15 +344,37 @@ async function launch() {
         const base = { key: k, code: key, windowsVirtualKeyCode: code }
         await page('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', ...base, text })
         await page('Input.dispatchKeyEvent', { type: 'keyUp', ...base })
-        return { out: `tecla ${key}; foco: ${await evaluate('document.activeElement.innerText.trim().slice(0,60)')}` }
+        const focus = await evaluate(`(() => {
+          const e = document.activeElement
+          if (e === document.body) return '(ninguno)'
+          const card = e.closest('article')?.querySelector('h2')?.innerText
+          return (e.innerText.trim() || e.placeholder || e.tagName).slice(0, 60) + (card ? ' en "' + card + '"' : '')
+        })()`)
+        return { out: `tecla ${key}; foco: ${focus}` }
       },
-      async expect({ role, name }) {
-        await until(async () => (await tree()).some((n) => n.role === role && n.name === name), `${role} "${name}"`, 5000).catch(
+      async expect({ role, name, in: card }) {
+        const what = label(role, name, card)
+        await until(async () => (await matches(role, name, card)).length > 0, what, 5000).catch(async (e) => {
+          throw new Error(`${e.message}. Página:\n${await lines()}`)
+        })
+        return { out: `OK ${what}` }
+      },
+      async 'expect-text'({ value, in: card }) {
+        if (typeof value !== 'string' || !value) throw new Error('usa --value "<línea completa>"')
+        await until(async () => (await visible(card)).includes(value), `texto "${value}"`, 5000).catch(async (e) => {
+          throw new Error(`${e.message}. Texto visible:\n${(await visible(card)).join('\n')}`)
+        })
+        return { out: `OK texto "${value}"${card === undefined ? '' : ` en "${card}"`}` }
+      },
+      async 'expect-cards'({ titles }) {
+        if (typeof titles !== 'string') throw new Error('usa --titles "<título>, <título>"; con "" espera ninguna')
+        const wanted = titles ? titles.split(',').map((t) => t.trim()) : []
+        await until(async () => JSON.stringify(await cards()) === JSON.stringify(wanted), `tarjetas [${wanted.join(', ')}]`, 5000).catch(
           async (e) => {
-            throw new Error(`${e.message}. Página:\n${await lines()}`)
+            throw new Error(`${e.message}. Hay [${(await cards()).join(', ')}]`)
           },
         )
-        return { out: `OK ${role} "${name}"` }
+        return { out: `OK ${wanted.length} tarjetas: [${wanted.join(', ')}]` }
       },
       async 'expect-popup'({ url: wanted }) {
         try {
@@ -329,14 +407,26 @@ async function launch() {
         await setScheme(value)
         return { out: `prefers-color-scheme: ${value}` }
       },
-      async reload() {
-        problems.length = 0
+      async reload({ data = 'ok' } = {}) {
+        if (!['ok', 'error', 'pending'].includes(data)) throw new Error('--data admite ok, error o pending')
+        const before = problems.splice(0)
+        dataMode = data
+        // Solo afecta a esta carga: el siguiente reload vuelve a los datos reales.
+        if (data === 'ok') await page('Fetch.disable')
+        else await page('Fetch.enable', { patterns: [{ urlPattern: '*/properties.json' }] })
         const marker = randomUUID()
         await evaluate(`window.__verifyMarker = ${JSON.stringify(marker)}`)
         await page('Page.reload')
         await until(() => evaluate('window.__verifyMarker === undefined').catch(() => false), 'recarga')
         await ready()
-        return { out: 'página recargada' }
+        return { out: [`página recargada (datos: ${data})`, ...before.map((p) => `consola antes de recargar: ${p}`)].join('\n') }
+      },
+      async reset() {
+        await evaluate('localStorage.clear()')
+        await setViewport(1280, 900)
+        await setScheme('light')
+        const { out } = await commands.reload() // incluye los errores de consola previos
+        return { out: `estado base: sin favoritos ni filtros, 1280x900, tema claro\n${out}` }
       },
       async stop() {
         return { out: `cerrando; evidencia=${evidence}` }

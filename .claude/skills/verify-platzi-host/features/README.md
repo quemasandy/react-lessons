@@ -6,11 +6,12 @@ Fuente de referencia para verificar lo que ve el usuario. Lee este índice y lue
 
 - Sesión propia iniciada con `verify launch`, y `$v doctor` sale con 0.
 - `v=.claude/skills/verify-platzi-host/scripts/verify`, desde la raíz del repositorio.
-- Página recién cargada: contador en 0, 1280x900, tema claro.
+- Página recién cargada: tres tarjetas, sin búsqueda, sin filtro y sin favoritos; 1280x900 y tema claro. `$v reset` vuelve a este estado.
 
 ## Convenciones
 
-- Cada receta parte del estado base. Tras cambiar algo, usa `$v reload`, `$v viewport --width 1280 --height 900` y `$v scheme --value light`.
+- Cada receta parte del estado base: ejecuta `$v reset` antes de empezar. `reload` no basta, porque conserva los favoritos.
+- Los datos esperados son los de `public/properties.json`.
 - Copia los comandos tal cual; los nombres distinguen mayúsculas.
 - Para ir en paralelo, usa una sesión por función.
 
@@ -26,10 +27,12 @@ Un H1, un párrafo y cuatro H2 en este orden: `Sub-features`, `How to get to it 
 
 ## Funciones
 
-- [Contador](./counter.md): incremento con ratón y teclado, y reinicio al recargar.
-- [Enlaces externos](./external-links.md): los seis enlaces de documentación y comunidad.
-- [Tema y diseño adaptable](./theme-and-layout.md): modo oscuro y pantallas estrechas.
+- [Listado de alojamientos](./listing.md): tarjetas, carga y error.
+- [Búsqueda por ciudad](./city-search.md): coincidencias, sin resultados y borrado.
+- [Filtro de disponibilidad](./availability-filter.md): alternar, y combinarlo con la búsqueda.
+- [Favoritos](./favorites.md): marcar, desmarcar, total y persistencia.
 
 ## Fuera del mapa
 
-- HMR (`Edit src/App.jsx and save`): probarlo exige editar el código del usuario y afectaría a su servidor abierto.
+- HMR: probarlo exige editar el código del usuario y afectaría a su servidor abierto.
+- Tema y diseño adaptable: la app no tiene estilos propios (`src/index.css` y `src/App.css` están vacíos). Cuando los tenga, añade un archivo; `style`, `overflow`, `viewport` y `scheme` ya sirven para probarlos.
