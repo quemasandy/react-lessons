@@ -28,7 +28,7 @@ Los ejemplos usan un sistema de pagos imaginario.
 Estado de este proyecto. Un mecanismo se marca solo cuando están marcadas todas sus partes. Actualiza la casilla en el mismo commit que añade cada parte.
 
 - [ ] **1. Bucle de autocorrección**
-  - [x] `npm run verify` ejecuta el lint, los tipos y el build.
+  - [x] `npm run verify` ejecuta el formato, el lint, los tipos y el build.
   - [x] `AGENTS.md` pide ejecutarlo y corregir hasta que pase.
   - [x] Husky lo ejecuta en cada commit.
   - [ ] `verify` incluye también las pruebas rápidas.
