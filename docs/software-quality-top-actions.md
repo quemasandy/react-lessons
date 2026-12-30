@@ -28,10 +28,10 @@ Los ejemplos usan un sistema de pagos imaginario.
 Estado de este proyecto. Un mecanismo se marca solo cuando están marcadas todas sus partes. Actualiza la casilla en el mismo commit que añade cada parte.
 
 - [ ] **1. Bucle de autocorrección**
-  - [x] `npm run verify` ejecuta el lint y el build.
+  - [x] `npm run verify` ejecuta el lint, los tipos y el build.
   - [x] `AGENTS.md` pide ejecutarlo y corregir hasta que pase.
   - [x] Husky lo ejecuta en cada commit.
-  - [ ] `verify` incluye también los tipos y las pruebas rápidas.
+  - [ ] `verify` incluye también las pruebas rápidas.
 - [ ] **2. Pruebas de regresión**
   - [ ] Hay una herramienta de pruebas instalada, como Vitest.
   - [ ] Cada error corregido deja una prueba.
@@ -40,7 +40,7 @@ Estado de este proyecto. Un mecanismo se marca solo cuando están marcadas todas
   - [ ] `main` está protegida y no acepta cambios si `verify` falla.
   - [ ] El agente no puede cambiar los controles sin tu aprobación.
 - [ ] **4. Tipos estrictos**
-  - [ ] El proyecto usa TypeScript con `strict`.
+  - [x] El proyecto usa TypeScript con `strict`.
   - [ ] Los estados inválidos no compilan.
 - [x] **5. Reglas de lint propias**
   - [x] El lint usa reglas de React ya existentes.

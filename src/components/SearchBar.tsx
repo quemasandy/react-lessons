@@ -1,4 +1,10 @@
-function SearchBar({ search, onSearch, placeholder }) {
+type SearchBarProps = {
+  search: string;
+  onSearch: (search: string) => void;
+  placeholder: string;
+};
+
+function SearchBar({ search, onSearch, placeholder }: SearchBarProps) {
   return (
     <input
       type="text"

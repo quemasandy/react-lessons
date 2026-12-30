@@ -1,3 +1,10 @@
+import type { Property } from "./property";
+
+type PropertyCardProps = Omit<Property, "id"> & {
+  isFavorite: boolean;
+  onToggleFavorite: () => void;
+};
+
 function PropertyCard({
   title,
   city,
@@ -5,7 +12,7 @@ function PropertyCard({
   available,
   isFavorite,
   onToggleFavorite,
-}) {
+}: PropertyCardProps) {
   return (
     <article>
       <h2>{title}</h2>

@@ -1,4 +1,10 @@
-export function filterProperties(properties, search, onlyAvailable) {
+import type { Property } from "./property";
+
+export function filterProperties(
+  properties: Property[],
+  search: string,
+  onlyAvailable: boolean,
+): Property[] {
   const normalizedSearch = search.trim().toLowerCase();
 
   return properties.filter((property) => {

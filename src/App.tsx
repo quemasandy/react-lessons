@@ -1,19 +1,20 @@
 import { useState, useEffect } from "react";
 import SearchBar from "./components/SearchBar";
 import PropertyList from "./properties/PropertyList";
+import type { Property } from "./properties/property";
 import { filterProperties } from "./properties/filterProperties";
 import { toggleFavorite } from "./properties/toggleFavorite";
 
 function App() {
   const [search, setSearch] = useState("");
   const [onlyAvailable, setOnlyAvailable] = useState(false);
-  const [favorites, setFavorites] = useState(() => {
+  const [favorites, setFavorites] = useState<Property["id"][]>(() => {
     const storedFavorites = localStorage.getItem("favorites");
     return storedFavorites ? JSON.parse(storedFavorites) : [];
   });
-  const [properties, setProperties] = useState([]);
+  const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     document.title = `Platzi Host | ${favorites.length} favoritos`;
@@ -36,11 +37,11 @@ function App() {
           throw new Error("Error al cargar alojamientos");
         }
 
-        const data = await response.json();
+        const data: Property[] = await response.json();
 
         setProperties(data);
       } catch (error) {
-        if (error.name !== "AbortError") {
+        if (error instanceof Error && error.name !== "AbortError") {
           setError(error.message);
         }
       } finally {
@@ -64,7 +65,7 @@ function App() {
     onlyAvailable,
   );
 
-  function handleToggleFavorite(id) {
+  function handleToggleFavorite(id: Property["id"]) {
     setFavorites((previous) => toggleFavorite(previous, id));
   }
 

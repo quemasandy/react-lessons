@@ -1,6 +1,17 @@
+import type { Property } from "./property";
 import PropertyCard from "./PropertyCard";
 
-function PropertyList({ properties, favorites, onToggleFavorite }) {
+type PropertyListProps = {
+  properties: Property[];
+  favorites: Property["id"][];
+  onToggleFavorite: (id: Property["id"]) => void;
+};
+
+function PropertyList({
+  properties,
+  favorites,
+  onToggleFavorite,
+}: PropertyListProps) {
   return (
     <section>
       {properties.map((property) => (

@@ -27,7 +27,7 @@ Preconditions: estado base.
 
 ## Gotchas
 
-- Los datos salen de `public/properties.json`. `src/data/properties.js` no se usa y dice otra cosa (cuatro alojamientos, Cuenca disponible): no lo tomes como referencia.
+- Los datos salen de `public/properties.json`. `src/data/properties.ts` no se usa y dice otra cosa (cuatro alojamientos, Cuenca disponible): no lo tomes como referencia.
 - Si cambia `public/properties.json`, actualiza los títulos y datos esperados de todo el mapa.
 - Escribe los precios entre comillas simples: con dobles, el shell sustituye `$75`.
 - Con `--data error` o `--data pending`, `doctor` falla. Es lo esperado; el siguiente `reload` vuelve a los datos reales.
