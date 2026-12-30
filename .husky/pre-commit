@@ -1,0 +1,7 @@
+# Usa la versión de Node de .nvmrc, aunque la terminal tenga otra.
+if [ -s "$HOME/.nvm/nvm.sh" ]; then
+  . "$HOME/.nvm/nvm.sh" --no-use
+  nvm use --silent
+fi
+
+npm run verify

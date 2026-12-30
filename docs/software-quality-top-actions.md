@@ -1,6 +1,6 @@
 # Top 12 para que los agentes escriban código de calidad
 
-Esta guía reúne las doce cosas con más impacto para que un agente escriba buen código, detecte sus errores, los corrija solo y no los repita. Están pensadas para TypeScript, Node.js, NestJS, React y AWS, y ordenadas de mayor a menor impacto. Las dos últimas, TLA+ y Lean, tienen su propio lenguaje y solo compensan en las partes más delicadas.
+Esta guía reúne las doce cosas con más impacto para que un agente escriba buen código, detecte sus errores, los corrija solo y no los repita. Están pensadas para TypeScript, Node.js, NestJS, React y AWS, y ordenadas de mayor a menor impacto. Funcionan con cualquier agente o modelo de IA, porque viven en el repositorio y no en la herramienta que uses. Las dos últimas, TLA+ y Lean, tienen su propio lenguaje y solo compensan en las partes más delicadas.
 
 La idea central: **cada error de un agente se convierte en un mecanismo automático que impide que cualquier agente lo repita.** Una instrucción se puede ignorar; una comprobación que falla, no.
 
@@ -8,20 +8,61 @@ Los ejemplos usan un sistema de pagos imaginario.
 
 ## Resumen
 
-| #   | Mecanismo                                                                     | Error del agente que evita                             | Herramientas                     |
-| --- | ----------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------- |
-| 1   | [Bucle de autocorrección](#1-bucle-de-autocorrección)                         | Da por terminado un código que no funciona             | npm scripts, hooks               |
-| 2   | [Pruebas de regresión](#2-pruebas-de-regresión)                               | Reintroduce un error ya corregido                      | Vitest o Jest                    |
-| 3   | [Controles obligatorios en CI](#3-controles-obligatorios-en-ci)               | Integra código defectuoso o desactiva pruebas          | GitHub Actions, CODEOWNERS       |
-| 4   | [Tipos estrictos](#4-tipos-estrictos)                                         | Crea estados inválidos u olvida casos                  | TypeScript `strict`              |
-| 5   | [Reglas de lint propias](#5-reglas-de-lint-propias)                           | Repite un patrón que no quieres                        | ESLint, typescript-eslint        |
-| 6   | [Pruebas de integración y E2E](#6-pruebas-de-integración-y-e2e)               | Las piezas funcionan solas, pero no juntas             | Testcontainers, Playwright       |
-| 7   | [Criterios de aceptación ejecutables](#7-criterios-de-aceptación-ejecutables) | Entiende mal el requisito                              | Vitest, Playwright               |
-| 8   | [Límites de arquitectura](#8-límites-de-arquitectura)                         | Mezcla capas o copia código muerto                     | dependency-cruiser, Knip         |
-| 9   | [Validación e invariantes](#9-validación-e-invariantes)                       | Acepta datos inválidos o duplica registros             | Zod, restricciones en la base    |
-| 10  | [Instrucciones y skills](#10-instrucciones-y-skills)                          | No conoce las decisiones del proyecto                  | `AGENTS.md`, `CLAUDE.md`, skills |
-| 11  | [TLA+ para diseños concurrentes](#11-tla-para-diseños-concurrentes)           | Diseña un flujo que falla en un orden que nadie previó | TLA+, TLC                        |
-| 12  | [Lean para lógica crítica](#12-lean-para-lógica-crítica)                      | Escribe un cálculo que falla con ciertas entradas      | Lean, Lake                       |
+| #   | Mecanismo                                                                     | Error del agente que evita                             | Herramientas                  |
+| --- | ----------------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------- |
+| 1   | [Bucle de autocorrección](#1-bucle-de-autocorrección)                         | Da por terminado un código que no funciona             | npm scripts                   |
+| 2   | [Pruebas de regresión](#2-pruebas-de-regresión)                               | Reintroduce un error ya corregido                      | Vitest o Jest                 |
+| 3   | [Controles obligatorios en CI](#3-controles-obligatorios-en-ci)               | Integra código defectuoso o desactiva pruebas          | GitHub Actions, CODEOWNERS    |
+| 4   | [Tipos estrictos](#4-tipos-estrictos)                                         | Crea estados inválidos u olvida casos                  | TypeScript `strict`           |
+| 5   | [Reglas de lint propias](#5-reglas-de-lint-propias)                           | Repite un patrón que no quieres                        | ESLint, typescript-eslint     |
+| 6   | [Pruebas de integración y E2E](#6-pruebas-de-integración-y-e2e)               | Las piezas funcionan solas, pero no juntas             | Testcontainers, Playwright    |
+| 7   | [Criterios de aceptación ejecutables](#7-criterios-de-aceptación-ejecutables) | Entiende mal el requisito                              | Vitest, Playwright            |
+| 8   | [Límites de arquitectura](#8-límites-de-arquitectura)                         | Mezcla capas o copia código muerto                     | dependency-cruiser, Knip      |
+| 9   | [Validación e invariantes](#9-validación-e-invariantes)                       | Acepta datos inválidos o duplica registros             | Zod, restricciones en la base |
+| 10  | [Instrucciones y guías](#10-instrucciones-y-guías)                            | No conoce las decisiones del proyecto                  | `AGENTS.md`, Markdown         |
+| 11  | [TLA+ para diseños concurrentes](#11-tla-para-diseños-concurrentes)           | Diseña un flujo que falla en un orden que nadie previó | TLA+, TLC                     |
+| 12  | [Lean para lógica crítica](#12-lean-para-lógica-crítica)                      | Escribe un cálculo que falla con ciertas entradas      | Lean, Lake                    |
+
+## Qué tenemos y qué falta
+
+Estado de este proyecto. Un mecanismo se marca solo cuando están marcadas todas sus partes. Actualiza la casilla en el mismo commit que añade cada parte.
+
+- [ ] **1. Bucle de autocorrección**
+  - [x] `npm run verify` ejecuta el lint y el build.
+  - [x] `AGENTS.md` pide ejecutarlo y corregir hasta que pase.
+  - [x] Husky lo ejecuta en cada commit.
+  - [ ] `verify` incluye también los tipos y las pruebas rápidas.
+- [ ] **2. Pruebas de regresión**
+  - [ ] Hay una herramienta de pruebas instalada, como Vitest.
+  - [ ] Cada error corregido deja una prueba.
+- [ ] **3. Controles obligatorios en CI**
+  - [ ] CI ejecuta `verify` en cada pull request.
+  - [ ] `main` está protegida y no acepta cambios si `verify` falla.
+  - [ ] El agente no puede cambiar los controles sin tu aprobación.
+- [ ] **4. Tipos estrictos**
+  - [ ] El proyecto usa TypeScript con `strict`.
+  - [ ] Los estados inválidos no compilan.
+- [x] **5. Reglas de lint propias**
+  - [x] El lint usa reglas de React ya existentes.
+  - [x] Hay reglas propias cuyo mensaje dice cómo corregir el error.
+- [ ] **6. Pruebas de integración y E2E**
+  - [ ] Playwright prueba la búsqueda, el filtro y los favoritos.
+- [ ] **7. Criterios de aceptación ejecutables**
+  - [ ] Cada función nueva empieza con pruebas que fallan.
+- [ ] **8. Límites de arquitectura**
+  - [ ] `verify` falla si un módulo importa lo que no debe.
+  - [ ] `verify` detecta código y exports sin uso.
+- [ ] **9. Validación e invariantes**
+  - [ ] Se validan los datos de `properties.json` y de `localStorage`.
+- [ ] **10. Instrucciones y guías**
+  - [x] `AGENTS.md` existe y es breve.
+  - [ ] Los procedimientos que se repiten tienen una guía enlazada desde `AGENTS.md`.
+
+Todavía no hacen falta en este proyecto:
+
+- [ ] **11. TLA+:** cuando haya flujos concurrentes.
+- [ ] **12. Lean:** cuando haya cálculos críticos.
+- [ ] **Pruebas de integración y restricciones en la base de datos:** cuando haya backend.
 
 ## Los 12 mecanismos
 
@@ -32,31 +73,24 @@ Es el primero porque todos los demás se conectan a él. Reúne las comprobacion
 ```json
 {
   "scripts": {
-    "check": "tsc --noEmit && eslint . && vitest run"
+    "verify": "tsc --noEmit && eslint . && vitest run"
   }
 }
 ```
 
-Después, haz que el agente no pueda terminar mientras `check` falle. En Claude Code se consigue con un hook `Stop` en `.claude/settings.json`:
+Después, dile al agente en `AGENTS.md` cómo usarlo:
 
-```json
-{
-  "hooks": {
-    "Stop": [
-      {
-        "hooks": [
-          { "type": "command", "command": "npm run check 1>&2 || exit 2" }
-        ]
-      }
-    ]
-  }
-}
+```md
+Antes de dar una tarea por terminada, ejecuta `npm run verify`.
+Si falla, corrige el código y repite hasta que pase.
+No desactives reglas ni pruebas para conseguirlo.
+Si tras cinco intentos sigue fallando, detente y explica por qué.
 ```
 
-El código de salida 2 impide que el agente termine, y `1>&2` le envía los errores para que los corrija.
+Así el agente escribe, comprueba, lee los errores y corrige sin que intervengas.
 
-- **Hazlo rápido.** Se ejecuta cada vez que el agente intenta terminar. Deja las pruebas lentas para CI.
-- **Vigila el gasto.** Claude Code deja terminar al agente tras 8 bloqueos seguidos, pero la cuenta se reinicia cada vez que usa una herramienta. Un agente atascado puede consumir muchos tokens.
+- **Hazlo rápido.** Se ejecuta muchas veces en cada tarea. Deja las pruebas lentas para CI.
+- **No te fíes solo de la instrucción.** El agente puede saltársela. Lo que de verdad impide integrar código que falla es CI, el mecanismo 3.
 
 ### 2. Pruebas de regresión
 
@@ -64,13 +98,13 @@ Cada error corregido deja una prueba permanente. El orden importa: primero la pr
 
 ### 3. Controles obligatorios en CI
 
-El bucle local se puede saltar; CI, no. Protege `main` para que nada se integre si falla `check`, las pruebas de integración o las E2E.
+El bucle local se puede saltar; CI, no. Protege `main` para que nada se integre si falla `verify`, las pruebas de integración o las E2E.
 
 El agente tampoco debe poder debilitar lo que lo vigila. Exige tu aprobación, con `CODEOWNERS` y la revisión de code owners activada en la rama protegida, para cambiar:
 
 - los workflows de CI y el propio `CODEOWNERS`;
 - la configuración de TypeScript, ESLint y arquitectura;
-- los scripts de `package.json` y `.claude/settings.json`;
+- los scripts de `package.json` y `AGENTS.md`;
 - las pruebas críticas;
 - las reglas de los modelos de TLA+ y los teoremas de Lean.
 
@@ -135,7 +169,7 @@ Si el agente escribe esas pruebas, revísalas antes de que empiece a programar.
 
 ### 8. Límites de arquitectura
 
-Define qué puede importar cada capa y haz que `check` falle si se incumple. Por ejemplo, con dependency-cruiser, que el dominio no importe nada de NestJS ni del SDK de AWS.
+Define qué puede importar cada capa y haz que `verify` falle si se incumple. Por ejemplo, con dependency-cruiser, que el dominio no importe nada de NestJS ni del SDK de AWS.
 
 Usa Knip para encontrar código y exports sin uso. Bórralos: los agentes copian lo que encuentran, también los patrones antiguos.
 
@@ -146,12 +180,12 @@ Los tipos desaparecen al ejecutar el código, así que hacen falta dos defensas 
 - **En la entrada:** valida con Zod todo lo que viene de fuera, como peticiones, eventos, variables de entorno y respuestas de otras API.
 - **En la base de datos:** protege las reglas de negocio con restricciones únicas o escrituras condicionales. Así no hay dos reembolsos del mismo pago aunque el código esté mal.
 
-### 10. Instrucciones y skills
+### 10. Instrucciones y guías
 
 No están más arriba porque dependen de que el agente las siga. Úsalas solo para lo que no se puede comprobar automáticamente:
 
-- **`AGENTS.md` o `CLAUDE.md`:** cómo ejecutar `check`, decisiones de diseño y sus motivos. Que sea breve.
-- **Skills:** procedimientos que se repiten, como crear un endpoint o corregir un error.
+- **`AGENTS.md`:** cómo ejecutar `verify`, decisiones de diseño y sus motivos. Que sea breve. Si tu herramienta lee otro archivo, haz que apunte a este en lugar de copiar el contenido.
+- **Guías en Markdown:** procedimientos que se repiten, como crear un endpoint o corregir un error. Guárdalas en el repositorio y enlázalas desde `AGENTS.md`.
 
 Si una instrucción se puede convertir en un tipo, una regla o una prueba, conviértela y bórrala de aquí.
 
@@ -180,7 +214,7 @@ Demuestra que una propiedad se cumple con cualquier entrada, no solo con las que
 El agente puede hacer solo todos los pasos. Tú revisas el resultado.
 
 1. **Reproducir.** Escribe una prueba que falle por ese error. Si no lo consigue, se detiene y lo explica.
-2. **Corregir.** Cambia el código, no la prueba, hasta que `check` pase.
+2. **Corregir.** Cambia el código, no la prueba, hasta que `verify` pase.
 3. **Prevenir.** Añade el primer mecanismo de esta lista que habría detectado el error:
    1. un tipo;
    2. una regla de lint o de arquitectura;
@@ -201,14 +235,7 @@ Deja TLA+ y Lean para cuando tengas un flujo concurrente o un cálculo donde un 
 
 ## Lista de comprobación
 
-Para el proyecto:
-
-- [ ] Un solo comando ejecuta tipos, lint y pruebas rápidas.
-- [ ] El agente no puede terminar si ese comando falla.
-- [ ] CI repite las comprobaciones y bloquea la integración.
-- [ ] El agente no puede cambiar los controles sin tu aprobación.
-
-Para cada error corregido:
+Repásala con cada error corregido:
 
 - [ ] Hay una prueba que falló antes de la corrección.
 - [ ] Hay un mecanismo que evita que se repita, y se comprobó que lo detecta.

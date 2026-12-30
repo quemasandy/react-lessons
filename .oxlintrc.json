@@ -1,8 +1,61 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "oxc"],
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "react",
+    "jsx-a11y",
+    "import",
+    "promise"
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error"
+  },
+  "options": {
+    "denyWarnings": true,
+    "reportUnusedDisableDirectives": "error"
+  },
+  "env": { "browser": true, "es2024": true },
   "rules": {
+    "eqeqeq": "error",
+    "no-undef": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "import/no-cycle": "error",
+    "react/no-array-index-key": "error",
+    "react/no-danger": "error",
+    "react/only-export-components": ["error", { "allowConstantExport": true }],
     "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+    "unicorn/no-abusive-eslint-disable": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["**/data/properties", "**/data/properties.js"],
+            "message": "Son datos antiguos que la app no usa. Los alojamientos se cargan en App.jsx con fetch desde public/properties.json."
+          }
+        ]
+      }
+    ],
+
+    "import/no-unassigned-import": "off",
+    "no-shadow": "off",
+    "react/react-in-jsx-scope": "off"
+  },
+  "overrides": [
+    {
+      "files": ["**/*.mjs", "vite.config.js"],
+      "env": { "node": true }
+    },
+    {
+      "files": ["**/*.mjs"],
+      "rules": {
+        "unicorn/consistent-function-scoping": "off",
+        "unicorn/prefer-add-event-listener": "off"
+      }
+    }
+  ]
 }
