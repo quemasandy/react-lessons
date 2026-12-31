@@ -20,9 +20,7 @@ function SearchBar({ search, onSearch, placeholder }: SearchBarProps) {
         onChange={(event) => onSearch(event.target.value)}
       />
 
-      <button type="submit">
-        Buscar
-      </button>
+      <button type="submit">Buscar</button>
     </form>
   );
 }
