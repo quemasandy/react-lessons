@@ -8,6 +8,11 @@ type SearchBarProps = {
 function SearchBar({ onSearch, placeholder }: SearchBarProps) {
   const [inputValue, setInputValue] = useState("");
 
+  function handleClear() {
+    setInputValue("");
+    onSearch("");
+  }
+
   return (
     <form
       onSubmit={(event) => {
@@ -21,6 +26,10 @@ function SearchBar({ onSearch, placeholder }: SearchBarProps) {
         value={inputValue}
         onChange={(event) => setInputValue(event.target.value)}
       />
+
+      <button type="button" onClick={handleClear} aria-label="Limpiar búsqueda">
+        ×
+      </button>
 
       <button type="submit">Buscar</button>
     </form>
