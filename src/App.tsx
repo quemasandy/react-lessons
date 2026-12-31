@@ -81,15 +81,17 @@ function App() {
 
       <p>Favoritos: {favorites.length}</p>
 
-      {loading && <>Loading...</>}
+      {loading && <p>Cargando alojamientos...</p>}
 
-      {error && <>Error: {error}</>}
+      {!loading && error && <p>Error: {error}</p>}
 
-      <PropertyList
-        properties={filteredProperties}
-        favorites={favorites}
-        onToggleFavorite={handleToggleFavorite}
-      />
+      {!loading && !error && (
+        <PropertyList
+          properties={filteredProperties}
+          favorites={favorites}
+          onToggleFavorite={handleToggleFavorite}
+        />
+      )}
     </main>
   );
 }

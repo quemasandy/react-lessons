@@ -12,6 +12,14 @@ function PropertyList({
   favorites,
   onToggleFavorite,
 }: PropertyListProps) {
+  if (properties.length === 0) {
+    return (
+      <section>
+        <p>No encontramos alojamientos con esos criterios.</p>
+      </section>
+    );
+  }
+
   return (
     <section>
       {properties.map((property) => (
