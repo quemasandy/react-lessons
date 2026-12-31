@@ -1,23 +1,25 @@
+import { useState } from "react";
+
 type SearchBarProps = {
-  search: string;
   onSearch: (search: string) => void;
   placeholder: string;
 };
 
-function SearchBar({ search, onSearch, placeholder }: SearchBarProps) {
+function SearchBar({ onSearch, placeholder }: SearchBarProps) {
+  const [inputValue, setInputValue] = useState("");
+
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        console.log("Evento submit");
+        onSearch(inputValue.trim());
       }}
     >
       <input
         type="text"
-        name="city"
         placeholder={placeholder}
-        value={search}
-        onChange={(event) => onSearch(event.target.value)}
+        value={inputValue}
+        onChange={(event) => setInputValue(event.target.value)}
       />
 
       <button type="submit">Buscar</button>

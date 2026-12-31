@@ -73,11 +73,7 @@ function App() {
     <main>
       <h1>Platzi Host</h1>
 
-      <SearchBar
-        search={search}
-        onSearch={setSearch}
-        placeholder="Buscar por ciudad..."
-      />
+      <SearchBar onSearch={setSearch} placeholder="Buscar por ciudad..." />
 
       <button onClick={() => setOnlyAvailable(!onlyAvailable)}>
         {onlyAvailable ? "Mostrar todos" : "Mostrar disponibles"}
