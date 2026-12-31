@@ -59,6 +59,15 @@
         "unicorn/consistent-function-scoping": "off",
         "unicorn/prefer-add-event-listener": "off"
       }
+    },
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx"],
+      "plugins": ["vitest"],
+      "rules": {
+        "vitest/expect-expect": "error",
+        "vitest/no-disabled-tests": "error",
+        "vitest/no-focused-tests": "error"
+      }
     }
   ]
 }
