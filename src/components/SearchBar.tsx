@@ -6,12 +6,24 @@ type SearchBarProps = {
 
 function SearchBar({ search, onSearch, placeholder }: SearchBarProps) {
   return (
-    <input
-      type="text"
-      placeholder={placeholder}
-      value={search}
-      onChange={(event) => onSearch(event.target.value)}
-    />
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        console.log("Evento submit");
+      }}
+    >
+      <input
+        type="text"
+        name="city"
+        placeholder={placeholder}
+        value={search}
+        onChange={(event) => onSearch(event.target.value)}
+      />
+
+      <button type="submit">
+        Buscar
+      </button>
+    </form>
   );
 }
 
