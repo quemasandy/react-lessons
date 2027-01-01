@@ -21,7 +21,7 @@ function PropertyList({
   }
 
   return (
-    <section>
+    <section className="properties-grid">
       {properties.map((property) => (
         <PropertyCard
           key={property.id}

@@ -14,14 +14,21 @@ function PropertyCard({
   onToggleFavorite,
 }: PropertyCardProps) {
   return (
-    <article>
+    <article className="property-card">
       <h2>{title}</h2>
       <p>{city}</p>
       <p>${price} por noche</p>
 
-      <p>{available ? "Disponible" : "Reservado"}</p>
+      <p className={available ? "available" : "reserved"}>
+        {available ? "Disponible" : "Reservado"}
+      </p>
 
-      <button onClick={onToggleFavorite}>{isFavorite ? "❤️" : "🤍"}</button>
+      <button
+        className={`favorite ${isFavorite ? "favorite-active" : ""}`}
+        onClick={onToggleFavorite}
+      >
+        {isFavorite ? "❤️" : "🤍"}
+      </button>
     </article>
   );
 }

@@ -4,6 +4,8 @@ import PropertyList from "./properties/PropertyList";
 import type { Property } from "./properties/property";
 import { filterProperties } from "./properties/filterProperties";
 import { toggleFavorite } from "./properties/toggleFavorite";
+import Header from "./layout/Header";
+import Hero from "./components/Hero";
 
 function App() {
   const [search, setSearch] = useState("");
@@ -70,29 +72,36 @@ function App() {
   }
 
   return (
-    <main>
-      <h1>Platzi Host</h1>
+    <>
+      <Header />
 
-      <SearchBar onSearch={setSearch} placeholder="Buscar por ciudad..." />
-
-      <button onClick={() => setOnlyAvailable(!onlyAvailable)}>
-        {onlyAvailable ? "Mostrar todos" : "Mostrar disponibles"}
-      </button>
-
-      <p>Favoritos: {favorites.length}</p>
-
-      {loading && <p>Cargando alojamientos...</p>}
-
-      {!loading && error && <p>Error: {error}</p>}
-
-      {!loading && !error && (
-        <PropertyList
-          properties={filteredProperties}
-          favorites={favorites}
-          onToggleFavorite={handleToggleFavorite}
+      <main>
+        <Hero
+          title="Encuentra tu próximo alojamiento"
+          description="Explora apartamentos, casas y cabañas."
         />
-      )}
-    </main>
+
+        <SearchBar onSearch={setSearch} placeholder="Buscar por ciudad..." />
+
+        <button onClick={() => setOnlyAvailable(!onlyAvailable)}>
+          {onlyAvailable ? "Mostrar todos" : "Mostrar disponibles"}
+        </button>
+
+        <p>Favoritos: {favorites.length}</p>
+
+        {loading && <p>Cargando alojamientos...</p>}
+
+        {!loading && error && <p>Error: {error}</p>}
+
+        {!loading && !error && (
+          <PropertyList
+            properties={filteredProperties}
+            favorites={favorites}
+            onToggleFavorite={handleToggleFavorite}
+          />
+        )}
+      </main>
+    </>
   );
 }
 

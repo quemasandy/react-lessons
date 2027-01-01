@@ -1,3 +1,4 @@
+import type { ChangeEvent } from "react";
 import { useState } from "react";
 
 type SearchBarProps = {
@@ -13,6 +14,10 @@ function SearchBar({ onSearch, placeholder }: SearchBarProps) {
     onSearch("");
   }
 
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    setInputValue(event.target.value);
+  }
+
   return (
     <form
       onSubmit={(event) => {
@@ -24,7 +29,7 @@ function SearchBar({ onSearch, placeholder }: SearchBarProps) {
         type="text"
         placeholder={placeholder}
         value={inputValue}
-        onChange={(event) => setInputValue(event.target.value)}
+        onChange={handleChange}
       />
 
       <button type="button" onClick={handleClear} aria-label="Limpiar búsqueda">
