@@ -1,0 +1,127 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+input CreateOrderInput {
+  customerEmail: String!
+  customerName: String!
+  items: [OrderItemInput!]!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type Mutation {
+  """
+  Crea un pedido y reserva el stock. Errores: BAD_USER_INPUT, NOT_FOUND, INSUFFICIENT_STOCK.
+  """
+  createOrder(input: CreateOrderInput!): Order!
+
+  """Cambia el estado. Errores: NOT_FOUND, INVALID_STATUS_TRANSITION."""
+  updateOrderStatus(input: UpdateOrderStatusInput!): Order!
+}
+
+"""Pedido de un cliente."""
+type Order {
+  """Estados a los que puede pasar este pedido."""
+  allowedTransitions: [OrderStatus!]!
+  createdAt: DateTime!
+  customerEmail: String!
+  customerName: String!
+  id: ID!
+  items: [OrderItem!]!
+  status: OrderStatus!
+  totalCents: Int!
+  updatedAt: DateTime!
+}
+
+"""Línea de un pedido."""
+type OrderItem {
+  id: ID!
+  product: Product!
+  quantity: Int!
+  subtotalCents: Int!
+
+  """Precio unitario en centavos en el momento de la compra."""
+  unitPriceCents: Int!
+}
+
+input OrderItemInput {
+  productId: ID!
+  quantity: Int!
+}
+
+"""Estado del ciclo de vida de un pedido."""
+enum OrderStatus {
+  CANCELLED
+  CONFIRMED
+  DELIVERED
+  PENDING
+  SHIPPED
+}
+
+"""Estado de la paginación de una lista."""
+type PageInfo {
+  """Cursor del último elemento de la página."""
+  endCursor: String
+
+  """true si quedan elementos por cargar."""
+  hasNextPage: Boolean!
+}
+
+"""Producto del catálogo."""
+type Product {
+  category: String!
+  createdAt: DateTime!
+  description: String!
+  id: ID!
+  imageUrl: String
+
+  """true si quedan unidades."""
+  inStock: Boolean!
+  name: String!
+
+  """Precio en centavos de dólar."""
+  priceCents: Int!
+  stock: Int!
+}
+
+"""Página de productos con cursores."""
+type ProductConnection {
+  edges: [ProductEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type ProductEdge {
+  cursor: String!
+  node: Product!
+}
+
+"""Filtros del catálogo; todos son opcionales."""
+input ProductFilter {
+  category: String
+
+  """Si es true, oculta los productos agotados."""
+  inStockOnly: Boolean
+
+  """Busca en el nombre y la descripción, sin distinguir mayúsculas."""
+  search: String
+}
+
+type Query {
+  categories: [String!]!
+  order(id: ID!): Order
+  orders(first: Int! = 20, status: OrderStatus): [Order!]!
+  product(id: ID!): Product
+
+  """Catálogo paginado y filtrable."""
+  products(after: String, filter: ProductFilter, first: Int! = 12): ProductConnection!
+}
+
+input UpdateOrderStatusInput {
+  orderId: ID!
+  status: OrderStatus!
+}

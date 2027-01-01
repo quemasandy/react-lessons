@@ -1,0 +1,40 @@
+# PostgreSQL local para desarrollo y pruebas. Arranca con: docker compose up -d
+
+# Servicios que levanta Docker.
+services:
+  # Base de datos.
+  postgres:
+    # Imagen oficial de PostgreSQL 17 (variante ligera).
+    image: postgres:17-alpine
+    # Nombre fijo del contenedor.
+    container_name: catalogo-postgres
+    # Credenciales de ejemplo, solo para tu equipo (coinciden con api/.env.example).
+    environment:
+      # Usuario.
+      POSTGRES_USER: catalogo
+      # Clave de ejemplo.
+      POSTGRES_PASSWORD: catalogo
+      # Base de desarrollo.
+      POSTGRES_DB: catalogo
+    # Expone el puerto 5432 del contenedor en tu equipo.
+    ports:
+      - "5432:5432"
+    # Guarda los datos en un volumen para que sobrevivan a reinicios.
+    volumes:
+      # Datos de PostgreSQL.
+      - catalogo-data:/var/lib/postgresql/data
+      # Script que crea la base de pruebas la primera vez.
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    # Docker comprueba que la base acepta conexiones.
+    healthcheck:
+      # Comando de comprobación.
+      test: ["CMD-SHELL", "pg_isready -U catalogo -d catalogo"]
+      # Cada 5 segundos.
+      interval: 5s
+      # Hasta 10 intentos.
+      retries: 10
+
+# Volúmenes con nombre.
+volumes:
+  # Datos persistentes de la base.
+  catalogo-data:

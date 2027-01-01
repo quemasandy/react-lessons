@@ -1,0 +1,39 @@
+{
+  // Configuración de TypeScript para la API de NestJS.
+  "compilerOptions": {
+    // Node.js con CommonJS: el formato que usa NestJS por defecto.
+    "module": "nodenext",
+    // Resolución de módulos igual a la de Node.js.
+    "moduleResolution": "nodenext",
+    // JavaScript moderno que entiende Node 22.
+    "target": "ES2023",
+    // Tipos globales que usamos: los de Node.js.
+    "types": ["node"],
+    // NestJS usa decoradores (@Resolver, @Query, @Field...).
+    "experimentalDecorators": true,
+    // Emite los tipos de los parámetros para que NestJS sepa qué inyectar y GraphQL qué tipo usar.
+    "emitDecoratorMetadata": true,
+    // Activa todas las comprobaciones estrictas de tipos.
+    "strict": true,
+    // Las propiedades de clases decoradas se rellenan desde fuera (GraphQL, Prisma).
+    "strictPropertyInitialization": false,
+    // Permite importar paquetes CommonJS con import por defecto.
+    "esModuleInterop": true,
+    // Exige que mayúsculas y minúsculas coincidan en las rutas.
+    "forceConsistentCasingInFileNames": true,
+    // No revisa los tipos internos de node_modules (compila más rápido).
+    "skipLibCheck": true,
+    // Genera mapas para depurar el TypeScript original.
+    "sourceMap": true,
+    // Carpeta de salida de la compilación.
+    "outDir": "./dist",
+    // Carpeta raíz del código (incluye src, test, scripts y prisma).
+    "rootDir": "./",
+    // Cada archivo se puede compilar por separado (lo necesitan Vitest y otras herramientas rápidas).
+    "isolatedModules": true,
+    // Avisa de variables y parámetros sin usar.
+    "noUnusedLocals": true
+  },
+  // Archivos que revisa el compilador.
+  "include": ["src", "test", "prisma", "prisma.config.ts", "vitest.config.mts"]
+}

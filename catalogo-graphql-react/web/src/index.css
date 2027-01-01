@@ -1,0 +1,463 @@
+/* Estilos globales sencillos: variables de color, tipografía y componentes básicos. */
+
+/* Variables de diseño reutilizables. */
+:root {
+  /* Fuente del sistema. */
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Color del texto. */
+  color: #1f2328;
+  /* Fondo de la página. */
+  background: #f6f4f1;
+  /* Color de marca. */
+  --brand: #7a4b2a;
+  /* Texto secundario. */
+  --muted: #6a6f76;
+  /* Errores. */
+  --danger: #b42318;
+  /* Bordes. */
+  --border: #ddd6ce;
+  /* Superficies. */
+  --surface: #ffffff;
+}
+
+/* Quita el margen por defecto del navegador. */
+body {
+  /* Sin margen. */
+  margin: 0;
+}
+
+/* Cabecera fija arriba. */
+.header {
+  /* Fila con marca a la izquierda y navegación a la derecha. */
+  display: flex;
+  /* Separación entre extremos. */
+  justify-content: space-between;
+  /* Centrado vertical. */
+  align-items: center;
+  /* Relleno interior. */
+  padding: 0.75rem 1.5rem;
+  /* Fondo de marca. */
+  background: var(--brand);
+}
+
+/* Enlaces de la cabecera en blanco. */
+.header a {
+  /* Texto blanco. */
+  color: #fff;
+  /* Sin subrayado. */
+  text-decoration: none;
+}
+
+/* Nombre de la tienda. */
+.brand {
+  /* Más peso. */
+  font-weight: 700;
+}
+
+/* Navegación. */
+.nav {
+  /* Fila. */
+  display: flex;
+  /* Espacio entre enlaces. */
+  gap: 1rem;
+}
+
+/* Enlace activo de NavLink. */
+.nav a.active {
+  /* Subrayado. */
+  text-decoration: underline;
+}
+
+/* Contador del carrito. */
+.badge {
+  /* Fondo claro. */
+  background: #fff;
+  /* Texto de marca. */
+  color: var(--brand);
+  /* Píldora. */
+  border-radius: 999px;
+  /* Relleno. */
+  padding: 0 0.5rem;
+  /* Tamaño menor. */
+  font-size: 0.85rem;
+}
+
+/* Contenido centrado. */
+.main {
+  /* Ancho máximo. */
+  max-width: 1100px;
+  /* Centrado horizontal. */
+  margin: 0 auto;
+  /* Relleno. */
+  padding: 1.5rem;
+}
+
+/* Barra de filtros. */
+.filters {
+  /* Fila que se parte en pantallas chicas. */
+  display: flex;
+  /* Permite saltar de línea. */
+  flex-wrap: wrap;
+  /* Espacio. */
+  gap: 1rem;
+  /* Alineación inferior. */
+  align-items: end;
+  /* Separación inferior. */
+  margin-bottom: 1rem;
+}
+
+/* Formulario de búsqueda en fila. */
+.search {
+  /* Fila. */
+  display: flex;
+  /* Espacio. */
+  gap: 0.5rem;
+  /* Alineación inferior. */
+  align-items: end;
+}
+
+/* Etiquetas con el campo debajo. */
+label {
+  /* Columna. */
+  display: flex;
+  /* Vertical. */
+  flex-direction: column;
+  /* Espacio. */
+  gap: 0.25rem;
+  /* Texto un poco menor. */
+  font-size: 0.9rem;
+}
+
+/* Casilla con el texto al lado. */
+label.checkbox {
+  /* En fila. */
+  flex-direction: row;
+  /* Centrado. */
+  align-items: center;
+}
+
+/* Campos de formulario. */
+input,
+select {
+  /* Relleno. */
+  padding: 0.45rem 0.6rem;
+  /* Borde. */
+  border: 1px solid var(--border);
+  /* Esquinas. */
+  border-radius: 6px;
+  /* Hereda la fuente. */
+  font: inherit;
+}
+
+/* Campos marcados como inválidos. */
+input[aria-invalid='true'] {
+  /* Borde rojo. */
+  border-color: var(--danger);
+}
+
+/* Rejilla de productos. */
+.grid {
+  /* Rejilla adaptable. */
+  display: grid;
+  /* Columnas de al menos 220px. */
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  /* Espacio. */
+  gap: 1rem;
+}
+
+/* Tarjeta de producto. */
+.card {
+  /* Fondo. */
+  background: var(--surface);
+  /* Borde. */
+  border: 1px solid var(--border);
+  /* Esquinas. */
+  border-radius: 10px;
+  /* Relleno. */
+  padding: 1rem;
+  /* Columna. */
+  display: flex;
+  /* Vertical. */
+  flex-direction: column;
+  /* Espacio. */
+  gap: 0.4rem;
+}
+
+/* Imagen o inicial del producto. */
+.card-image {
+  /* Alto fijo. */
+  height: 90px;
+  /* Fondo cálido. */
+  background: #efe5db;
+  /* Esquinas. */
+  border-radius: 8px;
+  /* Centra la inicial. */
+  display: grid;
+  /* Centrado. */
+  place-items: center;
+  /* Inicial grande. */
+  font-size: 2rem;
+  /* Color de marca. */
+  color: var(--brand);
+}
+
+/* Título de la tarjeta. */
+.card-title {
+  /* Tamaño. */
+  font-size: 1.05rem;
+  /* Sin margen. */
+  margin: 0;
+}
+
+/* Precio y stock en fila. */
+.price-row {
+  /* Fila. */
+  display: flex;
+  /* Extremos. */
+  justify-content: space-between;
+}
+
+/* Controles de la tarjeta. */
+.card-actions {
+  /* Fila. */
+  display: flex;
+  /* Espacio. */
+  gap: 0.5rem;
+  /* Alineación inferior. */
+  align-items: end;
+  /* Empuja al fondo. */
+  margin-top: auto;
+}
+
+/* Campo de cantidad estrecho. */
+.card-actions input {
+  /* Ancho. */
+  width: 4.5rem;
+}
+
+/* Botón principal. */
+.button {
+  /* Fondo de marca. */
+  background: var(--brand);
+  /* Texto blanco. */
+  color: #fff;
+  /* Sin borde. */
+  border: 0;
+  /* Esquinas. */
+  border-radius: 6px;
+  /* Relleno. */
+  padding: 0.5rem 0.9rem;
+  /* Fuente heredada. */
+  font: inherit;
+  /* Cursor de mano. */
+  cursor: pointer;
+}
+
+/* Botón deshabilitado. */
+.button:disabled {
+  /* Atenuado. */
+  opacity: 0.5;
+  /* Cursor de prohibido. */
+  cursor: not-allowed;
+}
+
+/* Botón secundario. */
+.button.secondary {
+  /* Fondo claro. */
+  background: #fff;
+  /* Texto de marca. */
+  color: var(--brand);
+  /* Borde de marca. */
+  border: 1px solid var(--brand);
+}
+
+/* Botón destructivo. */
+.button.danger {
+  /* Fondo rojo. */
+  background: var(--danger);
+}
+
+/* Botón con aspecto de enlace. */
+.button.link {
+  /* Sin fondo. */
+  background: none;
+  /* Texto rojo. */
+  color: var(--danger);
+  /* Sin relleno. */
+  padding: 0;
+}
+
+/* Botón de paginación. */
+.load-more {
+  /* Bloque. */
+  display: block;
+  /* Centrado. */
+  margin: 1.5rem auto 0;
+}
+
+/* Texto secundario. */
+.muted {
+  /* Gris. */
+  color: var(--muted);
+  /* Sin margen. */
+  margin: 0;
+}
+
+/* Texto de error. */
+.danger,
+.field-error {
+  /* Rojo. */
+  color: var(--danger);
+}
+
+/* Error de un campo. */
+.field-error {
+  /* Pegado al campo. */
+  margin: -0.25rem 0 0;
+  /* Más pequeño. */
+  font-size: 0.85rem;
+}
+
+/* Alerta de error. */
+.alert {
+  /* Fondo rojo suave. */
+  background: #fef3f2;
+  /* Borde rojo. */
+  border: 1px solid #fecdca;
+  /* Texto rojo oscuro. */
+  color: #7a271a;
+  /* Esquinas. */
+  border-radius: 8px;
+  /* Relleno. */
+  padding: 0.75rem 1rem;
+  /* Separación. */
+  margin: 1rem 0;
+}
+
+/* Tablas. */
+.table {
+  /* Ancho completo. */
+  width: 100%;
+  /* Bordes unidos. */
+  border-collapse: collapse;
+  /* Fondo. */
+  background: var(--surface);
+}
+
+/* Celdas. */
+.table th,
+.table td {
+  /* Alineación. */
+  text-align: left;
+  /* Relleno. */
+  padding: 0.6rem;
+  /* Línea inferior. */
+  border-bottom: 1px solid var(--border);
+}
+
+/* Campo de cantidad de la tabla. */
+.table input {
+  /* Ancho. */
+  width: 4.5rem;
+}
+
+/* Total. */
+.total {
+  /* A la derecha. */
+  text-align: right;
+  /* Más grande. */
+  font-size: 1.1rem;
+}
+
+/* Formulario de compra. */
+.checkout {
+  /* Columna. */
+  display: flex;
+  /* Vertical. */
+  flex-direction: column;
+  /* Espacio. */
+  gap: 0.75rem;
+  /* Ancho máximo. */
+  max-width: 420px;
+}
+
+/* Lista de pedidos. */
+.order-list {
+  /* Sin viñetas. */
+  list-style: none;
+  /* Sin relleno. */
+  padding: 0;
+}
+
+/* Cada pedido es una fila clicable. */
+.order-list a {
+  /* Fila. */
+  display: flex;
+  /* Extremos. */
+  justify-content: space-between;
+  /* Centrado. */
+  align-items: center;
+  /* Espacio. */
+  gap: 1rem;
+  /* Relleno. */
+  padding: 0.75rem;
+  /* Fondo. */
+  background: var(--surface);
+  /* Borde. */
+  border: 1px solid var(--border);
+  /* Esquinas. */
+  border-radius: 8px;
+  /* Separación. */
+  margin-bottom: 0.5rem;
+  /* Color del texto. */
+  color: inherit;
+  /* Sin subrayado. */
+  text-decoration: none;
+}
+
+/* Etiqueta de estado. */
+.status {
+  /* Píldora. */
+  border-radius: 999px;
+  /* Relleno. */
+  padding: 0.1rem 0.6rem;
+  /* Tamaño. */
+  font-size: 0.8rem;
+  /* Peso. */
+  font-weight: 600;
+  /* Alineación con el texto. */
+  vertical-align: middle;
+}
+
+/* Colores por estado. */
+.status-pending { background: #fff4d6; color: #7a5a00; }
+/* Confirmado. */
+.status-confirmed { background: #e0ecff; color: #1d4ed8; }
+/* Enviado. */
+.status-shipped { background: #ede4ff; color: #6d28d9; }
+/* Entregado. */
+.status-delivered { background: #dcfce7; color: #166534; }
+/* Cancelado. */
+.status-cancelled { background: #f2f2f2; color: #555; }
+
+/* Botones de acción del pedido. */
+.actions {
+  /* Fila. */
+  display: flex;
+  /* Espacio. */
+  gap: 0.5rem;
+}
+
+/* Texto solo para lectores de pantalla. */
+.sr-only {
+  /* Fuera de la vista. */
+  position: absolute;
+  /* Tamaño mínimo. */
+  width: 1px;
+  /* Tamaño mínimo. */
+  height: 1px;
+  /* Oculta el desborde. */
+  overflow: hidden;
+  /* Recorta. */
+  clip: rect(0 0 0 0);
+}
