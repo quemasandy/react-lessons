@@ -3,6 +3,7 @@ import SearchBar from "./components/SearchBar";
 import PropertyList from "./properties/PropertyList";
 import type { Property } from "./properties/property";
 import { filterProperties } from "./properties/filterProperties";
+import { loadFavorites, saveFavorites } from "./properties/storageFavorites";
 import { toggleFavorite } from "./properties/toggleFavorite";
 import Header from "./layout/Header";
 import Hero from "./components/Hero";
@@ -10,10 +11,7 @@ import Hero from "./components/Hero";
 function App() {
   const [search, setSearch] = useState("");
   const [onlyAvailable, setOnlyAvailable] = useState(false);
-  const [favorites, setFavorites] = useState<Property["id"][]>(() => {
-    const storedFavorites = localStorage.getItem("favorites");
-    return storedFavorites ? JSON.parse(storedFavorites) : [];
-  });
+  const [favorites, setFavorites] = useState<Property["id"][]>(loadFavorites);
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +21,7 @@ function App() {
   }, [favorites.length]);
 
   useEffect(() => {
-    localStorage.setItem("favorites", JSON.stringify(favorites));
+    saveFavorites(favorites);
   }, [favorites]);
 
   useEffect(() => {
