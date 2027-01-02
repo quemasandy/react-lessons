@@ -57,6 +57,20 @@ describe("storageFavorites", () => {
     expect(localStorage.getItem("favorites")).toBe("[1,2]");
   });
 
+  it("devuelve true si pudo guardar los favoritos", () => {
+    expect(saveFavorites([1, 2])).toBe(true);
+  });
+
+  it("devuelve false, sin lanzar un error, si no pudo guardarlos", () => {
+    vi.stubGlobal("localStorage", {
+      setItem: () => {
+        throw new Error("Acceso denegado");
+      },
+    });
+
+    expect(saveFavorites([1, 2])).toBe(false);
+  });
+
   it("devuelve una lista vacía si lo guardado no es JSON válido", () => {
     localStorage.setItem("favorites", "[1,2");
 
