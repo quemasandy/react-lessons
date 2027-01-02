@@ -21,24 +21,24 @@
     "available": true
   },
   {
-    "id": 11,
-    "title": "Apartamento moderno",
-    "city": "Quito",
-    "price": 75,
+    "id": 4,
+    "title": "Suite con vista al malecón",
+    "city": "Guayaquil",
+    "price": 110,
     "available": true
   },
   {
-    "id": 21,
-    "title": "Casa de campo",
-    "city": "Cuenca",
-    "price": 120,
+    "id": 5,
+    "title": "Casa frente al mar",
+    "city": "Salinas",
+    "price": 150,
     "available": false
   },
   {
-    "id": 31,
-    "title": "Cabaña en la montaña",
-    "city": "Baños",
-    "price": 90,
+    "id": 6,
+    "title": "Hostal junto al mercado artesanal",
+    "city": "Otavalo",
+    "price": 45,
     "available": true
   }
 ]
