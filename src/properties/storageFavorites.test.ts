@@ -56,4 +56,38 @@ describe("storageFavorites", () => {
 
     expect(localStorage.getItem("favorites")).toBe("[1,2]");
   });
+
+  it("devuelve una lista vacía si lo guardado no es JSON válido", () => {
+    localStorage.setItem("favorites", "[1,2");
+
+    expect(loadFavorites()).toEqual([]);
+  });
+
+  it.each(["null", "5", '"1,2"', '{"id":1}'])(
+    "devuelve una lista vacía si lo guardado no es una lista: %s",
+    (stored) => {
+      localStorage.setItem("favorites", stored);
+
+      expect(loadFavorites()).toEqual([]);
+    },
+  );
+
+  it.each(['["1","2"]', '[1,"2"]', "[1,null]"])(
+    "descarta la lista completa si algún id no es un número: %s",
+    (stored) => {
+      localStorage.setItem("favorites", stored);
+
+      expect(loadFavorites()).toEqual([]);
+    },
+  );
+
+  it("devuelve una lista vacía si el navegador bloquea localStorage", () => {
+    vi.stubGlobal("localStorage", {
+      getItem: () => {
+        throw new Error("Acceso denegado");
+      },
+    });
+
+    expect(loadFavorites()).toEqual([]);
+  });
 });

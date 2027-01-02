@@ -7,6 +7,21 @@ export function saveFavorites(favorites: Property["id"][]) {
 }
 
 export function loadFavorites() {
-  const storedFavorites = localStorage.getItem(FAVORITES_KEY);
-  return storedFavorites ? JSON.parse(storedFavorites) : [];
+  try {
+    const storedFavorites = localStorage.getItem("favorites");
+
+    if (!storedFavorites) {
+      return [];
+    }
+
+    const parsed: unknown = JSON.parse(storedFavorites);
+
+    if (Array.isArray(parsed) && parsed.every((id) => typeof id === "number")) {
+      return parsed;
+    }
+
+    return [];
+  } catch {
+    return [];
+  }
 }
