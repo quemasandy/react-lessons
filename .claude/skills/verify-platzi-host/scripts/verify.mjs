@@ -11,6 +11,7 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..')
+const LOADING_TEXT = 'Cargando alojamientos...'
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const [command, ...rest] = process.argv.slice(2)
@@ -271,7 +272,7 @@ async function launch() {
     // Listo = título renderizado y carga terminada (con datos o con error).
     const ready = () =>
       until(
-        async () => (await matches('heading', 'Platzi Host')).length === 1 && (await visible()).includes('Loading...') === (dataMode === 'pending'),
+        async () => (await matches('heading', 'Platzi Host')).length === 1 && (await visible()).includes(LOADING_TEXT) === (dataMode === 'pending'),
         'título "Platzi Host" y fin de la carga',
       )
     const popups = async () =>
@@ -291,7 +292,7 @@ async function launch() {
           'servidor propio (token)': served === token,
           'página en la app': location === url,
           'título "Platzi Host"': heading.length === 1,
-          'alojamientos cargados': !text.some((l) => l === 'Loading...' || l.startsWith('Error:')),
+          'alojamientos cargados': !text.some((l) => l === LOADING_TEXT || l.startsWith('Error:')),
           'sin errores de consola': problems.length === 0,
         }
         const out = Object.entries(checks).map(([k, v]) => `${v ? 'OK  ' : 'FAIL'} ${k}`)

@@ -47,7 +47,7 @@ Solo lee. Sale con 0 si el servidor es el de esta sesión (lo comprueba con un t
 |---|---|
 | `$v snapshot [--name x]` | Lista roles, nombres accesibles y texto visible; con `--name` los guarda |
 | `$v click --role button --name "🤍" --in "Casa de campo"` | Clic real de ratón; exige una única coincidencia exacta. `--in` limita la búsqueda a una tarjeta |
-| `$v fill --role textbox --name "Buscar por ciudad..." --value "Quito"` | Hace clic en el campo y sustituye su texto; con `""` lo borra |
+| `$v fill --role textbox --name "Buscar por ciudad..." --value "Quito"` | Hace clic en el campo y sustituye su texto; con `""` lo borra. No envía la búsqueda: hazlo con `click` en `Buscar` o con `press --key Enter` |
 | `$v press --key Tab` | Tecla real: `Tab`, `Enter` o `Space` |
 | `$v expect --role button --name "❤️" --in "Casa de campo"` | Espera hasta 5 s a que exista el elemento; `--in` es opcional |
 | `$v expect-text --value "Favoritos: 1"` | Espera hasta 5 s una línea de texto visible idéntica; admite `--in` |
@@ -63,7 +63,7 @@ Solo lee. Sale con 0 si el servidor es el de esta sesión (lo comprueba con un t
 
 Todos salen con 1 si fallan. Busca por rol y nombre; usa selectores CSS solo para leer estilos.
 
-El harness reconoce la app por el título `Platzi Host`, el texto `Loading...`, el prefijo `Error:` y las tarjetas (`article` con un `h2`). Si alguno cambia, actualiza `scripts/verify.mjs`.
+El harness reconoce la app por el título `Platzi Host`, el texto `Cargando alojamientos...`, el prefijo `Error:` y las tarjetas (`article` con un `h2`). Si alguno cambia, actualiza `scripts/verify.mjs`: con un texto de carga antiguo, `wait`, `reload` y `doctor` no detectan que la página sigue cargando.
 
 ## Evidence
 

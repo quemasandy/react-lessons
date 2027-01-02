@@ -6,7 +6,7 @@ Fuente de referencia para verificar lo que ve el usuario. Lee este índice y lue
 
 - Sesión propia iniciada con `verify launch`, y `$v doctor` sale con 0.
 - `v=.claude/skills/verify-platzi-host/scripts/verify`, desde la raíz del repositorio.
-- Página recién cargada: tres tarjetas, sin búsqueda, sin filtro y sin favoritos; 1280x900 y tema claro. `$v reset` vuelve a este estado.
+- Página recién cargada: seis tarjetas, sin búsqueda, sin filtro y sin favoritos; 1280x900 y tema claro. `$v reset` vuelve a este estado.
 
 ## Convenciones
 
@@ -28,11 +28,11 @@ Un H1, un párrafo y cuatro H2 en este orden: `Sub-features`, `How to get to it 
 ## Funciones
 
 - [Listado de alojamientos](./listing.md): tarjetas, carga y error.
-- [Búsqueda por ciudad](./city-search.md): coincidencias, sin resultados y borrado.
+- [Búsqueda por ciudad](./city-search.md): envío, coincidencias, mensaje sin resultados y borrado.
 - [Filtro de disponibilidad](./availability-filter.md): alternar, y combinarlo con la búsqueda.
 - [Favoritos](./favorites.md): marcar, desmarcar, total y persistencia.
 
 ## Fuera del mapa
 
 - HMR: probarlo exige editar el código del usuario y afectaría a su servidor abierto.
-- Tema y diseño adaptable: la app no tiene estilos propios (`src/index.css` y `src/App.css` están vacíos). Cuando los tenga, añade un archivo; `style`, `overflow`, `viewport` y `scheme` ya sirven para probarlos.
+- Estilos y diseño adaptable: `src/index.css` da estilo a la cabecera, la portada y una cuadrícula de tarjetas adaptable, pero todavía no hay recetas. Si cambian, añade un archivo; `style`, `overflow` y `viewport` ya sirven para probarlos. No hay tema oscuro.

@@ -4,8 +4,8 @@ Al abrir la página se cargan los alojamientos y se muestra una tarjeta por cada
 
 ## Sub-features
 
-- `listing-cards`: tres tarjetas con sus datos.
-- `listing-loading`: `Loading...` mientras llegan los datos.
+- `listing-cards`: seis tarjetas con sus datos.
+- `listing-loading`: `Cargando alojamientos...` mientras llegan los datos.
 - `listing-error`: mensaje de error si la carga falla.
 
 ## How to get to it (user POV)
@@ -16,14 +16,14 @@ Al abrir la página se cargan los alojamientos y se muestra una tarjeta por cada
 
 Preconditions: estado base.
 
-- **Tarjetas.** `$v expect-cards --titles "Apartamento moderno, Casa de campo, Cabaña en la montaña"`.
+- **Tarjetas.** `$v expect-cards --titles "Apartamento moderno, Casa de campo, Cabaña en la montaña, Suite con vista al malecón, Casa frente al mar, Hostal junto al mercado artesanal"`.
 - **Datos, disponible.** `$v expect-text --in "Apartamento moderno" --value "Quito"`, `$v expect-text --in "Apartamento moderno" --value '$75 por noche'` y `$v expect-text --in "Apartamento moderno" --value "Disponible"`.
 - **Datos, reservado.** `$v expect-text --in "Casa de campo" --value "Cuenca"`, `$v expect-text --in "Casa de campo" --value '$120 por noche'` y `$v expect-text --in "Casa de campo" --value "Reservado"`.
 - **Tercera tarjeta.** `$v expect-text --in "Cabaña en la montaña" --value "Baños"`, `$v expect-text --in "Cabaña en la montaña" --value '$90 por noche'` y `$v expect-text --in "Cabaña en la montaña" --value "Disponible"`.
 - **Prueba.** `$v snapshot --name listing` y `$v screenshot --name listing`.
-- **Cargando.** `$v reload --data pending`, `$v expect-text --value "Loading..."`, `$v expect-cards --titles ""` y `$v screenshot --name listing-loading`.
+- **Cargando.** `$v reload --data pending`, `$v expect-text --value "Cargando alojamientos..."`, `$v expect-cards --titles ""` y `$v screenshot --name listing-loading`.
 - **Error.** `$v reload --data error`, `$v expect-text --value "Error: Error al cargar alojamientos"`, `$v expect-cards --titles ""` y `$v screenshot --name listing-error`.
-- **Recuperación.** `$v reload`, `$v expect-cards --titles "Apartamento moderno, Casa de campo, Cabaña en la montaña"` y `$v doctor`.
+- **Recuperación.** `$v reload`, `$v expect-cards --titles "Apartamento moderno, Casa de campo, Cabaña en la montaña, Suite con vista al malecón, Casa frente al mar, Hostal junto al mercado artesanal"` y `$v doctor`.
 
 ## Gotchas
 

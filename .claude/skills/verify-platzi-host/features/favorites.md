@@ -11,7 +11,7 @@ Cada tarjeta tiene un corazón que la marca (`❤️`) o desmarca (`🤍`) como 
 ## How to get to it (user POV)
 
 - Haz clic en el corazón de una tarjeta.
-- Pulsa Tab hasta el corazón (el tercer Tab llega al de la primera tarjeta) y luego Enter o Espacio.
+- Pulsa Tab hasta el corazón (el quinto Tab llega al de la primera tarjeta) y luego Enter o Espacio.
 
 ## Driving it with verify
 
@@ -22,9 +22,9 @@ Preconditions: estado base, sin favoritos.
 - **Total.** `$v expect-text --value "Favoritos: 1"` y `$v expect --role RootWebArea --name "Platzi Host | 1 favoritos"`.
 - **Prueba.** `$v snapshot --name favorites-after` y `$v screenshot --name favorites-after`.
 - **Recarga.** `$v reload`, `$v expect --role button --name "❤️" --in "Casa de campo"`, `$v expect-text --value "Favoritos: 1"` y `$v screenshot --name favorites-reloaded`.
-- **Oculta por un filtro.** `$v click --role button --name "Mostrar disponibles"`, `$v expect-cards --titles "Apartamento moderno, Cabaña en la montaña"` y `$v expect-text --value "Favoritos: 1"`: sigue contando. Vuelve con `$v click --role button --name "Mostrar todos"`.
+- **Oculta por un filtro.** `$v click --role button --name "Mostrar disponibles"`, `$v expect-cards --titles "Apartamento moderno, Cabaña en la montaña, Suite con vista al malecón, Hostal junto al mercado artesanal"` y `$v expect-text --value "Favoritos: 1"`: sigue contando. Vuelve con `$v click --role button --name "Mostrar todos"`.
 - **Desmarcar.** `$v click --role button --name "❤️" --in "Casa de campo"`, `$v expect --role button --name "🤍" --in "Casa de campo"`, `$v expect-text --value "Favoritos: 0"`, `$v reload` y `$v expect-text --value "Favoritos: 0"`.
-- **Teclado.** `$v reset`, `$v press --key Tab`, `$v press --key Tab` y `$v press --key Tab`. La salida indica `foco: 🤍 en "Apartamento moderno"`.
+- **Teclado.** `$v reset`, `$v press --key Tab`, `$v press --key Tab`, `$v press --key Tab`, `$v press --key Tab` y `$v press --key Tab`. La salida indica `foco: 🤍 en "Apartamento moderno"`.
 - **Enter.** `$v press --key Enter` y `$v expect --role button --name "❤️" --in "Apartamento moderno"`.
 - **Espacio.** `$v press --key Space` y `$v expect --role button --name "🤍" --in "Apartamento moderno"`.
 
