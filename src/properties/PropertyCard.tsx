@@ -24,8 +24,11 @@ function PropertyCard({
       </p>
 
       <button
+        type="button"
         className={`favorite ${isFavorite ? "favorite-active" : ""}`}
         onClick={onToggleFavorite}
+        aria-label={`Favorito: ${title}`}
+        aria-pressed={isFavorite}
       >
         {isFavorite ? "❤️" : "🤍"}
       </button>

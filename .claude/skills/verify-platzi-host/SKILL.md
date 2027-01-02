@@ -46,11 +46,11 @@ Solo lee. Sale con 0 si el servidor es el de esta sesión (lo comprueba con un t
 | Comando | Qué hace |
 |---|---|
 | `$v snapshot [--name x]` | Lista roles, nombres accesibles y texto visible; con `--name` los guarda |
-| `$v click --role button --name "🤍" --in "Casa de campo"` | Clic real de ratón; exige una única coincidencia exacta. `--in` limita la búsqueda a una tarjeta |
+| `$v click --role button --name "Favorito: Casa de campo"` | Clic real de ratón; exige una única coincidencia exacta. `--in` limita la búsqueda a una tarjeta |
 | `$v fill --role textbox --name "Buscar por ciudad..." --value "Quito"` | Hace clic en el campo y sustituye su texto; con `""` lo borra. No envía la búsqueda: hazlo con `click` en `Buscar` o con `press --key Enter` |
 | `$v press --key Tab` | Tecla real: `Tab`, `Enter` o `Space` |
-| `$v expect --role button --name "❤️" --in "Casa de campo"` | Espera hasta 5 s a que exista el elemento; `--in` es opcional |
-| `$v expect-text --value "Favoritos: 1"` | Espera hasta 5 s una línea de texto visible idéntica; admite `--in` |
+| `$v expect --role button --name "Mostrar todos"` | Espera hasta 5 s a que exista el elemento; `--in` es opcional |
+| `$v expect-text --value "❤️" --in "Casa de campo"` | Espera hasta 5 s una línea de texto visible idéntica; `--in` es opcional |
 | `$v expect-cards --titles "Apartamento moderno, Casa de campo"` | Espera hasta 5 s a que las tarjetas sean exactamente esas, en ese orden; con `""`, ninguna |
 | `$v expect-popup --url <url>` | Comprueba la URL que abrió el último clic y cierra la pestaña. Hoy la app no tiene enlaces |
 | `$v style --selector h1 --prop font-size` | Imprime un estilo calculado |

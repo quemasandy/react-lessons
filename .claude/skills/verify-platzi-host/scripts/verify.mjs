@@ -227,7 +227,7 @@ async function launch() {
     const tree = async () => {
       const { nodes } = await page('Accessibility.getFullAXTree')
       const byId = new Map(nodes.map((n) => [n.nodeId, n]))
-      // Título de la tarjeta (article) que contiene el nodo; los corazones se llaman todos igual.
+      // Título de la tarjeta (article) que contiene el nodo.
       const articleOf = (n) => {
         for (let p = n; p; p = byId.get(p.parentId)) if (p.role?.value === 'article') return p.nodeId
       }
