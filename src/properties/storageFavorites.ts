@@ -11,7 +11,7 @@ export function saveFavorites(favorites: Property["id"][]): boolean {
   }
 }
 
-export function loadFavorites() {
+export function loadFavorites(): Property["id"][] {
   try {
     const storedFavorites = localStorage.getItem("favorites");
 
